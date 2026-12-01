@@ -177,7 +177,9 @@ class RefreshTruthTests(unittest.TestCase):
         ticket = block(source, 'public struct V3RefreshUncertaintyTicket')
         policy = block(source, 'public enum V3RefreshUncertaintyAcknowledgmentPolicy')
         initializer = block(ticket, '    public init(runID: String, updatedAt: Double?)')
-        self.assertIn('V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)', APP.read_text())
+        app = APP.read_text()
+        self.assertIn('let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)', app)
+        self.assertIn('updatedAt = updated.doubleValue', app)
         program = (Path(__file__).parent/'ticket_module_cases.swift').read_text()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

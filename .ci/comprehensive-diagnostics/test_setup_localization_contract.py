@@ -35,11 +35,13 @@ BASELINE_REFRESH_TRUTH_KEYS = {
     'The installation was requested, but its result could not be confirmed. It will not be repeated automatically.',
     'The installed host profile expiration advanced. Other attempted targets, if any, passed profile-store verification. This does not establish the host certificate lifetime or guarantee future app launch or certificate trust.',
     'The operation completed. Open the app to review verification and expiration.',
+    'The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.',
     'The refresh result lacks the evidence needed to confirm renewed validity. Installation is not assumed and the operation will not be repeated automatically.',
     'The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.',
     'User acknowledged uncertainty',
     'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.',
 }
+RECOVERY_ACTION_KEYS = {'Cancel'}
 
 def project_reviewed_live_language_display(source, baseline):
     """Project only the exact reviewed live-state/bridge and picker wiring.
@@ -82,15 +84,16 @@ def check(root, baseline, output):
     assert set(current['retained_baseline_copy']) == g.RETAINED_BASELINE_KEYS
     assert set(previous['keys']) <= set(current['keys'])
     assert not set(current['retained_baseline_copy']) & set(g.coverage(s)['keys'])
-    assert set(current['keys']) - set(previous['keys']) <= set(g.PAIRING_KEYS) | overlay_keys
+    assert set(current['keys']) - set(previous['keys']) <= set(g.PAIRING_KEYS) | overlay_keys | BASELINE_REFRESH_TRUTH_KEYS | RECOVERY_ACTION_KEYS
     assert overlay_keys <= set(current['keys'])
     assert set(g.PAIRING_KEYS) <= set(current['keys'])
+    assert s['ui'].count('Button("Cancel", role: .cancel) { uncertaintyTicket = nil }') == 2
     assert set(current['title_cases'].values()) == set(previous['by_section']['row_titles'])
     view = g.block(s['ui'], 'struct V3SetupAssistantView: View {')
     old_view = g.block(old['ui'], 'struct V3SetupAssistantView: View {')
-    # The typed-title patch and the bounded connection-evidence overlay own
-    # only the exact snippets below. Every remaining Setup Assistant byte must
-    # still match baseline; no broad method deletion or wildcard normalization.
+    # Typed-title, bounded connection-evidence, and uncertain-refresh recovery
+    # changes own only the exact snippets below. Every remaining Setup Assistant
+    # byte must still match baseline; no broad method deletion or wildcard normalization.
     def normalize_owned_titles(source):
         # Live language switching binds the outer formatter even when the date
         # branch is absent. Normalize only this exact presentation-only addition.
@@ -122,7 +125,57 @@ def check(root, baseline, output):
         replace_once('case "complete", "verified": return .green', 'case "complete": return .green')
         replace_once('        case "verified": return "Verified"\n        case "detected": return "Detected"\n        case "notChecked": return "Not checked"\n', '')
         return source
-    normalized = normalize_owned_titles(normalize_connection_evidence(view))
+    def normalize_uncertainty_recovery(source):
+        def replace_once(current, old=''):
+            nonlocal source
+            assert source.count(current) == 1, current
+            source = source.replace(current, old, 1)
+        replace_once('    @State private var uncertaintyTicket: V3RefreshUncertaintyTicket?\n')
+        replace_once('    @State private var showUncertaintyAcknowledgment = false\n')
+        replace_once('    @State private var uncertaintyNotice = ""\n')
+        replace_once('                if !uncertaintyNotice.isEmpty {\n                    V3LocalizedText(uncertaintyNotice)\n                        .font(.footnote)\n                        .foregroundColor(.orange)\n                }\n')
+        replace_once('                    Button {\n                        startTestRefresh()\n                    } label: {',
+                     '                    Button {\n                        setup.runTestRefresh(status: status)\n                    } label: {')
+        expected_dialog = '''        .confirmationDialog("Acknowledge this uncertain attempt?", isPresented: $showUncertaintyAcknowledgment,
+                            titleVisibility: .visible) {
+            Button("I checked the app and its expiration") {
+                guard let ticket = uncertaintyTicket else { return }
+                uncertaintyNotice = LiveContainerAutoRefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck(ticket)
+                    ? "Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified."
+                    : "The attempt or operation ownership changed. Nothing was cleared. Reload status before continuing."
+                uncertaintyTicket = nil
+            }
+            Button("Cancel", role: .cancel) { uncertaintyTicket = nil }
+        } message: {
+            if let ticket = uncertaintyTicket {
+                V3LocalizedText(ticket.updatedAt == nil
+                    ? V3RefreshUncertaintyAcknowledgmentPolicy.orphanedRecordMessage
+                    : V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
+                Text(verbatim: "run_id=" + ticket.runID)
+            }
+        }'''
+        replace_once(expected_dialog)
+        helper = g.block(source, 'private func startTestRefresh() {')
+        expected_helper = '''private func startTestRefresh() {
+        switch LiveContainerAutoRefreshScheduler.uncertaintyAdmission() {
+        case .proceed:
+            uncertaintyNotice = ""
+            setup.runTestRefresh(status: status)
+        case .acknowledge(let ticket):
+            uncertaintyTicket = ticket
+            showUncertaintyAcknowledgment = true
+        case .blocked:
+            uncertaintyNotice = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage
+        }
+    }'''
+        assert helper == expected_helper
+        replace_once(helper)
+        replace_once('        .listStyle(.insetGrouped)\n\n        .navigationTitle("Setup Assistant")',
+                     '        .listStyle(.insetGrouped)\n        .navigationTitle("Setup Assistant")')
+        replace_once('    }\n    \n    private func coredeviceState()',
+                     '    }\n    private func coredeviceState()')
+        return source
+    normalized = normalize_owned_titles(normalize_connection_evidence(normalize_uncertainty_recovery(view)))
     assert normalized == normalize_owned_titles(old_view)
     # Prove unrelated mutations are not erased by the narrow normalizer.
     assert normalize_owned_titles(normalize_connection_evidence(view.replace(
@@ -293,7 +346,7 @@ def check(root, baseline, output):
     for old, new in g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS.items():
         assert truth_bytes.count(new.encode()) == 1 and old.encode() not in truth_bytes
         historical_truth_bytes = historical_truth_bytes.replace(new.encode(), old.encode())
-    assert hashlib.sha256(historical_truth_bytes).hexdigest() == 'f43fd7dbcb7f20c8b4fb228d3a6ad611dceae18f7ebe38e95b3494696cdbb2c1'
+    assert hashlib.sha256(historical_truth_bytes).hexdigest() == '9b1dcf7a088b3cfce7fef81f1e7d921347bd3efabdd157a443ae249ff7b26430'
     truth_keys = set(json.loads(truth_bytes))
     assert truth_keys == BASELINE_REFRESH_TRUTH_KEYS | g.PRESERVATION_LOCALIZATION_KEYS
     assert not g.catalog_missing({key for key in truth_keys if '%lld' not in key}, catalog['strings'])
@@ -337,7 +390,7 @@ def check(root, baseline, output):
         (key, language) for key in provider_result_keys for language in g.LANGUAGES}
     assert len(missing_result) == len(provider_result_keys) * len(g.LANGUAGES)
     historical_connection_keys = {'Device connection verified by the latest successful refresh. This is not a live VPN check.', 'Refresh verified; CoreDevice transport was not independently recorded.'}
-    allowed = {'JIT-Less', 'Wi-Fi', 'CoreDevice'} | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys
+    allowed = {'JIT-Less', 'Wi-Fi', 'CoreDevice'} | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

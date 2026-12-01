@@ -1,4 +1,5 @@
 let run = "11111111-1111-4111-8111-111111111111"
+let other = "22222222-2222-4222-8222-222222222222"
 func evidence(_ renewal: String = "extended", store: String = "matched", certificate: String = "valid", ack: Any = true, dispatched: Any = true) -> [String: Any] {
     ["version": 1, "mutationDispatched": dispatched, "installAcknowledged": ack, "profileStore": store, "renewal": renewal, "certificate": certificate]
 }
