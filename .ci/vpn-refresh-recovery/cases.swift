@@ -197,6 +197,18 @@ struct VPNRefreshRecoveryCases {
     static func main() async throws {
         var names: [String] = []
         func check(_ name: String, _ value: Bool) { precondition(value, name); names.append(name) }
+        check("background_cold_vpn_defers_to_owned_probe",
+            LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+                isBackground: true, tunnelPresent: false, foregroundActivationAllowed: false))
+        check("background_tunnel_does_not_defer",
+            !LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+                isBackground: true, tunnelPresent: true, foregroundActivationAllowed: false))
+        check("foreground_cold_vpn_does_not_defer",
+            !LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+                isBackground: false, tunnelPresent: false, foregroundActivationAllowed: false))
+        check("foreground_activation_does_not_defer",
+            !LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+                isBackground: true, tunnelPresent: false, foregroundActivationAllowed: true))
         check("typed_missing_vpn_allowed", permits())
         let peer = failure(kind: "invalidVPN", reason: "peerProbeFailed")
         check("finite_peer_probe_allowed", permits(peer, manifest: manifest([peer])))
@@ -326,6 +338,11 @@ struct VPNRefreshRecoveryCases {
         check("addressless_partial_success_batch_never_opens", sourcePartial.status == "failure" && sourcePartial.attempts == 1 && sourcePartial.openedURLs.isEmpty)
         let sourceBackground = await sourceFlow(source: "bgprocessing", background: true)
         check("addressless_background_source_never_opens", sourceBackground.status == "failure" && sourceBackground.attempts == 1 && sourceBackground.openedURLs.isEmpty)
+        let coldBackground = await sourceFlow(source: "bgprocessing", background: true, initialInterfaces: [])
+        check("cold_background_reaches_owned_probe_without_mutating",
+            coldBackground.status == "failure" && coldBackground.attempts == 1 &&
+                coldBackground.openedURLs.isEmpty && coldBackground.mutationAdmissions == 0 &&
+                coldBackground.firstFailures.allSatisfy { $0.sourceStep == .refreshReadiness })
         let sourceInactive = await sourceFlow(foreground: false)
         check("addressless_inactive_host_never_opens", sourceInactive.status == "failure" && sourceInactive.attempts == 1 && sourceInactive.openedURLs.isEmpty)
         let sourceOpenFailed = await sourceFlow(openSucceeds: false)

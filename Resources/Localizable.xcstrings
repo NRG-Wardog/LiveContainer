@@ -102268,6 +102268,41 @@
         }
       }
     },
+    "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רשומת הרענון הקודמת אינה זמינה. אם בדקת את היישום המותקן ואת תאריך התפוגה שלו, אישור הניסיון הזה יסיר את נעילת הבטיחות בלבד. הוא לא יאשר חידוש ולא יתחיל התקנה נוספת. הרענון האוטומטי יישאר מושהה עד שרענון ידני נפרד יאומת."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись о предыдущем обновлении недоступна. Если вы проверили установленное приложение и срок его действия, подтверждение этой попытки снимет только защитную блокировку. Оно не подтвердит продление и не запустит новую установку. Автоматическое обновление останется приостановленным, пока отдельное ручное обновление не будет проверено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一次刷新记录不可用。如果你已检查已安装的应用及其到期时间，确认此尝试只会解除安全锁定；这不会确认续期，也不会启动新的安装。在单独的手动刷新得到验证前，自动刷新将保持暂停。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一次重新整理記錄無法使用。如果你已檢查已安裝的 App 及其到期時間，確認此嘗試只會解除安全鎖定；這不會確認續期，也不會啟動新的安裝。在單獨的手動重新整理通過驗證前，自動重新整理會維持暫停。"
+          }
+        }
+      }
+    },
     "The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.": {
       "extractionState": "manual",
       "localizations": {

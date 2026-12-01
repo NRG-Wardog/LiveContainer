@@ -13,7 +13,7 @@ CLIENT = 'LiveContainer/SideStoreSupport/XPCClient.m'
 SERVICE = 'SideStore/AltStore/AppDelegate.swift'
 RUNNER = 'SideStore/SideStore/Core/Operations/PipelineRunner.swift'
 TRANSPORT_FIXTURE = 'SideStore/tests/vpn_transport_recovery/generate_fixture.py'
-def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def sha(path): return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 def validate_current_cold_guard(text, pinned_guard, block):
     guard = block(text, pinned_guard['anchor'])
     assert hashlib.sha256(guard.encode()).hexdigest() == pinned_guard['sha256'], 'Current cold peer guard changed'
@@ -65,9 +65,10 @@ def generate(root, output):
     assert 'group.context.error = opError' in runner
 
     anchors = ['enum LiveContainerVPNRefreshRecoveryPolicy {',
+               'enum LiveContainerVPNOnDemandReadinessPolicy {',
                'final class LiveContainerVPNActivationWaiter {',
                'enum LiveContainerVPNReturnMarkerPolicy {']
-    policy, waiter, marker = [helper.block(host, x) for x in anchors]
+    policy, on_demand_policy, waiter, marker = [helper.block(host, x) for x in anchors]
     attempt = helper.block(host, 'private static func performRefreshWithVPNRecovery(')
     preflight = helper.block(host, 'static func check(allowForegroundActivation:')
     settle = helper.block(host, 'static func settleAfterActivation(')
@@ -95,7 +96,7 @@ def generate(root, output):
     assert 'withTaskCancellationHandler' in enable
     assert 'native.code == 3 ? .unavailable' in host and 'native.code == 4 ? .timedOut' in host
     # Confirm same scheduler run may dispatch again without cached command replay.
-    client_bytes = (root / CLIENT).read_bytes()
+    client_bytes = (root / CLIENT).read_bytes().replace(b'\r\n', b'\n')
     client_blob = hashlib.sha1(b'blob ' + str(len(client_bytes)).encode() + b'\0' + client_bytes).hexdigest()
     if client_blob == 'ed031c9f09879ab81f5feeacb141c72ceb076a38':
         native_dispatch = helper.block(client_bytes.decode(), '- (void)refreshAllAppsWithIdentifier:')
@@ -184,7 +185,8 @@ def generate(root, output):
     observation_owner = helper.block(host, 'enum LiveContainerVPNPostActivationOwnership {')
     observation_state = helper.block(host, 'final class LiveContainerVPNPathObservation {')
     swift += observation_policy + '\n' + observation_owner + '\n@MainActor\n' + observation_state + '\n'
-    swift += platform + '\n' + original + '\n' + cold_constant + policy + '\n@MainActor\n' + waiter
+    swift += platform + '\n' + original + '\n' + cold_constant + policy + '\n'
+    swift += on_demand_policy + '\n@MainActor\n' + waiter
     swift += '\n@MainActor\n' + instrumented_state + '\n' + marker + '\n@MainActor\n' + network_preflight + '\n' + cases
 
     validate_classifier_dependency(swift, selection_failure)

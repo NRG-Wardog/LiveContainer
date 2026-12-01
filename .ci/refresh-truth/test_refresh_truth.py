@@ -35,6 +35,26 @@ def validate_retry_admission(shell):
     return retry
 
 class RefreshTruthTests(unittest.TestCase):
+    def test_uncertain_refresh_lock_is_preserved_and_admitted_once(self):
+        source, shell, app, _ = (p.read_text() for p in [SUPPORT, SHELL, APP, HISTORY])
+        admission = block(source, 'public enum V3RefreshUncertaintyAdmissionPolicy')
+        self.assertIn('guard let marker, !marker.isEmpty else { return .proceed }', admission)
+        self.assertIn('guard let ticket, ticket.runID == marker else { return .blocked }', admission)
+        self.assertIn('runID == uncertainMutationRunID', admission)
+        save_record = block(app, 'private static func saveRunRecord(')
+        self.assertIn('uncertainID = defaults.string(forKey: uncertainMutationKey)', save_record)
+        self.assertIn('retainsLedgerRecord(', save_record)
+        execute = block(app, 'private static func execute(')
+        self.assertLess(execute.index('hasPendingMarker('), execute.index('guard let runID = beginRun('))
+        self.assertNotIn('markFailed(runID: runID.uuidString, source: source, health: "REFRESH_UNCONFIRMED"', execute)
+        ticket = block(app, 'static func uncertaintyTicket()')
+        self.assertIn('let record = runLedger()[runID]', ticket)
+        self.assertIn('updatedAt = nil', ticket)
+        setup = block(shell, 'private func startTestRefresh()')
+        self.assertIn('uncertaintyAdmission()', setup)
+        self.assertIn('setup.runTestRefresh(status: status)', setup)
+        self.assertIn('case .blocked:', setup)
+
     def test_production_gates_and_projections(self):
         source, shell, app, history = (p.read_text() for p in [SUPPORT, SHELL, APP, HISTORY])
         self.assertIn('V3RefreshProfileEvidence(entry["verification"])', source)
@@ -156,7 +176,7 @@ class RefreshTruthTests(unittest.TestCase):
         source = SUPPORT.read_text()
         ticket = block(source, 'public struct V3RefreshUncertaintyTicket')
         policy = block(source, 'public enum V3RefreshUncertaintyAcknowledgmentPolicy')
-        initializer = block(ticket, '    public init(runID: String, updatedAt: Double)')
+        initializer = block(ticket, '    public init(runID: String, updatedAt: Double?)')
         self.assertIn('V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)', APP.read_text())
         program = (Path(__file__).parent/'ticket_module_cases.swift').read_text()
         with tempfile.TemporaryDirectory() as tmp:
