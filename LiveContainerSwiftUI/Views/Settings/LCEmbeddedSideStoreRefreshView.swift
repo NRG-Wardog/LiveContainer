@@ -132,6 +132,9 @@ struct LCEmbeddedSideStoreRefreshView: View {
     @State private var isSelectingHistory = false
     @State private var selectedHistoryIDs: Set<String> = []
     @State private var showClearHistoryConfirmation = false
+    @State private var uncertaintyTicket: V3RefreshUncertaintyTicket?
+    @State private var showUncertaintyAcknowledgment = false
+    @State private var uncertaintyNotice = ""
     @AppStorage("liveContainerAutoRefreshUncertainMutationRunID", store: V3SharedRefreshStore.defaults) private var uncertainMutation = ""
     @AppStorage("liveContainerAutoRefreshLastError", store: V3SharedRefreshStore.defaults) private var lastError = ""
     @AppStorage("liveContainerAutoRefreshHealthState", store: V3SharedRefreshStore.defaults) private var healthState = "UNKNOWN"
@@ -173,9 +176,13 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     V3LocalizedText(V3DiagnosticPresentation.label(lastError, context: .refresh)).font(.caption).foregroundColor(.red)
                     Button("Copy Refresh Diagnostics") { UIPasteboard.general.string = V3DiagnosticCopy.details(visibleMessage: V3DiagnosticPresentation.label(lastError, context: .refresh), technical: V3DiagnosticPresentation.label(lastError, context: .refresh)) }
                 }
+                if !uncertaintyNotice.isEmpty {
+                    V3LocalizedText(uncertaintyNotice).font(.footnote).foregroundColor(.orange)
+                }
                 if !uncertainMutation.isEmpty {
                     V3LocalizedText("The previous refresh result is uncertain. Automatic retries are paused. Review app status and expiration before explicitly retrying." + "\nError ID: SS-VERIFY-D098")
                         .font(.caption).foregroundColor(.orange)
+                    Button("Acknowledge this uncertain attempt?", action: reviewUncertainty)
                 }
             }
             Section {
@@ -236,6 +243,23 @@ struct LCEmbeddedSideStoreRefreshView: View {
         .navigationTitle("SideStore refresh")
         .onAppear { reloadHistory() }
         .onReceive(NotificationCenter.default.publisher(for: LiveContainerRefreshHistoryStore.didChange).receive(on: RunLoop.main)) { _ in reloadHistory() }
+        .confirmationDialog("Acknowledge this uncertain attempt?", isPresented: $showUncertaintyAcknowledgment, titleVisibility: .visible) {
+            Button("I checked the app and its expiration") {
+                guard let ticket = uncertaintyTicket else { return }
+                uncertaintyNotice = LiveContainerAutoRefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck(ticket)
+                    ? "Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified."
+                    : "The attempt or operation ownership changed. Nothing was cleared. Reload status before continuing."
+                uncertaintyTicket = nil
+            }
+            Button("Cancel", role: .cancel) { uncertaintyTicket = nil }
+        } message: {
+            if let ticket = uncertaintyTicket {
+                V3LocalizedText(ticket.updatedAt == nil
+                    ? V3RefreshUncertaintyAcknowledgmentPolicy.orphanedRecordMessage
+                    : V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
+                Text(verbatim: "run_id=" + ticket.runID)
+            }
+        }
         .confirmationDialog("Clear all refresh history?", isPresented: $showClearHistoryConfirmation, titleVisibility: .visible) {
             Button("Clear All", role: .destructive) { clearHistory() }
             Button("Cancel", role: .cancel) {}
@@ -353,7 +377,25 @@ struct LCEmbeddedSideStoreRefreshView: View {
             statusConnected: status.connected, pairingStatus: status.pairing) == .unsatisfied
     }
 
+    private func reviewUncertainty() {
+        switch LiveContainerAutoRefreshScheduler.uncertaintyAdmission() {
+        case .proceed:
+            uncertaintyNotice = ""
+        case .acknowledge(let ticket):
+            uncertaintyNotice = ""
+            uncertaintyTicket = ticket
+            showUncertaintyAcknowledgment = true
+        case .blocked:
+            uncertaintyNotice = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage
+        }
+    }
+
     private func notifyManualRefresh() {
+        guard case .proceed = LiveContainerAutoRefreshScheduler.uncertaintyAdmission() else {
+            reviewUncertainty()
+            return
+        }
+        uncertaintyNotice = ""
         // Defence in depth: the button is already disabled, and this guard makes
         // it impossible for any caller to post a mutation for a known-missing
         // pairing file.
