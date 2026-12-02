@@ -8846,6 +8846,7 @@ final class V3SideStoreStatusStore: ObservableObject {
 
     func reconcileLostRefreshAfterDeviceCheck() {
         guard let runID = unresolvedRefreshRecoveryRunID else { return }
+        let schedulerTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()
         Task {
             do {
                 let reply = try await V3ServiceBridge.shared.request(operation: "refreshAdmissionReconcile",
@@ -8858,6 +8859,12 @@ final class V3SideStoreStatusStore: ObservableObject {
                 }
                 V3ServiceBridge.shared.retireReconciledRefreshService(runID: runID)
                 unresolvedRefreshRecoveryRunID = nil
+                // The same explicit device check can settle both holds, but
+                // only after a confirmed backend reply and an unchanged ticket.
+                // A newer marker, live owner or changed ledger remains locked.
+                if let schedulerTicket, schedulerTicket.runID == runID {
+                    _ = LiveContainerAutoRefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck(schedulerTicket)
+                }
                 notice = "The refresh hold was cleared after your device check."
                 reload()
             } catch {

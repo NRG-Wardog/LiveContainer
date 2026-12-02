@@ -65,6 +65,7 @@ struct VPNRefreshRecoveryCases {
     struct SourceFlowResult {
         var attempts = 0
         var initialActivation: Bool?
+        var initialPreflight: String?
         var openedURLs: [URL] = []
         var firstFailures: [CombinedFailure] = []
         var status = "pending"
@@ -180,13 +181,15 @@ struct VPNRefreshRecoveryCases {
                 forKey: LiveContainerAutoRefreshScheduler.verificationKey)
         }
         do {
-            let activated = try await LiveContainerNetworkPreflight.check(
-                allowForegroundActivation: source == "manual" && !background, runID: id, ownsRun: {
+            let preflight = try await LiveContainerNetworkPreflight.check(
+                allowForegroundActivation: source == "manual" && !background,
+                scheduledBackground: source == "bgprocessing" && background, runID: id, ownsRun: {
                     LiveContainerAutoRefreshScheduler.ownsFixtureNetworkPreflight(runID: runID, requestID: other, source: source)
                 })
-            observed.initialActivation = activated
+            observed.initialActivation = preflight.activationAttempted
+            observed.initialPreflight = preflight.ledgerStatus
             try await LiveContainerAutoRefreshScheduler.exercise(runID: runID, source: source,
-                hasBackgroundTask: background, activationAlreadyAttempted: activated, requestID: other)
+                hasBackgroundTask: background, activationAlreadyAttempted: preflight.activationAttempted, requestID: other)
             observed.status = "success"
         } catch is CancellationError { observed.status = "cancelled" }
         catch { observed.status = "failure" }
@@ -339,8 +342,12 @@ struct VPNRefreshRecoveryCases {
         let sourceBackground = await sourceFlow(source: "bgprocessing", background: true)
         check("addressless_background_source_never_opens", sourceBackground.status == "failure" && sourceBackground.attempts == 1 && sourceBackground.openedURLs.isEmpty)
         let coldBackground = await sourceFlow(source: "bgprocessing", background: true, initialInterfaces: [])
+        let fakeBackground = await sourceFlow(source: "bgprocessing", background: false,
+                                              initialInterfaces: [], foreground: false)
         check("cold_background_reaches_owned_probe_without_mutating",
-            coldBackground.status == "failure" && coldBackground.attempts == 1 &&
+            coldBackground.initialPreflight == "deferred_to_owned_probe" &&
+                fakeBackground.initialPreflight == nil && fakeBackground.attempts == 0 &&
+                coldBackground.status == "failure" && coldBackground.attempts == 1 &&
                 coldBackground.openedURLs.isEmpty && coldBackground.mutationAdmissions == 0 &&
                 coldBackground.firstFailures.allSatisfy { $0.sourceStep == .refreshReadiness })
         let sourceInactive = await sourceFlow(foreground: false)

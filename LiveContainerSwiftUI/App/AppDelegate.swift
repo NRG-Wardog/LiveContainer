@@ -607,14 +607,32 @@ enum LiveContainerNetworkPreflight {
         }
     }
 
-    static func check(allowForegroundActivation: Bool, runID: String,
-                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {
+    enum Disposition {
+        case tunnelInterfaceObserved(activationAttempted: Bool)
+        case deferredToOwnedProbe
+
+        var activationAttempted: Bool {
+            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }
+            return false
+        }
+
+        var ledgerStatus: String {
+            switch self {
+            case .tunnelInterfaceObserved: return "passed"
+            case .deferredToOwnedProbe: return "deferred_to_owned_probe"
+            }
+        }
+    }
+
+    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,
+                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {
         guard UUID(uuidString: runID)?.uuidString == runID else { throw CancellationError() }
         guard await wifiAvailable() else {
             print("[AUTO_REFRESH] WIFI_PREFLIGHT_FAIL reason=no_wifi_path")
             throw failure(1, "Wi-Fi is unavailable. Connect to Wi-Fi before refreshing.")
         }
         try Task.checkCancellation()
+        guard ownsRun() else { throw CancellationError() }
         print("[AUTO_REFRESH] WIFI_PREFLIGHT_PASS")
         var activationAttempted = false
         var tunnelPresent = hasTunnelInterface()
@@ -626,12 +644,12 @@ enum LiveContainerNetworkPreflight {
             tunnelPresent = hasTunnelInterface()
         }
         if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
-            isBackground: UIApplication.shared.applicationState == .background,
+            isBackground: scheduledBackground,
             tunnelPresent: tunnelPresent,
             foregroundActivationAllowed: allowForegroundActivation) {
             guard ownsRun() else { throw CancellationError() }
             print("[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\(runID)")
-            return false
+            return .deferredToOwnedProbe
         }
         guard tunnelPresent else {
             print("[AUTO_REFRESH] LOCALDEVVPN_VERIFY_FAIL reason=no_utun_interface")
@@ -639,7 +657,7 @@ enum LiveContainerNetworkPreflight {
         }
         // Interface presence is not proof of provider identity or CoreDevice readiness.
         print("[AUTO_REFRESH] VPN_INTERFACE_PRESENT readiness=requires_coredevice_verification")
-        return activationAttempted
+        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)
     }
 }
 
@@ -863,11 +881,17 @@ enum LiveContainerAutoRefreshScheduler {
         return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)
     }
     private static func canAcknowledgeUncertainty(_ ticket: V3RefreshUncertaintyTicket) -> Bool {
-        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,
+        // A crashed direct caller can leave an expired claim behind. Waiting
+        // for beginRun to reap it deadlocks recovery: the uncertainty lock is
+        // checked before beginRun. Use the same live-owner test as admission.
+        let directClaim = defaults.dictionary(forKey: directRunClaimKey)
+        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(
+            runID: directClaim?["run_id"] as? String, deadline: directClaim?["deadline"] as? Date)
+        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,
             marker: defaults.string(forKey: uncertainMutationKey), record: runLedger()[ticket.runID],
             activeRunID: activeRun?.uuidString ?? defaults.string(forKey: activeRunKey),
             hostHandoffPending: defaults.bool(forKey: hostHandoffKey),
-            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)
+            directClaimPresent: liveDirectClaim)
     }
     @discardableResult
     static func acknowledgeUncertaintyAfterUserDeviceCheck(_ ticket: V3RefreshUncertaintyTicket) -> Bool {
@@ -1556,15 +1580,18 @@ enum LiveContainerAutoRefreshScheduler {
                 ownsNetworkPreflight(runID: runID, requestID: correlatedRequestID,
                     source: source, gateFinished: gate.isFinished)
             }
-            let activationAttempted = try await LiveContainerNetworkPreflight.check(
+            let preflight = try await LiveContainerNetworkPreflight.check(
                 allowForegroundActivation: manual && source != "vpn_return" && task == nil,
+                scheduledBackground: source == "bgprocessing" && task is BGProcessingTask,
                 runID: runID.uuidString, ownsRun: ownsNetworkRun)
             try Task.checkCancellation()
             guard ownsNetworkRun() else { throw CancellationError() }
-            recordNetworkPreflight("passed", runID: runID.uuidString)
-            print("[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\(runID.uuidString) request_id=\(correlatedRequestID ?? "none") origin=\(correlatedOrigin ?? "unknown")")
+            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)
+            let preflightMarker = preflight.ledgerStatus == "deferred_to_owned_probe"
+                ? "NETWORK_PREFLIGHT_DEFERRED" : "NETWORK_PREFLIGHT_PASS"
+            print("[LIVE_CONTAINER_REFRESH] \(preflightMarker) run_id=\(runID.uuidString) request_id=\(correlatedRequestID ?? "none") origin=\(correlatedOrigin ?? "unknown")")
             try await performRefreshWithVPNRecovery(runID: runID, source: source,
-                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,
+                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,
                 requestID: correlatedRequestID, ownsNetworkRun: ownsNetworkRun)
             markRunVerifying(runID: runID.uuidString,
                              manifest: defaults.dictionary(forKey: verificationKey))

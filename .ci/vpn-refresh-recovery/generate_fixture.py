@@ -73,10 +73,14 @@ def generate(root, output):
     preflight = helper.block(host, 'static func check(allowForegroundActivation:')
     settle = helper.block(host, 'static func settleAfterActivation(')
     enable = helper.block(host, 'static func enableInForeground(')
-    assert 'let activationAttempted = try await LiveContainerNetworkPreflight.check(' in host
-    assert 'hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,' in host
+    assert 'let preflight = try await LiveContainerNetworkPreflight.check(' in host
+    assert 'hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,' in host
     assert 'allowForegroundActivation: manual && source != "vpn_return" && task == nil' in host
-    assert 'return activationAttempted' in preflight and 'activationAttempted = true' in preflight
+    assert 'scheduledBackground: source == "bgprocessing" && task is BGProcessingTask' in host
+    assert 'recordNetworkPreflight(preflight.ledgerStatus' in host
+    assert 'return .deferredToOwnedProbe' in preflight
+    assert 'return .tunnelInterfaceObserved(activationAttempted: activationAttempted)' in preflight
+    assert 'activationAttempted = true' in preflight
     assert preflight.count('enableInForeground(') == 1
     assert 'LiveContainerVPNPostActivationPolicy.wait(' in settle
     assert 'now: { ProcessInfo.processInfo.systemUptime }' in settle
