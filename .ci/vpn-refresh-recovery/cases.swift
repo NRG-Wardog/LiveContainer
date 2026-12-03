@@ -82,6 +82,7 @@ struct VPNRefreshRecoveryCases {
                            partialSuccess: Bool = false, source: String = "manual", background: Bool = false,
                            foreground: Bool = true, openSucceeds: Bool = true,
                            loseOwnerOnOpen: Bool = false, uncertain: Bool = false, ownedGrace: Bool = false,
+                           pendingBeforePreflight: Bool = false,
                            requiredWiFiStatus: String? = nil, requiredWiFiObserved: Bool = true,
                            requiredWiFiUses: Bool = true, defaultWiFi: Bool = true, omitRenewalEvidence: Bool = false) async -> SourceFlowResult {
         var observed = SourceFlowResult()
@@ -93,7 +94,7 @@ struct VPNRefreshRecoveryCases {
         NWPathMonitor.fixtureWiFiAvailable = true
         FixtureOS.setInterfaces(initialInterfaces)
         defer { FixtureOS.reset() }
-        if uncertain {
+        if pendingBeforePreflight {
             LiveContainerAutoRefreshScheduler.defaults.set(id,
                 forKey: LiveContainerAutoRefreshScheduler.uncertainMutationKey)
         }
@@ -179,6 +180,12 @@ struct VPNRefreshRecoveryCases {
             }
             LiveContainerAutoRefreshScheduler.defaults.set(received,
                 forKey: LiveContainerAutoRefreshScheduler.verificationKey)
+            // Inject a hold that arose during the first attempt, after its
+            // readiness evidence. Recovery must not open the provider or retry.
+            if uncertain && observed.attempts == 1 {
+                LiveContainerAutoRefreshScheduler.defaults.set(id,
+                    forKey: LiveContainerAutoRefreshScheduler.uncertainMutationKey)
+            }
         }
         do {
             let preflight = try await LiveContainerNetworkPreflight.check(
@@ -357,7 +364,13 @@ struct VPNRefreshRecoveryCases {
         let sourceLostOwner = await sourceFlow(loseOwnerOnOpen: true)
         check("addressless_changed_request_owner_never_retries", sourceLostOwner.status == "cancelled" && sourceLostOwner.attempts == 1 && sourceLostOwner.openedURLs.count == 1)
         let sourceUncertain = await sourceFlow(uncertain: true)
-        check("addressless_uncertain_mutation_never_opens", sourceUncertain.status == "failure" && sourceUncertain.attempts == 1 && sourceUncertain.openedURLs.isEmpty)
+        let alreadyUncertain = await sourceFlow(pendingBeforePreflight: true)
+        check("addressless_uncertain_mutation_never_opens",
+              sourceUncertain.status == "failure" && sourceUncertain.attempts == 1 &&
+                  sourceUncertain.openedURLs.isEmpty && sourceUncertain.mutationAdmissions == 0 &&
+                  alreadyUncertain.status == "cancelled" && alreadyUncertain.initialPreflight == nil &&
+                  alreadyUncertain.attempts == 0 && alreadyUncertain.openedURLs.isEmpty &&
+                  alreadyUncertain.mutationAdmissions == 0)
         let sourceInitial = await sourceFlow(initialInterfaces: [], usableAfterOpen: false)
         check("source_initial_activation_consumes_single_allowance", sourceInitial.initialActivation == true && sourceInitial.status == "failure" && sourceInitial.attempts == 1 && sourceInitial.openedURLs.count == 1)
         // Actual same-session chain: host preflight, current service grace,
