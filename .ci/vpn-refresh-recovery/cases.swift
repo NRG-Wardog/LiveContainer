@@ -341,9 +341,9 @@ struct VPNRefreshRecoveryCases {
         check("addressless_partial_success_batch_never_opens", sourcePartial.status == "failure" && sourcePartial.attempts == 1 && sourcePartial.openedURLs.isEmpty)
         let sourceBackground = await sourceFlow(source: "bgprocessing", background: true)
         check("addressless_background_source_never_opens", sourceBackground.status == "failure" && sourceBackground.attempts == 1 && sourceBackground.openedURLs.isEmpty)
-        let coldBackground = await sourceFlow(source: "bgprocessing", background: true, initialInterfaces: [])
-        let fakeBackground = await sourceFlow(source: "bgprocessing", background: false,
-                                              initialInterfaces: [], foreground: false)
+        let coldBackground = await sourceFlow(initialInterfaces: [], source: "bgprocessing", background: true)
+        let fakeBackground = await sourceFlow(initialInterfaces: [], source: "bgprocessing",
+                                              background: false, foreground: false)
         check("cold_background_reaches_owned_probe_without_mutating",
             coldBackground.initialPreflight == "deferred_to_owned_probe" &&
                 fakeBackground.initialPreflight == nil && fakeBackground.attempts == 0 &&
