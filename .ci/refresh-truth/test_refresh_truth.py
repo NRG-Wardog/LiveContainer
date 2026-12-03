@@ -149,7 +149,14 @@ class RefreshTruthTests(unittest.TestCase):
             result=subprocess.run([str(binary)],capture_output=True,text=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr)
             self.assertIn('REFRESH_TRUTH_RUNTIME_PASS',result.stdout)
-            self.assertEqual(result.stdout.count('PASS '),len([line for line in (Path(__file__).parent/'runtime_cases.swift').read_text().splitlines() if line.startswith('expect(')]),result.stdout)
+            # An enum control can call expect in both switch arms, with the same
+            # case name; only the selected arm is emitted. Check ordered case IDs
+            # instead of counting only unindented calls or trusting the total.
+            case_source = (Path(__file__).parent / 'runtime_cases.swift').read_text()
+            names = re.findall(r',\s*"([a-z][a-z0-9_]+)"\)\s*$', case_source, re.M)
+            expected = list(dict.fromkeys(names))
+            actual = re.findall(r'^PASS ([a-z][a-z0-9_]+)$', result.stdout, re.M)
+            self.assertEqual(actual, expected, result.stdout)
             print(result.stdout)
 
     @unittest.skipUnless(shutil.which('swiftc'), 'Native UserNotifications execution required on macOS CI')
