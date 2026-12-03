@@ -8272,7 +8272,9 @@ struct V3RefreshAllButton: View {
             Button("Cancel", role: .cancel) { uncertaintyTicket = nil }
         } message: {
             if let ticket = uncertaintyTicket {
-                V3LocalizedText(V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
+                V3LocalizedText(ticket.updatedAt == nil
+                    ? V3RefreshUncertaintyAcknowledgmentPolicy.orphanedRecordMessage
+                    : V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
                 Text(verbatim: "run_id=" + ticket.runID)
             }
         }
@@ -8844,6 +8846,7 @@ final class V3SideStoreStatusStore: ObservableObject {
 
     func reconcileLostRefreshAfterDeviceCheck() {
         guard let runID = unresolvedRefreshRecoveryRunID else { return }
+        let schedulerTicket = LiveContainerAutoRefreshScheduler.uncertaintyTicket()
         Task {
             do {
                 let reply = try await V3ServiceBridge.shared.request(operation: "refreshAdmissionReconcile",
@@ -8856,6 +8859,12 @@ final class V3SideStoreStatusStore: ObservableObject {
                 }
                 V3ServiceBridge.shared.retireReconciledRefreshService(runID: runID)
                 unresolvedRefreshRecoveryRunID = nil
+                // The same explicit device check can settle both holds, but
+                // only after a confirmed backend reply and an unchanged ticket.
+                // A newer marker, live owner or changed ledger remains locked.
+                if let schedulerTicket, schedulerTicket.runID == runID {
+                    _ = LiveContainerAutoRefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck(schedulerTicket)
+                }
                 notice = "The refresh hold was cleared after your device check."
                 reload()
             } catch {
@@ -18043,6 +18052,9 @@ struct V3SetupAssistantView: View {
     @StateObject private var setup = V3SetupStore()
     @State private var vpnWorking = false
     @State private var copiedDiagnostics = false
+    @State private var uncertaintyTicket: V3RefreshUncertaintyTicket?
+    @State private var showUncertaintyAcknowledgment = false
+    @State private var uncertaintyNotice = ""
     // V3_RECHECK_PAIRING_ON_RETURN_V1: the pairing file is placed by an
     // external installation tool, so returning to a live Quick Setup is the
     // moment a newly placed file can be detected.
@@ -18183,6 +18195,11 @@ struct V3SetupAssistantView: View {
                     destination: AnyView(V3CertificatesView().environmentObject(status)))
                 setupRow(icon: "checkmark.seal", title: .testRefresh,
                          state: setup.verification, destination: nil)
+                if !uncertaintyNotice.isEmpty {
+                    V3LocalizedText(uncertaintyNotice)
+                        .font(.footnote)
+                        .foregroundColor(.orange)
+                }
                 if !setup.verificationGuidance.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("What you can do").font(.caption.weight(.semibold))
@@ -18228,7 +18245,7 @@ struct V3SetupAssistantView: View {
                         .foregroundColor(.secondary)
                 } else if setup.verification.state != "complete" || status.installedHostSigningState != .compatible {
                     Button {
-                        setup.runTestRefresh(status: status)
+                        startTestRefresh()
                     } label: {
                         Label("Run Test Refresh", systemImage: "arrow.clockwise")
                     }
@@ -18274,6 +18291,24 @@ struct V3SetupAssistantView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .confirmationDialog("Acknowledge this uncertain attempt?", isPresented: $showUncertaintyAcknowledgment,
+                            titleVisibility: .visible) {
+            Button("I checked the app and its expiration") {
+                guard let ticket = uncertaintyTicket else { return }
+                uncertaintyNotice = LiveContainerAutoRefreshScheduler.acknowledgeUncertaintyAfterUserDeviceCheck(ticket)
+                    ? "Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified."
+                    : "The attempt or operation ownership changed. Nothing was cleared. Reload status before continuing."
+                uncertaintyTicket = nil
+            }
+            Button("Cancel", role: .cancel) { uncertaintyTicket = nil }
+        } message: {
+            if let ticket = uncertaintyTicket {
+                V3LocalizedText(ticket.updatedAt == nil
+                    ? V3RefreshUncertaintyAcknowledgmentPolicy.orphanedRecordMessage
+                    : V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
+                Text(verbatim: "run_id=" + ticket.runID)
+            }
+        }
         .navigationTitle("Setup Assistant")
         .task {
             // V3_AWAITABLE_RELOAD_V1: the first view of the assistant must be
@@ -18317,6 +18352,18 @@ struct V3SetupAssistantView: View {
         }
         .onDisappear {
             if setup.testRunning { setup.cancelTest() }
+        }
+    }
+    private func startTestRefresh() {
+        switch LiveContainerAutoRefreshScheduler.uncertaintyAdmission() {
+        case .proceed:
+            uncertaintyNotice = ""
+            setup.runTestRefresh(status: status)
+        case .acknowledge(let ticket):
+            uncertaintyTicket = ticket
+            showUncertaintyAcknowledgment = true
+        case .blocked:
+            uncertaintyNotice = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage
         }
     }
     private func coredeviceState() -> V3SetupStepState { setup.coreDevice }

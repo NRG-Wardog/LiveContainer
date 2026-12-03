@@ -1,0 +1,63 @@
+name: Refresh recovery native regression
+
+on:
+  pull_request:
+    paths:
+      - 'LiveContainerSwiftUI/App/AppDelegate.swift'
+      - 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
+      - 'SideStoreSupport/SideStore.swift'
+      - 'Resources/Localizable.xcstrings'
+      - '.ci/refresh-truth/**'
+      - '.ci/vpn-refresh-recovery/**'
+      - '.github/workflows/refresh-recovery-native.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-recovery-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Execute production refresh and preflight Swift harnesses
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+      PYTHONDONTWRITEBYTECODE: '1'
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: LiveContainer
+          persist-credentials: false
+          submodules: false
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: NRG-Wardog/SideStore
+          ref: 02d9041901deb23e1e2c3411a14a2c53a49a2499
+          path: SideStore
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Require native Swift toolchain
+        run: |
+          command -v swiftc
+          swiftc --version
+
+      - name: Execute refresh uncertainty native tests
+        run: python3 -B LiveContainer/.ci/refresh-truth/test_refresh_truth.py
+
+      - name: Compile and execute background VPN readiness fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/vpn-refresh-recovery"
+          mkdir -p "$out"
+          python3 -B LiveContainer/.ci/vpn-refresh-recovery/generate_fixture.py \
+            --candidate-root "$GITHUB_WORKSPACE" --output "$out"
+          swiftc -parse-as-library "$out/vpn-refresh-recovery.swift" -o "$out/cases"
+          "$out/cases" "$out/result.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"] == "pass" and r["case_count"] == 111 and r["network_executed"] is False and r["native_provider_executed"] is False, r' "$out/result.json"

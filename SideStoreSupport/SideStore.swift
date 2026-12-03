@@ -389,27 +389,52 @@ public enum V3DirectProfileVerificationPolicy {
 
 public struct V3RefreshUncertaintyTicket {
     public let runID: String
-    public let updatedAt: Double
-    public init(runID: String, updatedAt: Double) {
+    public let updatedAt: Double?
+    public init(runID: String, updatedAt: Double?) {
         self.runID = runID
         self.updatedAt = updatedAt
     }
 }
 public enum V3RefreshUncertaintyAcknowledgmentPolicy {
     public static let blockedMessage = "A previous installation may already have completed, but its result is unconfirmed. Check the app and its expiration before acknowledging that exact attempt. No new installation has started."
+    public static let orphanedRecordMessage = "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified."
     public static func canAcknowledge(ticket: V3RefreshUncertaintyTicket, marker: String?,
                                      record: [String: Any]?, activeRunID: String?,
                                      hostHandoffPending: Bool, directClaimPresent: Bool) -> Bool {
         guard UUID(uuidString: ticket.runID)?.uuidString == ticket.runID,
-              marker == ticket.runID, ticket.updatedAt.isFinite,
-              let record, record["run_id"] as? String == ticket.runID, record["state"] as? String == "failed",
-              let updated = record["updated_at"] as? NSNumber, CFGetTypeID(updated) != CFBooleanGetTypeID(),
-              updated.doubleValue == ticket.updatedAt,
+              marker == ticket.runID,
               activeRunID?.isEmpty != false, !hostHandoffPending, !directClaimPresent else { return false }
+        guard let record else { return ticket.updatedAt == nil }
+        guard let ticketUpdatedAt = ticket.updatedAt, ticketUpdatedAt.isFinite,
+              record["run_id"] as? String == ticket.runID, record["state"] as? String == "failed",
+              let updated = record["updated_at"] as? NSNumber, CFGetTypeID(updated) != CFBooleanGetTypeID(),
+              updated.doubleValue == ticketUpdatedAt else { return false }
         return true
     }
     public static func mayRunAutomatically(manualOnlyAfterAcknowledgment: Bool) -> Bool {
         !manualOnlyAfterAcknowledgment
+    }
+}
+public enum V3RefreshUncertaintyAdmissionPolicy {
+    public enum Decision {
+        case proceed
+        case acknowledge(V3RefreshUncertaintyTicket)
+        case blocked
+    }
+
+    public static func decision(marker: String?, ticket: V3RefreshUncertaintyTicket?) -> Decision {
+        guard let marker, !marker.isEmpty else { return .proceed }
+        guard let ticket, ticket.runID == marker else { return .blocked }
+        return .acknowledge(ticket)
+    }
+
+    public static func hasPendingMarker(_ marker: String?) -> Bool {
+        marker?.isEmpty == false
+    }
+
+    public static func retainsLedgerRecord(runID: String, activeRunID: String?,
+                                           uncertainMutationRunID: String?) -> Bool {
+        runID == activeRunID || runID == uncertainMutationRunID
     }
 }
 

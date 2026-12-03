@@ -5,7 +5,7 @@ Generation only reads sources and writes an extracted fixture and source hashes.
 
 The fixture extracts the actual host recovery eligibility/orchestration, activation waiter and return-marker rules; actual SideStore finite readiness classifier and OperationError; and the current shared failure/manifest model. Synthetic callbacks replace pipeline, app activation and settling effects. Native CI can compile with `swiftc -parse-as-library <out>/vpn-refresh-recovery.swift -o <binary>` and execute `<binary> <out>/result.json`.
 
-Coverage includes strict correlated all-app pre-mutation evidence; finite VPN reasons; no arbitrary invalidVPN recovery; no partial success, unknown outcome, or background activation; one total handoff including initial preflight; one post-return pipeline recheck; cancellation, lost ownership, launch/settlement failure and late callbacks. No actual VPN, device, Keychain, authentication, provider or network action runs. Real UIKit/NWPathMonitor effects are not exercised; extracted preflight and activation methods additionally run against injected platform boundaries as described below. An on-device VPN-off refresh remains required for full behavioral validation.
+Coverage includes strict correlated all-app pre-mutation evidence; finite VPN reasons; no arbitrary invalidVPN recovery; no partial success, unknown outcome, or SSA-initiated background activation; one total handoff including initial preflight; one post-return pipeline recheck; cancellation, lost ownership, launch/settlement failure and late callbacks. Background runs with Wi-Fi but no tunnel may reach SideStore's bounded owned readiness probe, which gives iOS a chance to evaluate an already-configured On-Demand rule. The fixture does not exercise iOS On-Demand or any real VPN, device, Keychain, authentication, provider or network action. Real UIKit/NWPathMonitor effects are not exercised; extracted preflight and activation methods additionally run against injected platform boundaries as described below. An on-device VPN-off refresh remains required for full behavioral validation.
 
 ## Cold VPN-off local peer regression
 
@@ -36,8 +36,9 @@ still needs the resulting branch diagnostics after an admitted build.
 
 ## Addressless-interface batch regression
 
-The fixture now contains 89 cases: the original 72 unchanged cases plus 17
-source-owned host/service integration cases. Generation composes the SideStore
+The fixture now contains 111 unique cases, including the original policy cases,
+source-owned host/service integration cases, and five background On-Demand
+readiness cases. Generation composes the SideStore
 `tests/vpn_transport_recovery` extractor and its hash-verified historical policy,
 transport snapshot and unavailable-error blocks. No invented error text or
 handwritten copy of the transport or host eligibility predicates is used.
@@ -79,8 +80,19 @@ checks bind the unchanged exact endpoint-error guard block plus unchanged
 endpoint/internal-error sources. The generated receipt separately records full
 current dependency bytes and the complete transport fixture input closure in
 `transport_fixture_inputs_sha256`. Generation is not a Swift compile/run result;
-CI must compile and execute all 89 cases before this regression is claimed to
+CI must compile and execute all 111 cases before this regression is claimed to
 pass. Real-device VPN-off behavior remains a separate validation requirement.
+
+## Background On-Demand opportunity
+
+When a scheduled task has Wi-Fi but no `utun` interface, LiveContainer no longer
+fails before contacting SideStore. SideStore's owned local-VPN readiness probe
+performs bounded network work before mutation, so iOS can start a tunnel only if
+the provider already installed a matching On-Demand rule. Failure to observe
+owned CoreDevice readiness remains a pre-mutation failure; this is not evidence
+that a provider started or that a refresh succeeded. Neither SSA nor LiveContainer
+modifies or starts LocalDevVPN's provider-owned configuration, and actual
+On-Demand activation still requires device validation.
 
 The extracted activation flag storage has one explicit test-only observation
 hook: `leftHost` keeps its original false initial value and original production

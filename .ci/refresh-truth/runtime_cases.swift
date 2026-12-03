@@ -1,4 +1,5 @@
 let run = "11111111-1111-4111-8111-111111111111"
+let other = "22222222-2222-4222-8222-222222222222"
 func evidence(_ renewal: String = "extended", store: String = "matched", certificate: String = "valid", ack: Any = true, dispatched: Any = true) -> [String: Any] {
     ["version": 1, "mutationDispatched": dispatched, "installAcknowledged": ack, "profileStore": store, "renewal": renewal, "certificate": certificate]
 }
@@ -117,18 +118,47 @@ expect(V3DirectProfileVerificationPolicy.blocksRetry(bookkeepingUnknown,operatio
 expect(V3DirectProfileVerificationPolicy.stopTerminalPolling(["state":"failed","backendSettled":true,"outcomeUnknown":true,"verification":"malformed"],operation:"install"), "malformed_unknown_finite")
 expect(!V3DirectProfileVerificationPolicy.requiresDeviceCheck(["state":"completed","outcomeUnknown":1,"verification":evidence("extended")],operation:"refresh"), "numeric_unknown_not_boolean")
 let ticket = V3RefreshUncertaintyTicket(runID: run, updatedAt: 1)
+let orphanTicket = V3RefreshUncertaintyTicket(runID: run, updatedAt: nil)
 let prior: [String: Any] = ["run_id":run,"state":"failed","updated_at":1.0]
-func mayAcknowledge(marker: String? = run, priorRecord: [String: Any] = prior, active: String? = nil, handoff: Bool = false, direct: Bool = false) -> Bool {
+switch V3RefreshUncertaintyAdmissionPolicy.decision(marker: nil, ticket: nil) {
+case .proceed: expect(true, "no_marker_allows_manual_admission")
+default: expect(false, "no_marker_allows_manual_admission")
+}
+switch V3RefreshUncertaintyAdmissionPolicy.decision(marker: run, ticket: ticket) {
+case .acknowledge(let admitted): expect(admitted.runID == run, "exact_marker_requires_device_check")
+default: expect(false, "exact_marker_requires_device_check")
+}
+switch V3RefreshUncertaintyAdmissionPolicy.decision(marker: run, ticket: orphanTicket) {
+case .acknowledge(let admitted): expect(admitted.updatedAt == nil, "orphan_marker_allows_device_check")
+default: expect(false, "orphan_marker_allows_device_check")
+}
+switch V3RefreshUncertaintyAdmissionPolicy.decision(marker: run, ticket: nil) {
+case .blocked: expect(true, "orphan_marker_stays_fail_closed")
+default: expect(false, "orphan_marker_stays_fail_closed")
+}
+expect(V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(run), "uncertainty_marker_blocks_new_runs")
+expect(!V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(""), "empty_marker_does_not_block")
+expect(V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(
+    runID: run, activeRunID: nil, uncertainMutationRunID: run), "uncertain_run_record_is_retained")
+expect(!V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(
+    runID: other, activeRunID: nil, uncertainMutationRunID: run), "unrelated_run_record_remains_prunable")
+func mayAcknowledge(ticket: V3RefreshUncertaintyTicket = ticket, marker: String? = run,
+                    priorRecord: [String: Any]? = prior, active: String? = nil,
+                    handoff: Bool = false, direct: Bool = false) -> Bool {
     V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket, marker: marker, record: priorRecord, activeRunID: active, hostHandoffPending: handoff, directClaimPresent: direct)
 }
 expect(mayAcknowledge(), "exact_prior_usercheck_allowed")
 expect(!mayAcknowledge(marker: UUID().uuidString), "wrongrun_usercheck_rejected")
 expect(!mayAcknowledge(marker: nil), "double_ack_rejected")
+expect(mayAcknowledge(ticket: orphanTicket, priorRecord: nil), "orphan_exact_usercheck_allowed")
+expect(!mayAcknowledge(ticket: orphanTicket), "orphan_ticket_rejects_reappeared_record")
+expect(!mayAcknowledge(priorRecord: nil), "exact_ticket_rejects_missing_record")
 var newer = prior; newer["updated_at"] = 2.0
 expect(!mayAcknowledge(priorRecord:newer), "stale_view_rejected")
 expect(!mayAcknowledge(active:UUID().uuidString), "concurrent_run_rejected")
 expect(!mayAcknowledge(handoff:true), "pending_host_rejected")
 expect(!mayAcknowledge(direct:true), "direct_owner_rejected")
+expect(!mayAcknowledge(ticket: orphanTicket, priorRecord: nil, active: UUID().uuidString), "orphan_concurrent_run_rejected")
 expect(!V3RefreshUncertaintyAcknowledgmentPolicy.mayRunAutomatically(manualOnlyAfterAcknowledgment:true), "acknowledgment_never_automatic_retry")
 print("REFRESH_TRUTH_RUNTIME_PASS")
 

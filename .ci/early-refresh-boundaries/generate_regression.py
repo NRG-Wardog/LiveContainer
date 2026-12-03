@@ -147,7 +147,10 @@ struct ALTProvisioningProfile {
     swift += 'final class CurrentHandler {\n' + handler_doubles + '\n'
     swift += block(host, 'private func finishRefreshContinuation(') + '\n' + current + '\n}\n'
     swift += 'enum FixtureScheduler {\nstatic var defaults: UserDefaults { V3SharedAppGroup.defaults }\nstatic var activeRun: UUID?\nstatic let maximumRunLedgerEntries = 32\n'
-    for key in ['runLedgerKey', 'activeRunKey', 'activeManualRequestKey', 'activeManualOriginKey', 'activeManualOriginRunKey', 'expectedRunKey', 'verificationKey', 'currentRunFailureKey', 'healthStateKey', 'lastErrorKey']:
+    scheduler_keys = ['runLedgerKey', 'activeRunKey', 'activeManualRequestKey', 'activeManualOriginKey', 'activeManualOriginRunKey', 'expectedRunKey', 'verificationKey', 'currentRunFailureKey', 'healthStateKey', 'lastErrorKey']
+    if 'uncertainMutationKey' in block(scheduler, 'private static func saveRunRecord('):
+        scheduler_keys.append('uncertainMutationKey')
+    for key in scheduler_keys:
         swift += next(line.strip() for line in scheduler.splitlines() if line.strip().startswith('static let ' + key + ' =')) + '\n'
     for anchor in ['private static func runLedger()', 'private static func saveRunRecord(', 'private static func terminalManifestSummary(', 'private static func endRun(', 'private static func structuredRefreshFailure(', 'private static func markFailed(']:
         swift += block(scheduler, anchor).replace('private static', 'static', 1) + '\n'

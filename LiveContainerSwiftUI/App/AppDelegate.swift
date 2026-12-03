@@ -367,6 +367,13 @@ enum LiveContainerVPNRefreshRecoveryPolicy {
     }
 }
 
+enum LiveContainerVPNOnDemandReadinessPolicy {
+    static func shouldDeferToOwnedProbe(isBackground: Bool, tunnelPresent: Bool,
+                                       foregroundActivationAllowed: Bool) -> Bool {
+        isBackground && !tunnelPresent && !foregroundActivationAllowed
+    }
+}
+
 // V3_COLD_VPN_OBSERVATION_BEGIN
 /// Interface observation is deliberately weaker than SideStore's owned device
 /// readiness. This wait never opens a URL or dispatches/replays a refresh.
@@ -600,30 +607,57 @@ enum LiveContainerNetworkPreflight {
         }
     }
 
-    static func check(allowForegroundActivation: Bool, runID: String,
-                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Bool {
+    enum Disposition {
+        case tunnelInterfaceObserved(activationAttempted: Bool)
+        case deferredToOwnedProbe
+
+        var activationAttempted: Bool {
+            if case .tunnelInterfaceObserved(let attempted) = self { return attempted }
+            return false
+        }
+
+        var ledgerStatus: String {
+            switch self {
+            case .tunnelInterfaceObserved: return "passed"
+            case .deferredToOwnedProbe: return "deferred_to_owned_probe"
+            }
+        }
+    }
+
+    static func check(allowForegroundActivation: Bool, scheduledBackground: Bool, runID: String,
+                      ownsRun: @escaping @MainActor () -> Bool) async throws -> Disposition {
         guard UUID(uuidString: runID)?.uuidString == runID else { throw CancellationError() }
         guard await wifiAvailable() else {
             print("[AUTO_REFRESH] WIFI_PREFLIGHT_FAIL reason=no_wifi_path")
             throw failure(1, "Wi-Fi is unavailable. Connect to Wi-Fi before refreshing.")
         }
         try Task.checkCancellation()
+        guard ownsRun() else { throw CancellationError() }
         print("[AUTO_REFRESH] WIFI_PREFLIGHT_PASS")
         var activationAttempted = false
-        if !hasTunnelInterface(), allowForegroundActivation {
+        var tunnelPresent = hasTunnelInterface()
+        if !tunnelPresent, allowForegroundActivation {
             guard ownsRun() else { throw CancellationError() }
             activationAttempted = true
             try await enableInForeground(runID: runID)
             try await settleAfterActivation(ownsRun: ownsRun)
+            tunnelPresent = hasTunnelInterface()
         }
-        guard hasTunnelInterface() else {
-            if !allowForegroundActivation { print("[AUTO_REFRESH] VPN_UNAVAILABLE_BACKGROUND") }
+        if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
+            isBackground: scheduledBackground,
+            tunnelPresent: tunnelPresent,
+            foregroundActivationAllowed: allowForegroundActivation) {
+            guard ownsRun() else { throw CancellationError() }
+            print("[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\(runID)")
+            return .deferredToOwnedProbe
+        }
+        guard tunnelPresent else {
             print("[AUTO_REFRESH] LOCALDEVVPN_VERIFY_FAIL reason=no_utun_interface")
             throw failure(2, "Open LiveContainer and enable LocalDevVPN to continue refresh.")
         }
         // Interface presence is not proof of provider identity or CoreDevice readiness.
         print("[AUTO_REFRESH] VPN_INTERFACE_PRESENT readiness=requires_coredevice_verification")
-        return activationAttempted
+        return .tunnelInterfaceObserved(activationAttempted: activationAttempted)
     }
 }
 
@@ -828,17 +862,36 @@ enum LiveContainerAutoRefreshScheduler {
 
     static func uncertaintyTicket() -> V3RefreshUncertaintyTicket? {
         guard let runID = defaults.string(forKey: uncertainMutationKey),
-              let record = runLedger()[runID], let updated = record["updated_at"] as? NSNumber,
-              CFGetTypeID(updated) != CFBooleanGetTypeID() else { return nil }
-        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)
+              UUID(uuidString: runID)?.uuidString == runID else { return nil }
+        let record = runLedger()[runID]
+        let updatedAt: Double?
+        if let record {
+            guard let updated = record["updated_at"] as? NSNumber,
+                  CFGetTypeID(updated) != CFBooleanGetTypeID(), updated.doubleValue.isFinite else { return nil }
+            updatedAt = updated.doubleValue
+        } else {
+            updatedAt = nil
+        }
+        let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)
         return canAcknowledgeUncertainty(ticket) ? ticket : nil
     }
+    static func uncertaintyAdmission() -> V3RefreshUncertaintyAdmissionPolicy.Decision {
+        let marker = defaults.string(forKey: uncertainMutationKey)
+        let ticket = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(marker) ? uncertaintyTicket() : nil
+        return V3RefreshUncertaintyAdmissionPolicy.decision(marker: marker, ticket: ticket)
+    }
     private static func canAcknowledgeUncertainty(_ ticket: V3RefreshUncertaintyTicket) -> Bool {
-        V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,
+        // A crashed direct caller can leave an expired claim behind. Waiting
+        // for beginRun to reap it deadlocks recovery: the uncertainty lock is
+        // checked before beginRun. Use the same live-owner test as admission.
+        let directClaim = defaults.dictionary(forKey: directRunClaimKey)
+        let liveDirectClaim = V3DirectRefreshRunClaimPolicy.isActive(
+            runID: directClaim?["run_id"] as? String, deadline: directClaim?["deadline"] as? Date)
+        return V3RefreshUncertaintyAcknowledgmentPolicy.canAcknowledge(ticket: ticket,
             marker: defaults.string(forKey: uncertainMutationKey), record: runLedger()[ticket.runID],
             activeRunID: activeRun?.uuidString ?? defaults.string(forKey: activeRunKey),
             hostHandoffPending: defaults.bool(forKey: hostHandoffKey),
-            directClaimPresent: defaults.dictionary(forKey: directRunClaimKey) != nil)
+            directClaimPresent: liveDirectClaim)
     }
     @discardableResult
     static func acknowledgeUncertaintyAfterUserDeviceCheck(_ ticket: V3RefreshUncertaintyTicket) -> Bool {
@@ -850,7 +903,9 @@ enum LiveContainerAutoRefreshScheduler {
         defaults.set(true, forKey: retryExhaustedKey)
         defaults.removeObject(forKey: uncertainMutationKey)
         record(source: "manual", result: "user_acknowledged_uncertainty",
-            detail: "The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.")
+            detail: ticket.updatedAt == nil
+                ? "The user checked device status for marked run \(ticket.runID), but its terminal record was unavailable. This is not verified renewal; no installation was repeated."
+                : "The user acknowledged marked run \(ticket.runID) after checking device status. This is not verified renewal; no installation was repeated.")
         return true
     }
 
@@ -905,8 +960,10 @@ enum LiveContainerAutoRefreshScheduler {
         ledger[runID] = record
         if ledger.count > maximumRunLedgerEntries {
             let activeID = defaults.string(forKey: activeRunKey)
+            let uncertainID = defaults.string(forKey: uncertainMutationKey)
             let removable = ledger.compactMap { key, value -> (String, TimeInterval)? in
-                guard key != activeID else { return nil }
+                guard !V3RefreshUncertaintyAdmissionPolicy.retainsLedgerRecord(
+                    runID: key, activeRunID: activeID, uncertainMutationRunID: uncertainID) else { return nil }
                 let updated = value["updated_at"] as? TimeInterval ?? value["started_at"] as? TimeInterval ?? 0
                 return (key, updated)
             }.sorted { $0.1 < $1.1 }
@@ -1489,6 +1546,19 @@ enum LiveContainerAutoRefreshScheduler {
             finish(true)
             return
         }
+        if V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(
+            defaults.string(forKey: uncertainMutationKey)) {
+            let detail = V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage
+            let uncertainRunID = defaults.string(forKey: uncertainMutationKey)
+            record(source: source, result: "blocked_unconfirmed_run", detail: detail)
+            if manual {
+                notify(title: "Refresh paused", body: detail, kind: "uncertainty_blocked",
+                       runID: uncertainRunID, requestID: manualRequestID, origin: manualOrigin)
+            }
+            print("[LIVE_CONTAINER_REFRESH] RUN_BLOCKED reason=uncertain_mutation source=\(source)")
+            finish(false)
+            return
+        }
         guard let runID = beginRun(source: source, manual: manual, requestID: manualRequestID,
                                    manualOrigin: manualOrigin) else {
             print("[LIVE_CONTAINER_REFRESH] RUN_COALESCED source=\(source)")
@@ -1504,32 +1574,24 @@ enum LiveContainerAutoRefreshScheduler {
         let correlatedRequestValue = defaults.string(forKey: activeManualRequestKey) ?? ""
         let correlatedRequestID = correlatedRequestValue.isEmpty ? nil : correlatedRequestValue
         let correlatedOrigin = runLedger()[runID.uuidString]?["origin"] as? String
-        if manual, defaults.string(forKey: uncertainMutationKey) != nil {
-            var blocked = runLedger()[runID.uuidString] ?? [:]
-            blocked["uncertainty_blocked"] = true
-            saveRunRecord(blocked, runID: runID.uuidString)
-            _ = markFailed(runID: runID.uuidString, source: source, health: "REFRESH_UNCONFIRMED",
-                failure: CombinedFailure(operation: "refresh", stage: .refreshVerification,
-                    code: .missingResult, id: runID.uuidString, retryable: false),
-                message: V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
-            finish(false)
-            return
-        }
         do {
             print("[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_START run_id=\(runID.uuidString) request_id=\(correlatedRequestID ?? "none") origin=\(correlatedOrigin ?? "unknown") source=\(source)")
             let ownsNetworkRun: @MainActor () -> Bool = {
                 ownsNetworkPreflight(runID: runID, requestID: correlatedRequestID,
                     source: source, gateFinished: gate.isFinished)
             }
-            let activationAttempted = try await LiveContainerNetworkPreflight.check(
+            let preflight = try await LiveContainerNetworkPreflight.check(
                 allowForegroundActivation: manual && source != "vpn_return" && task == nil,
+                scheduledBackground: source == "bgprocessing" && task is BGProcessingTask,
                 runID: runID.uuidString, ownsRun: ownsNetworkRun)
             try Task.checkCancellation()
             guard ownsNetworkRun() else { throw CancellationError() }
-            recordNetworkPreflight("passed", runID: runID.uuidString)
-            print("[LIVE_CONTAINER_REFRESH] NETWORK_PREFLIGHT_PASS run_id=\(runID.uuidString) request_id=\(correlatedRequestID ?? "none") origin=\(correlatedOrigin ?? "unknown")")
+            recordNetworkPreflight(preflight.ledgerStatus, runID: runID.uuidString)
+            let preflightMarker = preflight.ledgerStatus == "deferred_to_owned_probe"
+                ? "NETWORK_PREFLIGHT_DEFERRED" : "NETWORK_PREFLIGHT_PASS"
+            print("[LIVE_CONTAINER_REFRESH] \(preflightMarker) run_id=\(runID.uuidString) request_id=\(correlatedRequestID ?? "none") origin=\(correlatedOrigin ?? "unknown")")
             try await performRefreshWithVPNRecovery(runID: runID, source: source,
-                hasBackgroundTask: task != nil, activationAlreadyAttempted: activationAttempted,
+                hasBackgroundTask: task != nil, activationAlreadyAttempted: preflight.activationAttempted,
                 requestID: correlatedRequestID, ownsNetworkRun: ownsNetworkRun)
             markRunVerifying(runID: runID.uuidString,
                              manifest: defaults.dictionary(forKey: verificationKey))

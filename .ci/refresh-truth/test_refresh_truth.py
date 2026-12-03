@@ -35,6 +35,26 @@ def validate_retry_admission(shell):
     return retry
 
 class RefreshTruthTests(unittest.TestCase):
+    def test_uncertain_refresh_lock_is_preserved_and_admitted_once(self):
+        source, shell, app, _ = (p.read_text() for p in [SUPPORT, SHELL, APP, HISTORY])
+        admission = block(source, 'public enum V3RefreshUncertaintyAdmissionPolicy')
+        self.assertIn('guard let marker, !marker.isEmpty else { return .proceed }', admission)
+        self.assertIn('guard let ticket, ticket.runID == marker else { return .blocked }', admission)
+        self.assertIn('runID == uncertainMutationRunID', admission)
+        save_record = block(app, 'private static func saveRunRecord(')
+        self.assertIn('uncertainID = defaults.string(forKey: uncertainMutationKey)', save_record)
+        self.assertIn('retainsLedgerRecord(', save_record)
+        execute = block(app, 'private static func execute(')
+        self.assertLess(execute.index('hasPendingMarker('), execute.index('guard let runID = beginRun('))
+        self.assertNotIn('markFailed(runID: runID.uuidString, source: source, health: "REFRESH_UNCONFIRMED"', execute)
+        ticket = block(app, 'static func uncertaintyTicket()')
+        self.assertIn('let record = runLedger()[runID]', ticket)
+        self.assertIn('updatedAt = nil', ticket)
+        setup = block(shell, 'private func startTestRefresh()')
+        self.assertIn('uncertaintyAdmission()', setup)
+        self.assertIn('setup.runTestRefresh(status: status)', setup)
+        self.assertIn('case .blocked:', setup)
+
     def test_production_gates_and_projections(self):
         source, shell, app, history = (p.read_text() for p in [SUPPORT, SHELL, APP, HISTORY])
         self.assertIn('V3RefreshProfileEvidence(entry["verification"])', source)
@@ -129,7 +149,14 @@ class RefreshTruthTests(unittest.TestCase):
             result=subprocess.run([str(binary)],capture_output=True,text=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr)
             self.assertIn('REFRESH_TRUTH_RUNTIME_PASS',result.stdout)
-            self.assertEqual(result.stdout.count('PASS '),len([line for line in (Path(__file__).parent/'runtime_cases.swift').read_text().splitlines() if line.startswith('expect(')]),result.stdout)
+            # An enum control can call expect in both switch arms, with the same
+            # case name; only the selected arm is emitted. Check ordered case IDs
+            # instead of counting only unindented calls or trusting the total.
+            case_source = (Path(__file__).parent / 'runtime_cases.swift').read_text()
+            names = re.findall(r',\s*"([a-z][a-z0-9_]+)"\)\s*$', case_source, re.M)
+            expected = list(dict.fromkeys(names))
+            actual = re.findall(r'^PASS ([a-z][a-z0-9_]+)$', result.stdout, re.M)
+            self.assertEqual(actual, expected, result.stdout)
             print(result.stdout)
 
     @unittest.skipUnless(shutil.which('swiftc'), 'Native UserNotifications execution required on macOS CI')
@@ -156,8 +183,10 @@ class RefreshTruthTests(unittest.TestCase):
         source = SUPPORT.read_text()
         ticket = block(source, 'public struct V3RefreshUncertaintyTicket')
         policy = block(source, 'public enum V3RefreshUncertaintyAcknowledgmentPolicy')
-        initializer = block(ticket, '    public init(runID: String, updatedAt: Double)')
-        self.assertIn('V3RefreshUncertaintyTicket(runID: runID, updatedAt: updated.doubleValue)', APP.read_text())
+        initializer = block(ticket, '    public init(runID: String, updatedAt: Double?)')
+        app = APP.read_text()
+        self.assertIn('let ticket = V3RefreshUncertaintyTicket(runID: runID, updatedAt: updatedAt)', app)
+        self.assertIn('updatedAt = updated.doubleValue', app)
         program = (Path(__file__).parent/'ticket_module_cases.swift').read_text()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

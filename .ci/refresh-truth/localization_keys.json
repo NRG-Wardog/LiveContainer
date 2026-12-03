@@ -18,6 +18,7 @@
   "The expected profiles were found on the device, and the effective validity of every attempted target increased. This does not guarantee future app launch or certificate trust.",
   "The backend finished, but the installation result or renewed validity remains unconfirmed. Check device status, then reconcile this attempt before another action.",
   "A previous installation may already have completed, but its result is unconfirmed. Check the app and its expiration before acknowledging that exact attempt. No new installation has started.",
+  "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.",
   "The user acknowledged the previous uncertain attempt after checking device status. This is not verified renewal; no installation was repeated.",
   "Acknowledge this uncertain attempt?",
   "I checked the app and its expiration",
