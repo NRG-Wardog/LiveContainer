@@ -515,7 +515,11 @@ static BOOL LCGuestDiagnosticTerminal = NO;
     [manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"PlugIns"] error:nil];
     // remove all sidestore stuff
     if([NSUserDefaults sideStoreExist]) {
-        [manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"Frameworks/SideStoreSupport.framework"] error:nil];
+        // SSA-88: Never remove SideStoreSupport.framework. Both the main
+        // executable and LiveContainerSwiftUI.framework link it, so deleting
+        // it makes the clone abort in dyld before launch. SideStore isolation
+        // is enforced by removing SideStoreApp.framework, which is what
+        // +sideStoreExist checks, not by removing the support framework.
         [manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"Frameworks/SideStore.framework"] error:nil];
         [manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"Frameworks/SideStoreApp.framework"] error:nil];
         [manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"Intents.intentdefinition"] error:nil];
