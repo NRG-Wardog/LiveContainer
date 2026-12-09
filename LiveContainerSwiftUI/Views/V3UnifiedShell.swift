@@ -2612,7 +2612,7 @@ struct V3RefreshAllAttemptState {
             counts = nil
             return
         }
-        let presentation = V3RefreshTargetPresentation.byTarget(summary["target_presentation"])
+        let presentation = Self.presentationByTarget(summary["target_presentation"])
         let diagnostics = (summary["target_diagnostics"] as? [[String: Any]] ?? []).reduce(into: [Int: [String: Any]]()) { result, row in
             guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID() else { return }
             result[target.intValue] = row
@@ -2660,6 +2660,25 @@ struct V3RefreshAllAttemptState {
         counts.unconfirmed = rows.filter { $0.isUnconfirmed }.count
         counts.skipped = rows.filter { $0.isSkipped }.count
         self.counts = counts
+    }
+
+    private static func presentationByTarget(_ value: Any?) -> [Int: [String: String]] {
+        guard let rows = value as? [[String: Any]] else { return [:] }
+        var result: [Int: [String: String]] = [:]
+        for row in rows {
+            guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),
+                  (1...64).contains(target.intValue),
+                  let bundle = row["bundleID"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,
+                  let operation = row["operation"] as? String, ["completed", "failed"].contains(operation) else { continue }
+            var item = ["bundleID": bundle, "operation": operation]
+            if let name = row["name"] as? String, name.count <= 80,
+               name.allSatisfy({ $0.isASCII && !$0.isNewline }) { item["name"] = name }
+            for key in ["expiration", "refreshed", "previousExpiration"] {
+                if let raw = row[key] as? String, ISO8601DateFormatter().date(from: raw) != nil { item[key] = raw }
+            }
+            result[target.intValue] = item
+        }
+        return result
     }
 
     private static func targetReason(guardToken: String, failureKind: String, renewal: String,
