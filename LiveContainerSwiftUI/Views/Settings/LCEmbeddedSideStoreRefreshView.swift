@@ -205,7 +205,8 @@ struct LCEmbeddedSideStoreRefreshView: View {
                         .font(.caption).foregroundColor(.secondary)
                 }
                 Button("Refresh SideStore now", action: notifyManualRefresh)
-                    .disabled(manualRefreshBlocked || manualRefreshRequest != nil)
+                    .disabled(manualRefreshBlocked)
+                    .disabled(manualRefreshRequest != nil)
                 if let manualRefreshRequest {
                     Text("Refresh requested (\(manualRefreshRequest.prefix(8))). Waiting for the scheduler to report a result.")
                         .font(.caption).foregroundColor(.secondary)
