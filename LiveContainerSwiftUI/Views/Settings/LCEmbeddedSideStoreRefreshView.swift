@@ -83,6 +83,7 @@ enum LiveContainerRefreshHistoryPresentation {
     ]
     private static let results: [String: String] = [
         "verified": "Profile renewal verified",
+        "renewed": "Profile renewal verified",
         "hostProfileAdvanced": "Installed host profile expiration advanced",
         "profileOnlyRenewed": "Profile-only renewal verified",
         "installedUnchanged": "Installed; expiration unchanged",
@@ -135,6 +136,8 @@ struct LCEmbeddedSideStoreRefreshView: View {
     @State private var uncertaintyTicket: V3RefreshUncertaintyTicket?
     @State private var showUncertaintyAcknowledgment = false
     @State private var uncertaintyNotice = ""
+    @State private var showDiagnosticsPreview = false
+    @State private var manualRefreshRequest: String?
     @AppStorage("liveContainerAutoRefreshUncertainMutationRunID", store: V3SharedRefreshStore.defaults) private var uncertainMutation = ""
     @AppStorage("liveContainerAutoRefreshLastError", store: V3SharedRefreshStore.defaults) private var lastError = ""
     @AppStorage("liveContainerAutoRefreshHealthState", store: V3SharedRefreshStore.defaults) private var healthState = "UNKNOWN"
@@ -174,7 +177,10 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     .font(.caption).foregroundColor(.secondary)
                 if !lastError.isEmpty {
                     V3LocalizedText(V3DiagnosticPresentation.label(lastError, context: .refresh)).font(.caption).foregroundColor(.red)
-                    Button("Copy Refresh Diagnostics") { UIPasteboard.general.string = V3DiagnosticCopy.details(visibleMessage: V3DiagnosticPresentation.label(lastError, context: .refresh), technical: V3DiagnosticPresentation.label(lastError, context: .refresh)) }
+                    HStack {
+                        Button("Copy Refresh Diagnostics") { UIPasteboard.general.string = refreshDiagnostics() }
+                        Button("Preview Diagnostics") { showDiagnosticsPreview = true }
+                    }
                 }
                 if !uncertaintyNotice.isEmpty {
                     V3LocalizedText(uncertaintyNotice).font(.footnote).foregroundColor(.orange)
@@ -199,7 +205,11 @@ struct LCEmbeddedSideStoreRefreshView: View {
                         .font(.caption).foregroundColor(.secondary)
                 }
                 Button("Refresh SideStore now", action: notifyManualRefresh)
-                    .disabled(manualRefreshBlocked)
+                    .disabled(manualRefreshBlocked || manualRefreshRequest != nil)
+                if let manualRefreshRequest {
+                    Text("Refresh requested (\(manualRefreshRequest.prefix(8))). Waiting for the scheduler to report a result.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
                 Picker("Frequency", selection: Binding(get: { frequency }, set: { frequency = $0; notifyScheduleChanged() })) {
                     Text("Every six hours").tag("interval")
                     Text("Daily").tag("daily")
@@ -242,7 +252,10 @@ struct LCEmbeddedSideStoreRefreshView: View {
         }
         .navigationTitle("SideStore refresh")
         .onAppear { reloadHistory() }
-        .onReceive(NotificationCenter.default.publisher(for: LiveContainerRefreshHistoryStore.didChange).receive(on: RunLoop.main)) { _ in reloadHistory() }
+        .onReceive(NotificationCenter.default.publisher(for: LiveContainerRefreshHistoryStore.didChange).receive(on: RunLoop.main)) { _ in
+            reloadHistory()
+            manualRefreshRequest = nil
+        }
         .confirmationDialog("Acknowledge this uncertain attempt?", isPresented: $showUncertaintyAcknowledgment, titleVisibility: .visible) {
             Button("I checked the app and its expiration") {
                 guard let ticket = uncertaintyTicket else { return }
@@ -266,6 +279,38 @@ struct LCEmbeddedSideStoreRefreshView: View {
         } message: {
             Text("This deletes history entries only. Refresh settings and the current signing status are not changed.")
         }
+        .sheet(isPresented: $showDiagnosticsPreview) {
+            V3DiagnosticPreviewSheet(title: "Refresh Diagnostics", text: refreshDiagnostics())
+        }
+    }
+
+    // The scheduled path is the hardest to reproduce: prefer the authoritative
+    // run record's bounded details over repeating the visible label.
+    private func refreshDiagnostics() -> String {
+        let visible = V3DiagnosticPresentation.label(lastError, context: .refresh)
+        let technical = latestRunRecord().flatMap { record -> String? in
+            guard let runID = record["run_id"] as? String else { return nil }
+            let copied = V3RefreshTargetDiagnostics.copiedDetails(record, runID: runID)
+            return copied.isEmpty ? nil : copied
+        } ?? [
+            "health=\(healthState)",
+            "last_error=\(lastError.isEmpty ? "none" : lastError)",
+            "uncertain_mutation=\(uncertainMutation.isEmpty ? "none" : uncertainMutation)",
+            "scheduled_enabled=\(enabled)",
+            "frequency=\(frequency)",
+        ].joined(separator: "\n")
+        return V3DiagnosticCopy.details(visibleMessage: visible, technical: technical)
+    }
+
+    private func latestRunRecord() -> [String: Any]? {
+        guard let ledger = defaults.dictionary(forKey: "liveContainerAutoRefreshRunLedger") else { return nil }
+        return ledger.values.compactMap { $0 as? [String: Any] }
+            .sorted { left, right in
+                let l = (left["updated_at"] as? TimeInterval) ?? (left["started_at"] as? TimeInterval) ?? 0
+                let r = (right["updated_at"] as? TimeInterval) ?? (right["started_at"] as? TimeInterval) ?? 0
+                return l > r
+            }
+            .first
     }
 
     private var historySection: some View {
@@ -356,6 +401,7 @@ struct LCEmbeddedSideStoreRefreshView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
         .contentShape(Rectangle())
     }
 
@@ -403,6 +449,7 @@ struct LCEmbeddedSideStoreRefreshView: View {
         let requestID = UUID().uuidString
         NotificationCenter.default.post(name: Notification.Name("LiveContainerAutoRefreshRunNow"), object: nil,
                                         userInfo: ["requestID": requestID, "origin": "refreshManager"])
+        manualRefreshRequest = requestID
     }
 
     private func deleteHistoryEntry(id: String) {

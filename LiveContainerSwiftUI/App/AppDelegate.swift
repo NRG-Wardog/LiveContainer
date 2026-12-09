@@ -37,6 +37,13 @@ import UserNotifications
             let origin = request.origin
             Task { @MainActor in LiveContainerAutoRefreshScheduler.runNow(requestID: requestID, origin: origin) }
         }
+        // USER_INITIATED_CANCEL: cancels the in-flight refresh work. It never
+        // releases mutation ownership; a dispatched change stays uncertain
+        // until it is reconciled against device state.
+        NotificationCenter.default.addObserver(forName: Notification.Name("LiveContainerAutoRefreshCancel"), object: nil, queue: .main) { notification in
+            let runID = notification.userInfo?["runID"] as? String ?? ""
+            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID) }
+        }
         NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume() }
         }
@@ -829,8 +836,20 @@ enum LiveContainerAutoRefreshScheduler {
 
     static func record(source: String, result: String, detail: String = "") {
         let now = Date()
+        // Keep a trailing stable Error ID when bounding the detail: it is the
+        // correlation the history row and support report need. Truncating the
+        // whole string used to cut the ID off long failures.
+        let boundedDetail: String
+        if detail.count <= 300 {
+            boundedDetail = detail
+        } else if let range = detail.range(of: "\nError ID: ", options: .backwards) {
+            let identifier = String(detail[range.lowerBound...].prefix(80))
+            boundedDetail = String(detail[..<range.lowerBound].prefix(max(0, 300 - identifier.count))) + identifier
+        } else {
+            boundedDetail = String(detail.prefix(300))
+        }
         let entry = ["date": ISO8601DateFormatter().string(from: now), "source": source,
-                     "result": result, "detail": String(detail.prefix(300))]
+                     "result": result, "detail": boundedDetail]
         var history = defaults.array(forKey: historyKey) as? [[String: String]] ?? []
         history.insert(entry, at: 0)
         defaults.set(Array(history.prefix(50)), forKey: historyKey)
@@ -940,6 +959,7 @@ enum LiveContainerAutoRefreshScheduler {
             summary["acknowledged_count"] = results.filter { V3RefreshProfileEvidence($0["verification"])?.installAcknowledged == true || V3HostProfileRenewalProof.matches(manifest, entry: $0, runID: runID) }.count
         }
         summary["target_diagnostics"] = V3RefreshTargetDiagnostics.rows(manifest, runID: runID)
+        summary["target_presentation"] = V3RefreshTargetPresentation.rows(manifest, runID: runID)
         if CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),
            let observation = V3RefreshTransportObservation.validated(manifest["transport_observation"]) { summary["transport_observation"] = observation }
         if let verifiedAt = manifest["date"] as? Date { summary["verified_at"] = verifiedAt }
@@ -1683,9 +1703,26 @@ enum LiveContainerAutoRefreshScheduler {
         }
     }
 
+    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel
+    // request cancels the same task the BGTask expiration handler cancels.
+    private static var activeRefreshWork: Task<Void, Never>?
+
+    static func requestCancellation(runID: String) {
+        guard let work = activeRefreshWork, !work.isCancelled else { return }
+        let active = defaults.string(forKey: activeRunKey) ?? ""
+        // A stale UI attempt must not cancel a different run.
+        guard runID.isEmpty || active.isEmpty || active == runID else {
+            print("[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\(runID) active=\(active)")
+            return
+        }
+        print("[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\(runID.isEmpty ? "unknown" : runID)")
+        work.cancel()
+    }
+
     private static func handle(_ task: BGTask, source: String) {
         let gate = LiveContainerRefreshCompletionGate()
         let work = Task { @MainActor in await execute(source: source, task: task, gate: gate) }
+        activeRefreshWork = work
         task.expirationHandler = {
             work.cancel()
             guard gate.claim() else { return }
