@@ -92,7 +92,10 @@ class RefreshTruthTests(unittest.TestCase):
         self.assertIn('summary["acknowledged_count"]', app)
         self.assertIn('notify(title: evidenceOutcome?.title ?? "Refresh failed"', app)
         self.assertIn('result: evidenceOutcome?.rawValue ?? result', app)
-        self.assertIn('V3RefreshEvidencePolicy.presentationOutcome(value, runID: runID) == nil', shell)
+        # Recovery actions are gated by the decoded failure's own disposition,
+        # not by suppressing the whole failure when an unverified outcome exists.
+        self.assertIn('guard let wire = value["failure"] as? [String: Any]', shell)
+        self.assertIn('[.allowed, .unknown].contains(terminalFailure.retryDisposition)', shell)
         self.assertIn('verification = V3SetupStepState(state: "failed", detail: outcome.message)', shell)
         for text in [shell, source]:
             self.assertIn('"renewal_outcome=\\(V3RefreshEvidencePolicy.recordedOutcome', text)
@@ -139,7 +142,7 @@ class RefreshTruthTests(unittest.TestCase):
         last = block(source, 'public enum V3DiagnosticPresentation {')
         model = source[start:source.index(last, start)+len(last)]
         snippets = [block(source, 'public struct V3AuthServiceSnapshot:'), model]
-        snippets += [block(shell,marker) for marker in ['enum V3RefreshAllPhase','enum V3RefreshAllTerminalEvidencePolicy','enum V3HomeRefreshVerificationPolicy','struct V3RefreshAllAttemptState']]
+        snippets += [block(shell,marker) for marker in ['enum V3RefreshAllPhase','struct V3RefreshAllTargetRow','struct V3RefreshAllOutcomeCounts','enum V3RefreshAllTerminalEvidencePolicy','enum V3HomeRefreshVerificationPolicy','struct V3RefreshAllAttemptState']]
         program = 'import Foundation\nimport CoreFoundation\n' + '\n'.join(snippets) + '\n' + (Path(__file__).parent/'runtime_cases.swift').read_text()
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp).resolve(); swift=root/'main.swift'; binary=root/'cases'
