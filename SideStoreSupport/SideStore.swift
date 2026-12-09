@@ -539,10 +539,9 @@ public enum V3RefreshTargetDiagnostics {
                CombinedFailure.appleProfileOriginKinds.contains(origin) {
                 originSuffix = " apple_profile_origin=\(origin)"
             } else { originSuffix = "" }
-            let identity = presentation[index + 1]
-            let appSuffix = identity.map { " app=\($0["bundleID"] ?? "notRecorded") name=\($0["name"] ?? "notRecorded")" } ?? ""
-            let expirationSuffix = identity.map { " expiration=\($0["expiration"] ?? "notRecorded") refreshed=\($0["refreshed"] ?? "notRecorded") previous_expiration=\($0["previousExpiration"] ?? "notRecorded")" } ?? ""
-            lines.append("target_\(index + 1):" + appSuffix + " scope=\(scope) operation_status=\(operation) selection_guard=\(token) failure_kind=\(kind) mutation_dispatched=\(dispatched) install_acknowledged=\(acknowledged) profile_store=\(store) renewal=\(renewal) certificate=\(certificate)" + conflictSuffix + signerSuffix + originSuffix + expirationSuffix)
+            let expiration = presentation[index + 1]
+            let expirationSuffix = expiration.map { " expiration=\($0["expiration"] ?? "notRecorded") refreshed=\($0["refreshed"] ?? "notRecorded") previous_expiration=\($0["previousExpiration"] ?? "notRecorded")" } ?? ""
+            lines.append("target_\(index + 1): scope=\(scope) operation_status=\(operation) selection_guard=\(token) failure_kind=\(kind) mutation_dispatched=\(dispatched) install_acknowledged=\(acknowledged) profile_store=\(store) renewal=\(renewal) certificate=\(certificate)" + conflictSuffix + signerSuffix + originSuffix + expirationSuffix)
         }
         if let count = summary["expected_count"] as? Int, count > rows.count { lines.append("target_diagnostics_truncated=yes") }
         return lines.joined(separator: "\n")
