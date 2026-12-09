@@ -594,6 +594,7 @@ public enum V3RefreshTargetPresentation {
                   let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),
                   (1...maximumTargets).contains(target.intValue),
                   let bundle = row["bundleID"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,
+                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),
                   let operation = row["operation"] as? String, ["completed", "failed"].contains(operation) else { continue }
             var item = ["bundleID": bundle, "operation": operation]
             if let name = row["name"] as? String, name.count <= 80,
@@ -8814,7 +8815,8 @@ struct V3RefreshAllOutcomeCounts: Equatable {
     }
 
     var isFullyVerified: Bool {
-        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0
+        // A skipped app was never attempted, so it can never be fully verified.
+        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0
     }
 }
 
@@ -9106,6 +9108,7 @@ struct V3RefreshAllAttemptState {
             guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),
                   (1...64).contains(target.intValue),
                   let bundle = row["bundleID"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,
+                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),
                   let operation = row["operation"] as? String, ["completed", "failed"].contains(operation) else { continue }
             var item = ["bundleID": bundle, "operation": operation]
             if let name = row["name"] as? String, name.count <= 80,

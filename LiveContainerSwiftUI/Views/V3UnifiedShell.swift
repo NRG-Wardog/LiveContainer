@@ -2377,7 +2377,8 @@ struct V3RefreshAllOutcomeCounts: Equatable {
     }
 
     var isFullyVerified: Bool {
-        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0
+        // A skipped app was never attempted, so it can never be fully verified.
+        expected > 0 && verified == expected && failed == 0 && unconfirmed == 0 && skipped == 0
     }
 }
 
@@ -2669,6 +2670,7 @@ struct V3RefreshAllAttemptState {
             guard let target = row["target"] as? NSNumber, CFGetTypeID(target) != CFBooleanGetTypeID(),
                   (1...64).contains(target.intValue),
                   let bundle = row["bundleID"] as? String, !bundle.isEmpty, bundle.utf8.count <= 512,
+                  bundle.allSatisfy({ $0.isASCII && !$0.isNewline }),
                   let operation = row["operation"] as? String, ["completed", "failed"].contains(operation) else { continue }
             var item = ["bundleID": bundle, "operation": operation]
             if let name = row["name"] as? String, name.count <= 80,
@@ -6184,8 +6186,27 @@ import Glibc
 /// Advisory process-shared lock for operations that must coordinate between
 /// the LiveContainer app and its embedded service process. NSLock is process local.
 enum V3AppGroupProcessLock {
+    /// A bounded acquisition policy. A holder that is suspended rather than
+    /// terminated keeps its flock, so an unbounded wait can stall a caller
+    /// forever. Polling with LOCK_NB either takes the lock atomically or reports
+    /// that it is held; it never takes over a live lock.
+    struct WaitPolicy {
+        let timeout: TimeInterval
+        let pollInterval: TimeInterval
+
+        init(timeout: TimeInterval, pollInterval: TimeInterval = 0.05) {
+            self.timeout = min(max(0, timeout), 3600)
+            self.pollInterval = min(max(0.001, pollInterval), 1)
+        }
+
+        /// Normal critical sections are short Keychain or plist work. Five
+        /// seconds bounds a suspended holder while tolerating a slow live one.
+        static let bounded = WaitPolicy(timeout: 5)
+    }
+
     static func withLock<T>(containerRoot: URL? = nil,
                             selectedGroup: String? = nil,
+                            wait: WaitPolicy? = nil,
                             onFailure: ((String, String, Int) -> Void)? = nil,
                             diagnostics: V3SecretHandoffDiagnostics? = nil,
                             _ operation: () throws -> T) throws -> T {
@@ -6246,13 +6267,54 @@ enum V3AppGroupProcessLock {
             throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
                        osStatus: Int32(errno))
         }
-        guard flock(descriptor, LOCK_EX) == 0 else {
-            onFailure?("flock", NSPOSIXErrorDomain, Int(errno))
-            throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
-                       osStatus: Int32(errno))
+        if let wait {
+            try acquire(descriptor, wait: wait, onFailure: onFailure, diagnostics: diagnostics)
+        } else {
+            // Callers that cannot turn a failed acquisition into a safe outcome
+            // keep the historical indefinite wait. LCSharedKeychainFileLock in
+            // Keychain.swift is one: its read/write wrappers collapse a lock
+            // error into a missing value or a logged no-op that callers may
+            // treat as a completed transaction.
+            guard flock(descriptor, LOCK_EX) == 0 else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(errno))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics, operation: "lock",
+                           osStatus: Int32(errno))
+            }
         }
         defer { _ = flock(descriptor, LOCK_UN) }
         return try operation()
+    }
+
+    private static func acquire(_ descriptor: Int32, wait: WaitPolicy,
+                                onFailure: ((String, String, Int) -> Void)?,
+                                diagnostics: V3SecretHandoffDiagnostics?) throws {
+        // systemUptime is monotonic, so a wall-clock change cannot extend or
+        // shorten the wait. The lock either returns from a successful LOCK_NB
+        // or reports that another open file description still owns it.
+        let deadline = ProcessInfo.processInfo.systemUptime + wait.timeout
+        while true {
+            // An available lock is taken even by an already-cancelled caller,
+            // matching the old immediate-acquisition behavior for best-effort
+            // cleanup. Cancellation only aborts waiting for a held lock.
+            if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return }
+            let code = errno
+            guard code == EWOULDBLOCK || code == EINTR else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(code))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,
+                           operation: "lock", osStatus: Int32(code))
+            }
+            if Task.isCancelled {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(ECANCELED))
+                throw CancellationError()
+            }
+            let remaining = deadline - ProcessInfo.processInfo.systemUptime
+            guard remaining > 0 else {
+                onFailure?("flock", NSPOSIXErrorDomain, Int(ETIMEDOUT))
+                throw V3SecretHandoffError.fail(.appGroupLockUnavailable, as: diagnostics,
+                           operation: "lock", osStatus: Int32(ETIMEDOUT))
+            }
+            Thread.sleep(forTimeInterval: min(wait.pollInterval, remaining))
+        }
     }
 }
 
@@ -6503,7 +6565,7 @@ enum V3SecretHandoffStoreAdmission {
     static func add<T>(containerRoot: URL? = nil, selectedGroup: String? = nil, maximumOutstandingItems: Int,
                        liveItemCount: () throws -> Int,
                        insert: () throws -> T) throws -> T {
-        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup) {
+        try V3AppGroupProcessLock.withLock(containerRoot: containerRoot, selectedGroup: selectedGroup, wait: .bounded) {
             guard try liveItemCount() < maximumOutstandingItems else {
                 throw V3SecretHandoffError.capacity
             }
@@ -6860,14 +6922,14 @@ enum V3SecretHandoff {
 
     static func discard(_ token: String, selectedGroup: String? = nil) {
         guard isValidToken(token), let group = try? sharedKeychainAccessGroup() else { return }
-        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {
+        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {
             _ = SecItemDelete(itemQuery(token, group: group) as CFDictionary)
         }
     }
 
     static func cleanupExpiredItems(selectedGroup: String? = nil) {
         guard let group = try? sharedKeychainAccessGroup() else { return }
-        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {
+        _ = try? V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {
             let rows = try listedItems(group: group)
             _ = try removeExpiredItems(group: group, rows: rows, now: Date())
         }
@@ -6921,7 +6983,7 @@ enum V3SecretHandoff {
         // The process-shared advisory lock surrounds both copy and delete.
         // This makes competing patched processes serialize the one-time take;
         // NSLock alone cannot coordinate separate app/service processes.
-        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup) {
+        return try V3AppGroupProcessLock.withLock(selectedGroup: selectedGroup, wait: .bounded) {
             try consumeLocked(token, kind: kind)
         }
     }
@@ -8540,16 +8602,15 @@ struct V3RefreshAllButton: View {
     @ViewBuilder
     private func targetRow(_ row: V3RefreshAllTargetRow) -> some View {
         HStack(alignment: .top, spacing: 6) {
-            Image(systemName: row.isFailure ? "xmark.circle.fill"
-                : (row.isUnconfirmed ? "questionmark.circle.fill"
-                : (row.isSkipped ? "minus.circle" : "checkmark.circle.fill")))
+            Image(systemName: targetSymbol(row))
                 .font(.caption)
-                .foregroundColor(row.isFailure ? .red
-                    : (row.isUnconfirmed ? .orange : (row.isSkipped ? .secondary : .green)))
+                .foregroundColor(targetColor(row))
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name.isEmpty ? row.bundleID : "\(row.name) · \(row.bundleID)")
                     .font(.caption.weight(.medium))
                     .lineLimit(3)
+                Text(row.outcome.capitalized).font(.caption2.weight(.medium))
+                    .foregroundColor(targetColor(row))
                 if !row.reason.isEmpty {
                     Text(row.reason).font(.caption2).foregroundColor(.secondary).lineLimit(3)
                 }
@@ -8562,6 +8623,26 @@ struct V3RefreshAllButton: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(row.bundleID): \(row.outcome). \(row.reason)")
+    }
+
+    private func targetSymbol(_ row: V3RefreshAllTargetRow) -> String {
+        switch row.outcome {
+        case "verified": return "checkmark.circle.fill"
+        case "installed": return "exclamationmark.circle.fill"
+        case "unconfirmed": return "questionmark.circle.fill"
+        case "failed": return "xmark.circle.fill"
+        case "skipped": return "minus.circle"
+        default: return "circle"
+        }
+    }
+
+    private func targetColor(_ row: V3RefreshAllTargetRow) -> Color {
+        switch row.outcome {
+        case "verified": return .green
+        case "installed", "unconfirmed": return .orange
+        case "failed": return .red
+        default: return .secondary
+        }
     }
 
     private func expirationText(_ row: V3RefreshAllTargetRow) -> String {

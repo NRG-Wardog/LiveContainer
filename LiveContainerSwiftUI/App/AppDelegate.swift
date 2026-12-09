@@ -42,7 +42,8 @@ import UserNotifications
         // until it is reconciled against device state.
         NotificationCenter.default.addObserver(forName: Notification.Name("LiveContainerAutoRefreshCancel"), object: nil, queue: .main) { notification in
             let runID = notification.userInfo?["runID"] as? String ?? ""
-            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID) }
+            let requestID = notification.userInfo?["requestID"] as? String ?? ""
+            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID, requestID: requestID) }
         }
         NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume() }
@@ -1706,13 +1707,22 @@ enum LiveContainerAutoRefreshScheduler {
     // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel
     // request cancels the same task the BGTask expiration handler cancels.
     private static var activeRefreshWork: Task<Void, Never>?
+    private static var activeRefreshRequestID: String?
 
-    static func requestCancellation(runID: String) {
+    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {
+        activeRefreshWork = work
+        activeRefreshRequestID = requestID
+    }
+
+    static func requestCancellation(runID: String, requestID: String) {
         guard let work = activeRefreshWork, !work.isCancelled else { return }
-        let active = defaults.string(forKey: activeRunKey) ?? ""
-        // A stale UI attempt must not cancel a different run.
-        guard runID.isEmpty || active.isEmpty || active == runID else {
-            print("[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\(runID) active=\(active)")
+        let activeRun = defaults.string(forKey: activeRunKey) ?? ""
+        // A stale UI attempt must not cancel a different run. Identity is the
+        // exact run, or the exact request before the run ID exists.
+        let matchesRun = !runID.isEmpty && runID == activeRun
+        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID
+        guard matchesRun || matchesRequest else {
+            print("[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\(runID) request_id=\(requestID) active=\(activeRun)")
             return
         }
         print("[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\(runID.isEmpty ? "unknown" : runID)")
@@ -1722,7 +1732,7 @@ enum LiveContainerAutoRefreshScheduler {
     private static func handle(_ task: BGTask, source: String) {
         let gate = LiveContainerRefreshCompletionGate()
         let work = Task { @MainActor in await execute(source: source, task: task, gate: gate) }
-        activeRefreshWork = work
+        trackRefreshWork(work)
         task.expirationHandler = {
             work.cancel()
             guard gate.claim() else { return }
@@ -1850,13 +1860,14 @@ enum LiveContainerAutoRefreshScheduler {
         await execute(source: "alarm_action", manualRequestID: UUID().uuidString, manualOrigin: "deadlineAlarm")
     }
     static func runNow(requestID: String? = nil, origin: String? = nil) {
-        Task { @MainActor in
+        let work = Task { @MainActor in
             // Manual refresh must reach scheduler admission promptly. The
             // system permission dialog is requested only by the explicit
             // notification-settings action, not as part of a refresh request.
             verifyPendingHostHandoff()
             await execute(source: "manual", manualRequestID: requestID, manualOrigin: origin)
         }
+        trackRefreshWork(work, requestID: requestID)
     }
 
     static func recoverAfterLaunchOrResume() {

@@ -257,6 +257,7 @@ struct LCEmbeddedSideStoreRefreshView: View {
             reloadHistory()
             manualRefreshRequest = nil
         }
+        .onChange(of: healthState) { _ in manualRefreshRequest = nil }
         .confirmationDialog("Acknowledge this uncertain attempt?", isPresented: $showUncertaintyAcknowledgment, titleVisibility: .visible) {
             Button("I checked the app and its expiration") {
                 guard let ticket = uncertaintyTicket else { return }
@@ -289,18 +290,31 @@ struct LCEmbeddedSideStoreRefreshView: View {
     // run record's bounded details over repeating the visible label.
     private func refreshDiagnostics() -> String {
         let visible = V3DiagnosticPresentation.label(lastError, context: .refresh)
-        let technical = latestRunRecord().flatMap { record -> String? in
-            guard let runID = record["run_id"] as? String else { return nil }
-            let copied = V3RefreshTargetDiagnostics.copiedDetails(record, runID: runID)
-            return copied.isEmpty ? nil : copied
-        } ?? [
-            "health=\(healthState)",
-            "last_error=\(lastError.isEmpty ? "none" : lastError)",
-            "uncertain_mutation=\(uncertainMutation.isEmpty ? "none" : uncertainMutation)",
-            "scheduled_enabled=\(enabled)",
-            "frequency=\(frequency)",
-        ].joined(separator: "\n")
-        return V3DiagnosticCopy.details(visibleMessage: visible, technical: technical)
+        var technical: [String] = []
+        if let record = latestRunRecord() {
+            if let runID = record["run_id"] as? String {
+                technical.append("run_id=\(runID)")
+                let copied = V3RefreshTargetDiagnostics.copiedDetails(record, runID: runID)
+                if !copied.isEmpty { technical.append(copied) }
+            }
+            technical.append("state=\(record["state"] as? String ?? "unknown")")
+            technical.append("health=\(record["health"] as? String ?? healthState)")
+            if let wire = record["failure"] as? [String: Any],
+               let runID = record["run_id"] as? String,
+               let failure = CombinedFailure.decode(wire, expectedID: runID) {
+                technical.append("recovery_action=\(V3OperationFailureDetails(failure).recommendedAction)")
+            }
+        }
+        if technical.isEmpty {
+            technical = [
+                "health=\(healthState)",
+                "last_error=\(lastError.isEmpty ? "none" : lastError)",
+                "uncertain_mutation=\(uncertainMutation.isEmpty ? "none" : uncertainMutation)",
+                "scheduled_enabled=\(enabled)",
+                "frequency=\(frequency)",
+            ]
+        }
+        return V3DiagnosticCopy.details(visibleMessage: visible, technical: technical.joined(separator: "\n"))
     }
 
     private func latestRunRecord() -> [String: Any]? {
