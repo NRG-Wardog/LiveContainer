@@ -2699,6 +2699,9 @@ struct V3RefreshAllAttemptState {
         if dispatched == "yes" && acknowledged != "yes" {
             return "Change may have been applied - verify before retrying"
         }
+        if failureKind == "noVPN" { return "LocalDevVPN is not connected" }
+        if failureKind == "invalidVPN" { return "LocalDevVPN connection is not valid" }
+        if failureKind == "noDevice" { return "Device connection is not ready" }
         if failureKind != "notRecorded" { return "Failed: \(failureKind)" }
         return ""
     }
@@ -4178,6 +4181,9 @@ struct V3OperationFailureDetails {
     let whatHappened: String
     let whatToDo: String
     let technical: String
+    // A finite readiness observation (LocalDevVPN / transport / peer), kept so
+    // the UI can offer the right prerequisite action instead of a generic retry.
+    let readinessKind: String?
 
     init(_ failure: CombinedFailure) {
         operation = failure.operation
@@ -4192,6 +4198,8 @@ struct V3OperationFailureDetails {
         whatHappened = failure.safeMessage
         whatToDo = failure.recovery
         technical = failure.technicalDetails
+        readinessKind = failure.sourceStep == .refreshReadiness
+            ? failure.signingContext["refresh_failure_kind"] : nil
     }
 
     var retryDisposition: V3RetryDisposition {
@@ -4201,6 +4209,9 @@ struct V3OperationFailureDetails {
             return .blocked
         }
         if retryable == false { return .blocked }
+        // A readiness failure stopped before any mutation; the prerequisite must
+        // be fixed first, and retrying blindly cannot help.
+        if readinessKind != nil { return .prerequisite }
         if stage == CombinedFailure.Stage.authentication.rawValue ||
            stage == CombinedFailure.Stage.filePreparation.rawValue ||
            safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue ||
@@ -4248,6 +4259,7 @@ struct V3OperationFailureDetails {
            safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue {
             return "certificates"
         }
+        if readinessKind != nil { return "connection" }
         return nil
     }
 
@@ -4264,6 +4276,12 @@ struct V3OperationFailureDetails {
     }
 
     var recommendedAction: String {
+        switch readinessKind {
+        case "noVPN": return "LocalDevVPN is not connected. Connect the VPN before refreshing."
+        case "invalidVPN": return "Check the LocalDevVPN connection and its SideStore peer configuration, then retry."
+        case "noDevice": return "The device connection is not ready. Check the pairing and LocalDevVPN, then retry."
+        default: break
+        }
         if safeCause == CombinedFailure.SafeCause.appIDLimitReached.rawValue { return whatToDo }
         if safeCause == CombinedFailure.SafeCause.responseEncodingFailed.rawValue {
             return "Copy Diagnostics and report that the service could not encode its response. Repeating the same request will not help."
