@@ -390,7 +390,33 @@ def check(root, baseline, output):
         (key, language) for key in provider_result_keys for language in g.LANGUAGES}
     assert len(missing_result) == len(provider_result_keys) * len(g.LANGUAGES)
     historical_connection_keys = {'Device connection verified by the latest successful refresh. This is not a live VPN check.', 'Refresh verified; CoreDevice transport was not independently recorded.'}
-    allowed = {'JIT-Less', 'Wi-Fi', 'CoreDevice'} | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys
+    # SSA refresh presentation: per-target outcomes, truthful monitor state,
+    # cancellation, bounded portal diagnostics and the diagnostic preview.
+    refresh_presentation_keys = {
+        'Still Running...',
+        'The monitoring window ended before a confirmed result. The refresh may still be running; nothing is confirmed.',
+        'Check Again',
+        'Cancel Refresh',
+        'Cancellation Requested',
+        'If a change was already dispatched, the result will be unconfirmed and must be verified before retrying.',
+        'Preview',
+        'Preview Diagnostics',
+        'Refresh Diagnostics',
+        'Refresh result: %@',
+        'App was running and was skipped',
+        'Preserved profile authority conflict',
+        'Preserved profile evidence unavailable',
+        'Certificate is not valid',
+        'Expiration was shortened',
+        'Expiration did not advance',
+        'Installed but not acknowledged - check the app before retrying',
+        'Change may have been applied - verify before retrying',
+        'Failed: %@',
+        'Refresh requested (%@). Waiting for the scheduler to report a result.',
+        'Expires %@ (was %@)',
+        'Export',
+    }
+    allowed = {'JIT-Less', 'Wi-Fi', 'CoreDevice'} | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
