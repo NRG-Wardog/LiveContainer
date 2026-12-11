@@ -104574,6 +104574,181 @@
           }
         }
       }
+    },
+    "Two extensions of this app resolve to the same profile identity. No installation was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two extensions of this app resolve to the same profile identity. No installation was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שתי הרחבות של האפליקציה הזו ממופות לאותה זהות פרופיל. לא החלה התקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Два расширения этого приложения соответствуют одному идентификатору профиля. Установка не начиналась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此应用的两个扩展解析为同一描述文件身份。未开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此應用的兩個擴充功能解析為同一描述檔身分。未開始安裝。"
+          }
+        }
+      }
+    },
+    "An installed extension does not match the extension identity being refreshed. No installation was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An installed extension does not match the extension identity being refreshed. No installation was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרחבה מותקנת אינה תואמת לזהות ההרחבה שמתרעננת. לא החלה התקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установленное расширение не совпадает с обновляемым идентификатором расширения. Установка не начиналась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装的扩展与正在刷新的扩展身份不匹配。未开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝的擴充功能與正在重新整理的擴充功能身分不符。未開始安裝。"
+          }
+        }
+      }
+    },
+    "An extension profile refers to an extension that is no longer part of the app. No installation was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An extension profile refers to an extension that is no longer part of the app. No installation was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרופיל הרחבה מתייחס להרחבה שאינה חלק מהאפליקציה עוד. לא החלה התקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль расширения ссылается на расширение, которого больше нет в приложении. Установка не начиналась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展描述文件引用了已不属于该应用的扩展。未开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "擴充功能描述檔引用了已不屬於該應用的擴充功能。未開始安裝。"
+          }
+        }
+      }
+    },
+    "More than one profile was supplied for the same extension identity. No installation was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one profile was supplied for the same extension identity. No installation was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סופק יותר מפרופיל אחד לאותה זהות הרחבה. לא החלה התקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для одного идентификатора расширения передано несколько профилей. Установка не начиналась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一扩展身份提供了多个描述文件。未开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一擴充功能身分提供了多個描述檔。未開始安裝。"
+          }
+        }
+      }
+    },
+    "The supplied profiles do not match the app and extension identities being refreshed. No installation was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The supplied profiles do not match the app and extension identities being refreshed. No installation was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפרופילים שסופקו אינם תואמים לזהויות האפליקציה וההרחבות שמתרעננות. לא החלה התקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переданные профили не соответствуют обновляемым идентификаторам приложения и расширений. Установка не начиналась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提供的描述文件与正在刷新的应用及扩展身份不匹配。未开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提供的描述檔與正在重新整理的應用及擴充功能身分不符。未開始安裝。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
