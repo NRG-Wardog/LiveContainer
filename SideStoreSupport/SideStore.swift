@@ -10511,9 +10511,15 @@ struct V3OperationFailureDetails {
             return .blocked
         }
         if retryable == false { return .blocked }
-        // An installation whose mutation state is unknown must never offer an
-        // unconditional retry: reconcile against device state first.
-        if ["install", "update", "installURL", "installSharedIPA"].contains(operation), retryable == nil {
+        // An installation whose *mutation* state is unknown must never offer an
+        // unconditional retry. A pre-dispatch failure (signing, provisioning,
+        // transport) is not a mutation risk, so unknown retry usefulness stays
+        // honestly unknown there.
+        let postDispatchStages: Set<String> = [CombinedFailure.Stage.installation.rawValue,
+                                               CombinedFailure.Stage.refreshVerification.rawValue,
+                                               CombinedFailure.Stage.persistence.rawValue]
+        if ["install", "update", "installURL", "installSharedIPA"].contains(operation),
+           retryable == nil, postDispatchStages.contains(stage) {
             return .blocked
         }
         // A readiness failure stopped before any mutation; the prerequisite must
