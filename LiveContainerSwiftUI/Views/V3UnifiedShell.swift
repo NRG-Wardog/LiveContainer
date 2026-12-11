@@ -4209,6 +4209,11 @@ struct V3OperationFailureDetails {
             return .blocked
         }
         if retryable == false { return .blocked }
+        // An installation whose mutation state is unknown must never offer an
+        // unconditional retry: reconcile against device state first.
+        if ["install", "update", "installURL", "installSharedIPA"].contains(operation), retryable == nil {
+            return .blocked
+        }
         // A readiness failure stopped before any mutation; the prerequisite must
         // be fixed first, and retrying blindly cannot help.
         if readinessKind != nil { return .prerequisite }
