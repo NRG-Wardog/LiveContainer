@@ -2760,6 +2760,10 @@ enum V3RefreshAllFailureDiagnostics {
             let value = (record[key] as? String ?? "unknown")
             return String(value.filter { $0.isASCII && $0 != "\n" && $0 != "\r" }.prefix(80))
         }
+        func activationScalar(_ key: String) -> String {
+            let value = ((record["vpn_activation"] as? [String: Any])?[key] as? String ?? "unknown")
+            return String(value.filter { $0.isASCII && $0 != "\n" && $0 != "\r" }.prefix(40))
+        }
         if failure?.operation != "refresh" {
             return [
                 "schema=1", "diagnostic_code=SS-REFRESH-UNKNOWN", "builder_commit=\(V3DiagnosticBuild.commit)", "request_id=\(requestID)", "manual_refresh_request=\(requestID)", "run_id=\(runID)",
@@ -2769,6 +2773,7 @@ enum V3RefreshAllFailureDiagnostics {
                 "retryable=unknown", "safe_cause=unknown", "source_step=unknown",
                 "source=\(recordScalar("source"))", "origin=\(recordScalar("origin"))",
                 "network_preflight=\(recordScalar("network_preflight"))",
+                "vpn_activation=\(activationScalar("activation_method"))/\(activationScalar("app_returned"))/\(activationScalar("final_admission"))",
                 "active_run_id=\(recordScalar("active_run_id"))", "health=\(recordScalar("health"))",
                 "terminal_ledger_state=failed", "manifest_run_id=\(recordScalar("manifest_run_id"))",
                 "target_app_ids=\(safeIDs("requested_ids"))",
@@ -2790,6 +2795,7 @@ enum V3RefreshAllFailureDiagnostics {
             "source=\(recordScalar("source"))",
             "origin=\(recordScalar("origin"))",
             "network_preflight=\(recordScalar("network_preflight"))",
+            "vpn_activation=\(activationScalar("activation_method"))/\(activationScalar("app_returned"))/\(activationScalar("final_admission"))",
             "active_run_id=\(recordScalar("active_run_id"))",
             "health=\(recordScalar("health"))",
             "terminal_ledger_state=failed",
@@ -17686,7 +17692,7 @@ enum V3SetupConnectionEvidencePolicy {
 
     // Reject missing/ambiguous ordering rather than falling back to an older
     // green result. Run identity must agree with the dictionary owner key.
-    private static func latestRecord(in ledger: [String: Any]) -> (String, [String: Any])? {
+    static func latestRecord(in ledger: [String: Any]) -> (String, [String: Any])? {
         var latest: (id: String, record: [String: Any], started: Double)?
         var ambiguous = false
         for (id, value) in ledger {
@@ -18427,6 +18433,15 @@ final class V3SetupStore: ObservableObject {
         lines.append("Wi-Fi: " + (network.state == "failed" ? "unavailable" : "available"))
         lines.append("VPN interface: " + (LiveContainerNetworkPreflight.hasTunnelInterface() ? "present" : "absent"))
         lines.append("Connection readiness: " + tunnel.state)
+        if let ledger = groupDefaults?.dictionary(forKey: "liveContainerAutoRefreshRunLedger"),
+           let (_, record) = V3SetupConnectionEvidencePolicy.latestRecord(in: ledger),
+           let activation = record["vpn_activation_summary"] as? String {
+            lines.append("VPN activation: " + String(activation.filter {
+                $0.isASCII && $0 != "\n" && $0 != "\r"
+            }.prefix(240)))
+        } else {
+            lines.append("VPN activation: not recorded")
+        }
         lines.append("CoreDevice: " + coreDevice.state)
         switch UIApplication.shared.backgroundRefreshStatus {
         case .available: lines.append("Background App Refresh: available")
@@ -18569,6 +18584,31 @@ struct V3SetupAssistantView: View {
                 }
                 setupRow(icon: "cpu", title: .coreDevice,
                          state: coredeviceState(), destination: nil)
+            }
+            // The provider owns its VPN configuration. LiveContainer has no
+            // NetworkExtension entitlement for LocalDevVPN's profile, so these
+            // settings are presented as instructions to verify, never as an
+            // observed pass or something this app can change.
+            Section("LocalDevVPN") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Auto Connect", systemImage: "arrow.clockwise.circle")
+                        .font(.headline)
+                    V3LocalizedText("Auto Connect is off by default in LocalDevVPN. Open LocalDevVPN, go to Settings and turn on Auto Connect on Launch so the tunnel reconnects when the app opens. It does not replace On Demand for a background refresh.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("On Demand", systemImage: "clock.badge.checkmark")
+                        .font(.headline)
+                    V3LocalizedText("LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Button {
+                    openLocalVPN(enable: false)
+                } label: {
+                    Label("Open LocalDevVPN", systemImage: "arrow.up.forward.app")
+                }
             }
             Section("Background Refresh") {
                 setupRow(icon: "clock.arrow.circlepath", title: .backgroundRefresh,
@@ -18852,15 +18892,21 @@ struct V3SetupAssistantView: View {
         default: return "Unavailable"
         }
     }
-    private func openLocalVPN() {
-        NSLog("[V3_SETUP] ACTION step=network action=open")
+    private func openLocalVPN(enable: Bool = true) {
+        NSLog("[V3_SETUP] ACTION step=network action=open enable=\(enable)")
         vpnWorking = true
         defer { vpnWorking = false }
-        guard UIApplication.shared.applicationState == .active,
-              let scheme = UserDefaults.lcAppUrlScheme(), !scheme.isEmpty,
-              var components = URLComponents(string: "localdevvpn://enable") else { return }
-        components.queryItems = [URLQueryItem(name: "scheme", value: scheme)]
-        if let url = components.url { UIApplication.shared.open(url) }
+        guard UIApplication.shared.applicationState == .active else { return }
+        if enable {
+            guard let scheme = UserDefaults.lcAppUrlScheme(), !scheme.isEmpty,
+                  var components = URLComponents(string: "localdevvpn://enable") else { return }
+            components.queryItems = [URLQueryItem(name: "scheme", value: scheme)]
+            if let url = components.url { UIApplication.shared.open(url) }
+        } else if let url = URL(string: "localdevvpn://") {
+            // Launch the provider so its Settings can be verified. No tunnel
+            // request is made by this URL.
+            UIApplication.shared.open(url)
+        }
     }
     private func openSystemSettings() {
         NSLog("[V3_SETUP] ACTION step=background action=open-settings")

@@ -9265,6 +9265,10 @@ enum V3RefreshAllFailureDiagnostics {
             let value = (record[key] as? String ?? "unknown")
             return String(value.filter { $0.isASCII && $0 != "\n" && $0 != "\r" }.prefix(80))
         }
+        func activationScalar(_ key: String) -> String {
+            let value = ((record["vpn_activation"] as? [String: Any])?[key] as? String ?? "unknown")
+            return String(value.filter { $0.isASCII && $0 != "\n" && $0 != "\r" }.prefix(40))
+        }
         if failure?.operation != "refresh" {
             return [
                 "schema=1", "diagnostic_code=SS-REFRESH-UNKNOWN", "builder_commit=\(V3DiagnosticBuild.commit)", "request_id=\(requestID)", "manual_refresh_request=\(requestID)", "run_id=\(runID)",
@@ -9274,6 +9278,7 @@ enum V3RefreshAllFailureDiagnostics {
                 "retryable=unknown", "safe_cause=unknown", "source_step=unknown",
                 "source=\(recordScalar("source"))", "origin=\(recordScalar("origin"))",
                 "network_preflight=\(recordScalar("network_preflight"))",
+                "vpn_activation=\(activationScalar("activation_method"))/\(activationScalar("app_returned"))/\(activationScalar("final_admission"))",
                 "active_run_id=\(recordScalar("active_run_id"))", "health=\(recordScalar("health"))",
                 "terminal_ledger_state=failed", "manifest_run_id=\(recordScalar("manifest_run_id"))",
                 "target_app_ids=\(safeIDs("requested_ids"))",
@@ -9298,6 +9303,7 @@ enum V3RefreshAllFailureDiagnostics {
             "source=\(recordScalar("source"))",
             "origin=\(recordScalar("origin"))",
             "network_preflight=\(recordScalar("network_preflight"))",
+            "vpn_activation=\(activationScalar("activation_method"))/\(activationScalar("app_returned"))/\(activationScalar("final_admission"))",
             "active_run_id=\(recordScalar("active_run_id"))",
             "health=\(recordScalar("health"))",
             "terminal_ledger_state=failed",
