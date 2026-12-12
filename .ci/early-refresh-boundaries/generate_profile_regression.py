@@ -34,6 +34,12 @@ def generate(root, output):
     early = load(root / EARLY_GENERATOR, 'profile_early')
     dependency = early.load_dependency(root); block = dependency.block
     swift = early.extract_chain(root, root, dependency)
+    # The composed install boundary names the shared operation phase. Both owner
+    # copies are the same production declaration; neither is a local double.
+    phase = block((root / early.INPUT_PATHS['host']).read_text(), 'enum V3OperationPhase:')
+    assert phase == block((root / early.INPUT_PATHS['service']).read_text(), 'enum V3OperationPhase:')
+    assert 'enum V3OperationPhase:' not in swift
+    swift += phase + '\n'
     # Only the evidence storage surface is required by the real manifest producer.
     # Its methods are extracted verbatim; no synthetic acknowledged result exists.
     group_source = (root / early.SUPPORT_PATHS[8]).read_text()
@@ -86,7 +92,7 @@ func fixturePipelineBoundary(_ error: Error, step: PipelineStep, appOperation: A
     swift += block((root / runner_path).read_text(), 'enum V3RefreshEarlyFailureBoundary {') + '\n'
     # The composed pipeline failure handler names the installation boundary; use
     # its production declaration rather than an incomplete double.
-    install_source = (root / 'SideStore/Core/Operations/InstallFailureBoundary.swift').read_text()
+    install_source = (root / 'SideStore/SideStore/Core/Operations/InstallFailureBoundary.swift').read_text()
     swift += '\n'.join(line for line in install_source.splitlines() if not line.startswith('import ')) + '\n'
     harness = (root / early.SUPPORT_PATHS[3]).read_text()
     helpers = harness.split('    static func main() async {', 1)[0]
