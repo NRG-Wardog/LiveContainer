@@ -151,7 +151,7 @@ def coverage(s, retained_baseline=None):
     view = block(ui, 'struct V3SetupAssistantView: View {')
     store = block(ui, 'final class V3SetupStore: ObservableObject {')
     sections = {
-        'assistant': view[:view.index('    private func openLocalVPN()')],
+        'assistant': view[:view.index('    private func openLocalVPN')],
         'setup_store': store[:store.index('    // A human-copyable pairing word')],
         'jitless_presentation': block(ui, 'struct V3JITLessPresentation: Equatable {'),
         'host_signing_presentation': block(ui, 'enum V3HostSigningState: String, Equatable, Sendable {'),

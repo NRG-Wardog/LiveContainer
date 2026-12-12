@@ -42,6 +42,18 @@ BASELINE_REFRESH_TRUTH_KEYS = {
     'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.',
 }
 RECOVERY_ACTION_KEYS = {'Cancel'}
+# Product and vendor names that stay in English across locales.
+BRAND_KEYS = {'JIT-Less', 'Wi-Fi', 'CoreDevice', 'LocalDevVPN'}
+# Provider-owned VPN guidance: LiveContainer only presents instructions to
+# verify in LocalDevVPN and iOS Settings; it cannot observe or change them.
+LOCAL_VPN_SETUP_KEYS = {
+    'LocalDevVPN',
+    'Auto Connect',
+    'Auto Connect is off by default in LocalDevVPN. Open LocalDevVPN, go to Settings and turn on Auto Connect on Launch so the tunnel reconnects when the app opens. It does not replace On Demand for a background refresh.',
+    'On Demand',
+    "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.",
+    'Open LocalDevVPN',
+}
 
 def project_reviewed_live_language_display(source, baseline):
     """Project only the exact reviewed live-state/bridge and picker wiring.
@@ -84,7 +96,7 @@ def check(root, baseline, output):
     assert set(current['retained_baseline_copy']) == g.RETAINED_BASELINE_KEYS
     assert set(previous['keys']) <= set(current['keys'])
     assert not set(current['retained_baseline_copy']) & set(g.coverage(s)['keys'])
-    assert set(current['keys']) - set(previous['keys']) <= set(g.PAIRING_KEYS) | overlay_keys | BASELINE_REFRESH_TRUTH_KEYS | RECOVERY_ACTION_KEYS
+    assert set(current['keys']) - set(previous['keys']) <= set(g.PAIRING_KEYS) | overlay_keys | BASELINE_REFRESH_TRUTH_KEYS | RECOVERY_ACTION_KEYS | LOCAL_VPN_SETUP_KEYS
     assert overlay_keys <= set(current['keys'])
     assert set(g.PAIRING_KEYS) <= set(current['keys'])
     assert s['ui'].count('Button("Cancel", role: .cancel) { uncertaintyTicket = nil }') == 2
@@ -175,7 +187,27 @@ def check(root, baseline, output):
         replace_once('    }\n    \n    private func coredeviceState()',
                      '    }\n    private func coredeviceState()')
         return source
-    normalized = normalize_owned_titles(normalize_connection_evidence(normalize_uncertainty_recovery(view)))
+    def normalize_local_vpn_guidance(source):
+        # Provider-owned VPN instructions and the enable/launch split are exact
+        # reviewed additions. Remove only that bounded section, then restore the
+        # historical helper so every unrelated Setup byte still has to match.
+        def replace_once(current, old=''):
+            nonlocal source
+            assert source.count(current) == 1, current
+            source = source.replace(current, old, 1)
+        begin = '            // The provider owns its VPN configuration.'
+        end = '            Section("Background Refresh") {'
+        assert source.count(begin) == 1 and source.count(end) == 1
+        start, stop = source.index(begin), source.index(end)
+        removed = source[start:stop]
+        for token in ['Section("LocalDevVPN")', 'Label("Auto Connect"', 'Label("On Demand"',
+                      'openLocalVPN(enable: false)', 'Label("Open LocalDevVPN"']:
+            assert removed.count(token) == 1, token
+        source = source[:start] + source[stop:]
+        replace_once(g.block(source, 'private func openLocalVPN'),
+                     g.block(old_view, 'private func openLocalVPN'))
+        return source
+    normalized = normalize_owned_titles(normalize_connection_evidence(normalize_local_vpn_guidance(normalize_uncertainty_recovery(view))))
     assert normalized == normalize_owned_titles(old_view)
     # Prove unrelated mutations are not erased by the narrow normalizer.
     assert normalize_owned_titles(normalize_connection_evidence(view.replace(
@@ -416,7 +448,7 @@ def check(root, baseline, output):
         'Expires %@ (was %@)',
         'Export',
     }
-    allowed = {'JIT-Less', 'Wi-Fi', 'CoreDevice'} | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | LOCAL_VPN_SETUP_KEYS
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
@@ -454,9 +486,9 @@ def check(root, baseline, output):
                 continue
             unit = catalog['strings'][key]['localizations'][language]['stringUnit']
             assert unit['state'] == 'translated' and unit['value']
-            if (key in {'JIT-Less', 'Wi-Fi', 'CoreDevice'} and language in g.BASELINE_LANGUAGES) or language == 'en':
+            if (key in BRAND_KEYS and language in g.BASELINE_LANGUAGES) or language == 'en':
                 assert unit['value'] == key
-            elif key not in {'JIT-Less', 'Wi-Fi', 'CoreDevice'}:
+            elif key not in BRAND_KEYS:
                 assert unit['value'] != key
     # The existing finite Russian overlay remains fully translated, and Russian
     # is now also covered by all candidate renderer cases and mutation checks.

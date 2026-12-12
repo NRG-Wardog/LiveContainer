@@ -104749,6 +104749,216 @@
           }
         }
       }
+    },
+    "Auto Connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Connect"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חיבור אוטומטי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動連線"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоподключение"
+          }
+        }
+      }
+    },
+    "Auto Connect is off by default in LocalDevVPN. Open LocalDevVPN, go to Settings and turn on Auto Connect on Launch so the tunnel reconnects when the app opens. It does not replace On Demand for a background refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Connect is off by default in LocalDevVPN. Open LocalDevVPN, go to Settings and turn on Auto Connect on Launch so the tunnel reconnects when the app opens. It does not replace On Demand for a background refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור האוטומטי כבוי כברירת מחדל ב-LocalDevVPN. פתחו את LocalDevVPN, עברו להגדרות והפעילו חיבור אוטומטי בעת הפעלה כדי שהמנהרה תתחבר מחדש כשהאפליקציה נפתחת. זה לא מחליף את האפשרות ״לפי דרישה״ לרענון ברקע."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 默认关闭自动连接。请打开 LocalDevVPN，进入设置并开启“启动时自动连接”，以便应用打开时隧道重新连接。这不能替代后台刷新的“按需”连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 預設關閉自動連線。請開啟 LocalDevVPN，進入設定並開啟「啟動時自動連線」，以便 App 開啟時通道重新連線。這無法取代背景重新整理所需的「隨需」連線。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоподключение в LocalDevVPN по умолчанию выключено. Откройте LocalDevVPN, перейдите в настройки и включите «Автоподключение при запуске», чтобы туннель переподключался при открытии приложения. Это не заменяет «По требованию» для фонового обновления."
+          }
+        }
+      }
+    },
+    "On Demand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Demand"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפי דרישה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按需"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨需"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По требованию"
+          }
+        }
+      }
+    },
+    "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN מתקין את כלל ״לפי דרישה״ יחד עם תצורת המנהרה. לאחר חיבור אחד, ודאו שאפשרות ״לפי דרישה״ פעילה בהגדרות iOS > VPN וניהול מכשיר. הכלל מתאים בין כתובת ה-IP של המנהרה ל-IP של המכשיר ב-LocalDevVPN, ולכן עקיפת העמית ב-SideStore חייבת להשתמש באותה כתובת IP של המכשיר. LiveContainer אינו יכול לקרוא או לשנות הגדרות אלו שבבעלות הספק."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 会随隧道配置一起安装其“按需”规则。完成一次连接后，请在 iOS“设置”>“VPN 与设备管理”中确认“按需”已开启。该规则匹配 LocalDevVPN 的隧道 IP 和设备 IP，因此 SideStore 的对等端覆盖必须使用相同的设备 IP。LiveContainer 无法读取或更改这些由提供方所有的设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 會隨通道設定一併安裝其「隨需」規則。完成一次連線後，請在 iOS「設定」>「VPN 與裝置管理」中確認「隨需」已開啟。此規則會比對 LocalDevVPN 的通道 IP 與裝置 IP，因此 SideStore 的對等端覆寫必須使用相同的裝置 IP。LiveContainer 無法讀取或變更這些由提供者擁有的設定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN устанавливает правило «По требованию» вместе с конфигурацией туннеля. После первого подключения убедитесь, что «По требованию» включено в «Настройки iOS» > «VPN и управление устройством». Правило сопоставляет туннельный IP-адрес LocalDevVPN и IP-адрес устройства, поэтому переопределение партнёра в SideStore должно использовать тот же IP-адрес устройства. LiveContainer не может читать или изменять эти параметры, принадлежащие провайдеру."
+          }
+        }
+      }
+    },
+    "Open LocalDevVPN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open LocalDevVPN"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחת LocalDevVPN"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 LocalDevVPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 LocalDevVPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть LocalDevVPN"
+          }
+        }
+      }
+    },
+    "LocalDevVPN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -9686,11 +9686,19 @@ struct V3RefreshAllAttemptState {
             } else {
                 outcome = dispatched == "yes" && acknowledged != "yes" ? "unconfirmed" : "failed"
             }
+            var reason = Self.targetReason(guardToken: guardToken, failureKind: failureKind,
+                renewal: renewal, certificate: certificate,
+                acknowledged: acknowledged, dispatched: dispatched)
+            // V3_PROFILE_SELECTION_EVIDENCE_V1: name the exact five-way
+            // invariant instead of collapsing every unexpectedProfileKeys
+            // guard into S35.
+            if guardToken == "unexpectedProfileKeys",
+               let rejection = diagnostic["selectionRejection"] as? String,
+               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {
+                reason = invariant.explanation
+            }
             rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity["bundleID"] ?? "",
-                name: identity["name"] ?? "", outcome: outcome,
-                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,
-                    renewal: renewal, certificate: certificate,
-                    acknowledged: acknowledged, dispatched: dispatched),
+                name: identity["name"] ?? "", outcome: outcome, reason: reason,
                 expiration: identity["expiration"] ?? "",
                 previousExpiration: identity["previousExpiration"] ?? ""))
         }
