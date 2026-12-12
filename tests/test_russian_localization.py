@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / 'Resources/Localizable.xcstrings'
 # Brand names, technical tokens and format-only strings intentionally stay unchanged.
 OPAQUE = {' · v', '%@ %@', '%@ (%@)', '%@ - %@', '%@, %@', 'Apple ID',
-          'CoreDevice', 'CoreDevice: ', 'Filza', 'HTTP %@', 'LiveContainer + SideStore',
+          'CoreDevice', 'CoreDevice: ', 'Filza', 'HTTP %@', 'LiveContainer + SideStore', 'LocalDevVPN',
           'PID: %d', 'Twitter', 'Wi-Fi', 'Wi-Fi: ', 'WireGuard EMP', 'iOS: ',
           'lc.settings.JitUDID'}
 PRINTF = re.compile(r'%(?:\d+\$)?[-+#0 ]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|ll|[hlLzjtq])?[@diuoxXfFeEgGaAcCsSp%]')

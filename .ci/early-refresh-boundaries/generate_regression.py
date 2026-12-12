@@ -138,7 +138,7 @@ struct ALTProvisioningProfile {
     swift += 'final class IntentError: NSError, @unchecked Sendable {\n'
     intent = block(s['intent'], 'class IntentError:')
     swift += block(intent, 'init(_ error: some Error)') + '\n' + block(intent, 'required init?(coder: NSCoder)') + '\n}\n'
-    swift += 'final class ManifestProducer {\nlet installedApps: [InstalledApp]\nlet refreshIdentifier: String\ninit(apps: [InstalledApp], runID: String) { installedApps = apps; refreshIdentifier = runID }\nfunc debugLog(_ text: String) {}\nfunc automaticRefreshDefaults() throws -> UserDefaults { V3SharedAppGroup.defaults }\n'
+    swift += 'final class ManifestProducer {\nlet installedApps: [InstalledApp]\nlet refreshIdentifier: String\nlet previousExpirations: [String: Date]\ninit(apps: [InstalledApp], runID: String) { installedApps = apps; refreshIdentifier = runID; var previous: [String: Date] = [:]; for app in apps where previous[app.bundleIdentifier] == nil { previous[app.bundleIdentifier] = app.expirationDate }; previousExpirations = previous }\nfunc debugLog(_ text: String) {}\nfunc automaticRefreshDefaults() throws -> UserDefaults { V3SharedAppGroup.defaults }\n'
     swift += block(s['producer'], 'private func persistAutomaticRefreshVerification(').replace('private func', 'func', 1) + '\n}\n'
     swift += 'final class SideStoreClient {\n' + block(s['client'], 'func reportRefreshResult(') + '\n'
     swift += block(s['client'], 'func reportStructuredRefreshFailure(') + '\n}\n'

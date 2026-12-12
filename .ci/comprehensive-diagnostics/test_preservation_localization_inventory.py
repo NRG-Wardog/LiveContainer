@@ -47,10 +47,10 @@ class PreservationLocalizationInventory(unittest.TestCase):
         source = g.read_sources(ROOT)
         self.assertEqual(g.local_refresh_keys(source), g.CURRENT_LOCAL_REFRESH_KEYS)
         self.assertEqual(len(g.BASELINE_LOCAL_REFRESH_KEYS), 34)
-        self.assertEqual(len(g.CURRENT_LOCAL_REFRESH_KEYS), 44)
+        self.assertEqual(len(g.CURRENT_LOCAL_REFRESH_KEYS), 49)
         self.assertEqual(len(g.PRESERVATION_LOCALIZATION_KEYS), 13)
         self.assertEqual(g.CURRENT_LOCAL_REFRESH_KEYS - g.BASELINE_LOCAL_REFRESH_KEYS,
-                         g.PRESERVATION_DIAGNOSTIC_KEYS | set(g.LOCAL_REFRESH_REPLACEMENTS.values()))
+                         g.PRESERVATION_DIAGNOSTIC_KEYS | g.PROFILE_SELECTION_DIAGNOSTIC_KEYS | set(g.LOCAL_REFRESH_REPLACEMENTS.values()))
         self.assertEqual(g.BASELINE_LOCAL_REFRESH_KEYS - g.CURRENT_LOCAL_REFRESH_KEYS,
                          set(g.LOCAL_REFRESH_REPLACEMENTS))
 

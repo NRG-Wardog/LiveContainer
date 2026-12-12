@@ -38,7 +38,9 @@ def block(source, anchor):
     return source[start:end]
 
 def read_sources(root):
-    return {key: (root / path).read_text() for key, path in SOURCE_PATHS.items()}
+    # Decode exact bytes: universal-newline text mode would hide CRLF and make
+    # the manifest digest differ from the reviewed source pin.
+    return {key: (root / path).read_bytes().decode('utf-8') for key, path in SOURCE_PATHS.items()}
 
 CONNECTION_COPY_ANCHOR = 'enum V3SetupConnectionCopy: String, CaseIterable {'
 CONNECTION_LABELS = ['Verified', 'Detected', 'Not checked']
@@ -120,7 +122,14 @@ PRESERVATION_OUTCOME_KEYS = {
 }
 LOCAL_REFRESH_REPLACEMENTS = {'The older installed app identity could not be safely matched to the new profiles.': 'The installed app could not be linked to sufficient refresh evidence. This does not mean its signature is invalid. The app has not been replaced.'}
 PRESERVATION_LOCALIZATION_KEYS = PRESERVATION_DIAGNOSTIC_KEYS | set(LOCAL_REFRESH_REPLACEMENTS.values()) | PRESERVATION_OUTCOME_KEYS
-CURRENT_LOCAL_REFRESH_KEYS = (BASELINE_LOCAL_REFRESH_KEYS - set(LOCAL_REFRESH_REPLACEMENTS)) | set(LOCAL_REFRESH_REPLACEMENTS.values()) | PRESERVATION_DIAGNOSTIC_KEYS
+PROFILE_SELECTION_DIAGNOSTIC_KEYS = {
+    "Two extensions of this app resolve to the same profile identity. No installation was started.",
+    "An installed extension does not match the extension identity being refreshed. No installation was started.",
+    "An extension profile refers to an extension that is no longer part of the app. No installation was started.",
+    "More than one profile was supplied for the same extension identity. No installation was started.",
+    "The supplied profiles do not match the app and extension identities being refreshed. No installation was started."
+}
+CURRENT_LOCAL_REFRESH_KEYS = (BASELINE_LOCAL_REFRESH_KEYS - set(LOCAL_REFRESH_REPLACEMENTS)) | set(LOCAL_REFRESH_REPLACEMENTS.values()) | PRESERVATION_DIAGNOSTIC_KEYS | PROFILE_SELECTION_DIAGNOSTIC_KEYS
 
 def local_refresh_keys(s):
     if LOCAL_REFRESH_ANCHORS[0] not in s['identity_diagnostics']:
@@ -144,7 +153,7 @@ def coverage(s, retained_baseline=None):
     view = block(ui, 'struct V3SetupAssistantView: View {')
     store = block(ui, 'final class V3SetupStore: ObservableObject {')
     sections = {
-        'assistant': view[:view.index('    private func openLocalVPN()')],
+        'assistant': view[:view.index('    private func openLocalVPN')],
         'setup_store': store[:store.index('    // A human-copyable pairing word')],
         'jitless_presentation': block(ui, 'struct V3JITLessPresentation: Equatable {'),
         'host_signing_presentation': block(ui, 'enum V3HostSigningState: String, Equatable, Sendable {'),

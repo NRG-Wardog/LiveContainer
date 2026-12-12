@@ -37,6 +37,14 @@ import UserNotifications
             let origin = request.origin
             Task { @MainActor in LiveContainerAutoRefreshScheduler.runNow(requestID: requestID, origin: origin) }
         }
+        // USER_INITIATED_CANCEL: cancels the in-flight refresh work. It never
+        // releases mutation ownership; a dispatched change stays uncertain
+        // until it is reconciled against device state.
+        NotificationCenter.default.addObserver(forName: Notification.Name("LiveContainerAutoRefreshCancel"), object: nil, queue: .main) { notification in
+            let runID = notification.userInfo?["runID"] as? String ?? ""
+            let requestID = notification.userInfo?["requestID"] as? String ?? ""
+            Task { @MainActor in LiveContainerAutoRefreshScheduler.requestCancellation(runID: runID, requestID: requestID) }
+        }
         NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume() }
         }
@@ -506,11 +514,73 @@ enum LiveContainerNetworkPreflight {
         return false
     }
 
+    // V3_VPN_ACTIVATION_EVIDENCE_BEGIN
+    /// Bounded, non-secret host evidence for one activation attempt. It records
+    /// only what this process observed. It never claims provider identity,
+    /// transport or CoreDevice/RSD readiness: the owned service pipeline decides
+    /// those, and its manifest/failure remains the authoritative record.
+    enum LiveContainerVPNActivationEvidence {
+        static let recordKey = "vpn_activation"
+        static let summaryKey = "vpn_activation_summary"
+        static let schema = "LiveContainerVPNActivationEvidenceV1"
+        static let keys = ["schema", "activation_requested", "activation_method",
+                           "app_returned", "tunnel_observed", "settle_outcome",
+                           "transport_ready", "final_admission"]
+
+        static func merged(_ existing: [String: String]?,
+                           _ update: [String: String]) -> [String: String] {
+            var result = existing ?? [:]
+            for (key, value) in update where keys.contains(key) {
+                let filtered = value.filter { $0.isASCII && $0 != "\n" && $0 != "\r" }
+                result[key] = String(filtered.prefix(64))
+            }
+            return result
+        }
+
+        static func summary(_ evidence: [String: String]?) -> String? {
+            guard let evidence, evidence["schema"] == schema else { return nil }
+            return keys.filter { $0 != "schema" }.map {
+                "\($0)=\(evidence[$0] ?? "unknown")"
+            }.joined(separator: " ")
+        }
+    }
+
+    /// Merge host activation evidence into the exact active run record. This is
+    /// diagnostic state only: it never authorizes a retry or a mutation, and a
+    /// terminal record is never reopened.
+    private static func recordActivation(_ fields: [String: String], runID: String) {
+        guard UUID(uuidString: runID)?.uuidString == runID else { return }
+        let key = LiveContainerAutoRefreshScheduler.runLedgerKey
+        var ledger = defaults.dictionary(forKey: key) ?? [:]
+        guard var record = ledger[runID] as? [String: Any],
+              !["completed", "failed"].contains(record["state"] as? String ?? "") else { return }
+        let stored = (record[LiveContainerVPNActivationEvidence.recordKey] as? [String: Any] ?? [:])
+            .compactMapValues { $0 as? String }
+        var update = fields
+        update["schema"] = LiveContainerVPNActivationEvidence.schema
+        let evidence = LiveContainerVPNActivationEvidence.merged(stored, update)
+        record[LiveContainerVPNActivationEvidence.recordKey] = evidence
+        record[LiveContainerVPNActivationEvidence.summaryKey] =
+            LiveContainerVPNActivationEvidence.summary(evidence)
+        record["updated_at"] = Date().timeIntervalSince1970
+        ledger[runID] = record
+        defaults.set(ledger, forKey: key)
+    }
+
+    private static func recordActiveActivation(_ fields: [String: String]) {
+        guard let runID = defaults.string(forKey: LiveContainerAutoRefreshScheduler.activeRunKey) else { return }
+        recordActivation(fields, runID: runID)
+    }
+    // V3_VPN_ACTIVATION_EVIDENCE_END
+
     static func enableInForeground(runID: String) async throws {
         try Task.checkCancellation()
         guard UUID(uuidString: runID)?.uuidString == runID else { throw CancellationError() }
+        recordActivation(["activation_requested": "yes", "activation_method": "url_scheme",
+                          "app_returned": "not_requested", "final_admission": "not_attempted"], runID: runID)
         guard UIApplication.shared.applicationState == .active,
               let scheme = UserDefaults.lcAppUrlScheme(), !scheme.isEmpty else {
+            recordActivation(["final_admission": "stop_before_mutation"], runID: runID)
             print("[AUTO_REFRESH] LOCALDEVVPN_ACTIVATION_FAILED reason=foreground_or_callback_unavailable")
             throw failure(3, "Open LiveContainer in the foreground, then enable LocalDevVPN and retry refresh.")
         }
@@ -559,17 +629,28 @@ enum LiveContainerNetworkPreflight {
         }
         if Task.isCancelled {
             waiter.settle(.cancelled)
+            recordActivation(["app_returned": "cancelled",
+                              "final_admission": "cancelled"], runID: runID)
             throw CancellationError()
         }
         switch outcome {
-        case .returned: return
+        case .returned:
+            recordActivation(["app_returned": "returned"], runID: runID)
+            return
         case .openFailed:
+            recordActivation(["app_returned": "open_failed",
+                              "final_admission": "stop_before_mutation"], runID: runID)
             print("[AUTO_REFRESH] LOCALDEVVPN_ACTIVATION_FAILED reason=open_failed")
             throw failure(3, "LiveContainer could not open LocalDevVPN. Open it, enable the connection, then retry refresh.")
         case .timedOut:
+            recordActivation(["app_returned": "timed_out",
+                              "final_admission": "stop_before_mutation"], runID: runID)
             print("[AUTO_REFRESH] LOCALDEVVPN_ACTIVATION_FAILED reason=return_timed_out")
             throw failure(4, "LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it.")
-        case .cancelled: throw CancellationError()
+        case .cancelled:
+            recordActivation(["app_returned": "cancelled",
+                              "final_admission": "cancelled"], runID: runID)
+            throw CancellationError()
         }
     }
 
@@ -590,19 +671,33 @@ enum LiveContainerNetworkPreflight {
         }
         monitor.start(queue: DispatchQueue(label: "LiveContainer.VPNActivationObservation"))
         defer { monitor.pathUpdateHandler = nil; monitor.cancel() }
-        let outcome = try await LiveContainerVPNPostActivationPolicy.wait(
-            now: { ProcessInfo.processInfo.systemUptime },
-            observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),
-                             background: UIApplication.shared.applicationState == .background) },
-            ownsRun: ownsRun,
-            sleep: { try await Task.sleep(nanoseconds: $0) })
+        let outcome: LiveContainerVPNPostActivationPolicy.Outcome
+        do {
+            outcome = try await LiveContainerVPNPostActivationPolicy.wait(
+                now: { ProcessInfo.processInfo.systemUptime },
+                observe: { .init(wifi: observation.wifi, tunnel: hasTunnelInterface(),
+                                 background: UIApplication.shared.applicationState == .background) },
+                ownsRun: ownsRun,
+                sleep: { try await Task.sleep(nanoseconds: $0) })
+        } catch {
+            recordActiveActivation(["settle_outcome": "cancelled",
+                                    "final_admission": "cancelled"])
+            throw error
+        }
         try Task.checkCancellation()
         guard ownsRun() else { throw CancellationError() }
         switch outcome {
-        case .observed: return // Never a provider identity or live transport proof.
+        case .observed:
+            recordActiveActivation(["settle_outcome": "observed",
+                                    "tunnel_observed": "present"])
+            return // Never a provider identity or live transport proof.
         case .wifiUnavailable:
+            recordActiveActivation(["settle_outcome": "wifi_unavailable",
+                                    "tunnel_observed": "not_observed"])
             throw failure(1, "Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry.")
         case .tunnelUnavailable:
+            recordActiveActivation(["settle_outcome": "tunnel_unavailable",
+                                    "tunnel_observed": "absent"])
             throw failure(2, "No tunnel interface appeared after enabling LocalDevVPN. Open LocalDevVPN and retry refresh.")
         }
     }
@@ -636,12 +731,30 @@ enum LiveContainerNetworkPreflight {
         print("[AUTO_REFRESH] WIFI_PREFLIGHT_PASS")
         var activationAttempted = false
         var tunnelPresent = hasTunnelInterface()
+        recordActivation(["activation_requested": "no", "activation_method": "none",
+                          "app_returned": "not_requested",
+                          "tunnel_observed": tunnelPresent ? "present" : "absent",
+                          "settle_outcome": "not_reached",
+                          "transport_ready": "not_recorded",
+                          "final_admission": "not_attempted"], runID: runID)
         if !tunnelPresent, allowForegroundActivation {
             guard ownsRun() else { throw CancellationError() }
             activationAttempted = true
-            try await enableInForeground(runID: runID)
-            try await settleAfterActivation(ownsRun: ownsRun)
+            do {
+                try await enableInForeground(runID: runID)
+                try await settleAfterActivation(ownsRun: ownsRun)
+            } catch is CancellationError {
+                recordActivation(["final_admission": "cancelled"], runID: runID)
+                throw CancellationError()
+            } catch {
+                recordActivation(["final_admission": "stop_before_mutation"], runID: runID)
+                throw error
+            }
             tunnelPresent = hasTunnelInterface()
+            recordActivation(["activation_method": "url_scheme",
+                              "tunnel_observed": tunnelPresent ? "present" : "absent",
+                              "transport_ready": "owned_pipeline_pending",
+                              "final_admission": "resume_original_request"], runID: runID)
         }
         if LiveContainerVPNOnDemandReadinessPolicy.shouldDeferToOwnedProbe(
             isBackground: scheduledBackground,
@@ -649,14 +762,19 @@ enum LiveContainerNetworkPreflight {
             foregroundActivationAllowed: allowForegroundActivation) {
             guard ownsRun() else { throw CancellationError() }
             print("[AUTO_REFRESH] LOCALDEVVPN_ON_DEMAND_PROBE_START run_id=\(runID)")
+            recordActivation(["activation_method": "on_demand",
+                              "transport_ready": "owned_pipeline_pending",
+                              "final_admission": "deferred_to_owned_probe"], runID: runID)
             return .deferredToOwnedProbe
         }
         guard tunnelPresent else {
             print("[AUTO_REFRESH] LOCALDEVVPN_VERIFY_FAIL reason=no_utun_interface")
+            recordActivation(["final_admission": "stop_before_mutation"], runID: runID)
             throw failure(2, "Open LiveContainer and enable LocalDevVPN to continue refresh.")
         }
         // Interface presence is not proof of provider identity or CoreDevice readiness.
         print("[AUTO_REFRESH] VPN_INTERFACE_PRESENT readiness=requires_coredevice_verification")
+        recordActivation(["final_admission": "resume_original_request"], runID: runID)
         return .tunnelInterfaceObserved(activationAttempted: activationAttempted)
     }
 }
@@ -829,8 +947,20 @@ enum LiveContainerAutoRefreshScheduler {
 
     static func record(source: String, result: String, detail: String = "") {
         let now = Date()
+        // Keep a trailing stable Error ID when bounding the detail: it is the
+        // correlation the history row and support report need. Truncating the
+        // whole string used to cut the ID off long failures.
+        let boundedDetail: String
+        if detail.count <= 300 {
+            boundedDetail = detail
+        } else if let range = detail.range(of: "\nError ID: ", options: .backwards) {
+            let identifier = String(detail[range.lowerBound...].prefix(80))
+            boundedDetail = String(detail[..<range.lowerBound].prefix(max(0, 300 - identifier.count))) + identifier
+        } else {
+            boundedDetail = String(detail.prefix(300))
+        }
         let entry = ["date": ISO8601DateFormatter().string(from: now), "source": source,
-                     "result": result, "detail": String(detail.prefix(300))]
+                     "result": result, "detail": boundedDetail]
         var history = defaults.array(forKey: historyKey) as? [[String: String]] ?? []
         history.insert(entry, at: 0)
         defaults.set(Array(history.prefix(50)), forKey: historyKey)
@@ -940,6 +1070,7 @@ enum LiveContainerAutoRefreshScheduler {
             summary["acknowledged_count"] = results.filter { V3RefreshProfileEvidence($0["verification"])?.installAcknowledged == true || V3HostProfileRenewalProof.matches(manifest, entry: $0, runID: runID) }.count
         }
         summary["target_diagnostics"] = V3RefreshTargetDiagnostics.rows(manifest, runID: runID)
+        summary["target_presentation"] = V3RefreshTargetPresentation.rows(manifest, runID: runID)
         if CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),
            let observation = V3RefreshTransportObservation.validated(manifest["transport_observation"]) { summary["transport_observation"] = observation }
         if let verifiedAt = manifest["date"] as? Date { summary["verified_at"] = verifiedAt }
@@ -1683,9 +1814,35 @@ enum LiveContainerAutoRefreshScheduler {
         }
     }
 
+    // USER_INITIATED_CANCEL: the one in-flight refresh work item. A cancel
+    // request cancels the same task the BGTask expiration handler cancels.
+    private static var activeRefreshWork: Task<Void, Never>?
+    private static var activeRefreshRequestID: String?
+
+    private static func trackRefreshWork(_ work: Task<Void, Never>, requestID: String? = nil) {
+        activeRefreshWork = work
+        activeRefreshRequestID = requestID
+    }
+
+    static func requestCancellation(runID: String, requestID: String) {
+        guard let work = activeRefreshWork, !work.isCancelled else { return }
+        let activeRun = defaults.string(forKey: activeRunKey) ?? ""
+        // A stale UI attempt must not cancel a different run. Identity is the
+        // exact run, or the exact request before the run ID exists.
+        let matchesRun = !runID.isEmpty && runID == activeRun
+        let matchesRequest = !requestID.isEmpty && requestID == activeRefreshRequestID
+        guard matchesRun || matchesRequest else {
+            print("[LIVE_CONTAINER_REFRESH] CANCEL_IGNORED run_id=\(runID) request_id=\(requestID) active=\(activeRun)")
+            return
+        }
+        print("[LIVE_CONTAINER_REFRESH] CANCEL_REQUESTED run_id=\(runID.isEmpty ? "unknown" : runID)")
+        work.cancel()
+    }
+
     private static func handle(_ task: BGTask, source: String) {
         let gate = LiveContainerRefreshCompletionGate()
         let work = Task { @MainActor in await execute(source: source, task: task, gate: gate) }
+        trackRefreshWork(work)
         task.expirationHandler = {
             work.cancel()
             guard gate.claim() else { return }
@@ -1813,13 +1970,14 @@ enum LiveContainerAutoRefreshScheduler {
         await execute(source: "alarm_action", manualRequestID: UUID().uuidString, manualOrigin: "deadlineAlarm")
     }
     static func runNow(requestID: String? = nil, origin: String? = nil) {
-        Task { @MainActor in
+        let work = Task { @MainActor in
             // Manual refresh must reach scheduler admission promptly. The
             // system permission dialog is requested only by the explicit
             // notification-settings action, not as part of a refresh request.
             verifyPendingHostHandoff()
             await execute(source: "manual", manualRequestID: requestID, manualOrigin: origin)
         }
+        trackRefreshWork(work, requestID: requestID)
     }
 
     static func recoverAfterLaunchOrResume() {

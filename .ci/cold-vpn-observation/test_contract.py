@@ -18,6 +18,11 @@ def source():
     begin='// V3_COLD_VPN_OBSERVATION_BEGIN\n'; end='// V3_COLD_VPN_OBSERVATION_END'
     assert text.count(begin)==text.count(end)==1
     return text.split(begin,1)[1].split(end,1)[0]
+def activation_evidence():
+    text=HOST.read_text()
+    begin='// V3_VPN_ACTIVATION_EVIDENCE_BEGIN\n'; end='// V3_VPN_ACTIVATION_EVIDENCE_END'
+    assert text.count(begin)==text.count(end)==1
+    return text.split(begin,1)[1].split(end,1)[0]
 
 class ColdVPNObservationTests(unittest.TestCase):
     def test_policy_is_read_only_and_production_observation_is_owned(self):
@@ -48,7 +53,9 @@ class ColdVPNObservationTests(unittest.TestCase):
         settle=text[start:end]
         # Only OS-effect return values outside the extracted adapter are stubs.
         # Actual NWPathMonitor/UIKit/monotonic-clock calls are typechecked by SDK.
-        fixture='import Foundation\nimport UIKit\nimport Network\n'+source()+"\n@MainActor enum AvailabilityAdapter {\n"+settle+"\nstatic func hasTunnelInterface() -> Bool { false }\nstatic func failure(_ code: Int, _ message: String) -> NSError { NSError(domain: \"fixture\", code: code) }\n}\n"
+        # The actual activation evidence recorder is included with a preferences
+        # boundary, so its call sites are checked against the real signatures.
+        fixture='import Foundation\nimport UIKit\nimport Network\n'+source()+"\n@MainActor enum AvailabilityAdapter {\nprivate static var defaults: UserDefaults { LiveContainerAutoRefreshScheduler.defaults }\n"+activation_evidence()+settle+"\nstatic func hasTunnelInterface() -> Bool { false }\nstatic func failure(_ code: Int, _ message: String) -> NSError { NSError(domain: \"fixture\", code: code) }\n}\nenum LiveContainerAutoRefreshScheduler {\nstatic let defaults = UserDefaults.standard\nstatic let runLedgerKey = \"fixture.runLedger\"\nstatic let activeRunKey = \"fixture.activeRun\"\n}\n"
         sdk=subprocess.check_output(['xcrun','--sdk','iphonesimulator','--show-sdk-path'],text=True).strip()
         architecture=platform.machine();self.assertIn(architecture,['arm64','x86_64'])
         with tempfile.TemporaryDirectory(prefix='cold-vpn-ios15-') as temp:
