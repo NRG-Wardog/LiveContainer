@@ -84,6 +84,10 @@ func fixturePipelineBoundary(_ error: Error, step: PipelineStep, appOperation: A
     swift = swift.removesuffix('    do { throw error }\n') + '    do { throw error\n' + boundary + '\n}\n'
     runner_path = 'SideStore/SideStore/Core/Operations/PipelineRunner.swift'
     swift += block((root / runner_path).read_text(), 'enum V3RefreshEarlyFailureBoundary {') + '\n'
+    # The composed pipeline failure handler names the installation boundary; use
+    # its production declaration rather than an incomplete double.
+    install_source = (root / 'SideStore/Core/Operations/InstallFailureBoundary.swift').read_text()
+    swift += '\n'.join(line for line in install_source.splitlines() if not line.startswith('import ')) + '\n'
     harness = (root / early.SUPPORT_PATHS[3]).read_text()
     helpers = harness.split('    static func main() async {', 1)[0]
     helpers = helpers.replace('@main\nstruct RefreshFailureCases {', 'enum ChainChecks {', 1) + '\n}\n'
