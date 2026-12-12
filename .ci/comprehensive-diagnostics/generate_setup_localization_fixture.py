@@ -38,7 +38,9 @@ def block(source, anchor):
     return source[start:end]
 
 def read_sources(root):
-    return {key: (root / path).read_text() for key, path in SOURCE_PATHS.items()}
+    # Decode exact bytes: universal-newline text mode would hide CRLF and make
+    # the manifest digest differ from the reviewed source pin.
+    return {key: (root / path).read_bytes().decode('utf-8') for key, path in SOURCE_PATHS.items()}
 
 CONNECTION_COPY_ANCHOR = 'enum V3SetupConnectionCopy: String, CaseIterable {'
 CONNECTION_LABELS = ['Verified', 'Detected', 'Not checked']
