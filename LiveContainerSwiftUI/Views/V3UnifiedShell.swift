@@ -2638,11 +2638,19 @@ struct V3RefreshAllAttemptState {
             } else {
                 outcome = dispatched == "yes" && acknowledged != "yes" ? "unconfirmed" : "failed"
             }
+            var reason = Self.targetReason(guardToken: guardToken, failureKind: failureKind,
+                renewal: renewal, certificate: certificate,
+                acknowledged: acknowledged, dispatched: dispatched)
+            // V3_PROFILE_SELECTION_EVIDENCE_V1: name the exact five-way
+            // invariant instead of collapsing every unexpectedProfileKeys
+            // guard into S35.
+            if guardToken == "unexpectedProfileKeys",
+               let rejection = diagnostic["selectionRejection"] as? String,
+               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {
+                reason = invariant.explanation
+            }
             rows.append(V3RefreshAllTargetRow(id: target, bundleID: identity["bundleID"] ?? "",
-                name: identity["name"] ?? "", outcome: outcome,
-                reason: Self.targetReason(guardToken: guardToken, failureKind: failureKind,
-                    renewal: renewal, certificate: certificate,
-                    acknowledged: acknowledged, dispatched: dispatched),
+                name: identity["name"] ?? "", outcome: outcome, reason: reason,
                 expiration: identity["expiration"] ?? "",
                 previousExpiration: identity["previousExpiration"] ?? ""))
         }
@@ -8649,9 +8657,9 @@ struct V3RefreshAllButton: View {
                 if !row.reason.isEmpty {
                     Text(row.reason).font(.caption2).foregroundColor(.secondary).lineLimit(3)
                 }
-                let expiration = expirationText(row)
-                if !expiration.isEmpty {
-                    Text(expiration).font(.caption2).foregroundColor(.secondary).lineLimit(2)
+                let expiration = expirationPresentation(row)
+                if let expiration {
+                    Text(expiration.text).font(.caption2).foregroundColor(expiration.color).lineLimit(2)
                 }
             }
             Spacer(minLength: 0)
@@ -8680,19 +8688,31 @@ struct V3RefreshAllButton: View {
         }
     }
 
-    private func expirationText(_ row: V3RefreshAllTargetRow) -> String {
+    // V3_EXPIRATION_RECONCILIATION_V1: a terminal row never presents a future
+    // date as valid unless the run verified it, and a past date always reads as
+    // expired, even if the operation itself succeeded.
+    private func expirationPresentation(_ row: V3RefreshAllTargetRow) -> (text: String, color: Color)? {
         let formatter = ISO8601DateFormatter()
-        func display(_ raw: String) -> String? {
-            guard !raw.isEmpty, let date = formatter.date(from: raw) else { return nil }
-            return date.formatted(date: .abbreviated, time: .shortened)
+        func date(_ raw: String) -> Date? { raw.isEmpty ? nil : formatter.date(from: raw) }
+        func display(_ value: Date) -> String { value.formatted(date: .abbreviated, time: .shortened) }
+        let expires = date(row.expiration)
+        let previous = date(row.previousExpiration)
+        switch V3ExpirationReconciliation.rowState(expiration: expires,
+            outcomeVerified: row.outcome == "verified", now: Date()) {
+        case .expired:
+            guard let expires else { return nil }
+            return ("Expired \(display(expires))", .red)
+        case .verified:
+            guard let expires else { return nil }
+            if let previous { return ("Expires \(display(expires)) (was \(display(previous)))", .secondary) }
+            return ("Expires \(display(expires))", .secondary)
+        case .unverified:
+            guard let expires else { return nil }
+            return ("Reported expiration \(display(expires)) (not verified)", .orange)
+        case .unavailable:
+            guard let previous else { return nil }
+            return ("Previous expiration \(display(previous))", .secondary)
         }
-        let expires = display(row.expiration)
-        let previous = display(row.previousExpiration)
-        if let expires {
-            if let previous { return "Expires \(expires) (was \(previous))" }
-            return "Expires \(expires)"
-        }
-        return ""
     }
 
     private func checkAgain() {
@@ -10538,6 +10558,21 @@ struct V3SideStoreApp: Identifiable, Hashable {
         openURL = (row["openURL"] as? String).flatMap(URL.init(string:))
         isHost = row["isHost"] as? Bool ?? false
     }
+
+    // V3_EXPIRATION_RECONCILIATION_V1: the snapshot carries SideStore's cached
+    // InstalledApp date, not a readback of the installed profile. It is shown
+    // as reported/unverified and is never promoted by the certificate alone.
+    func expirationResolution(now: Date = Date(), observedAt: Date? = nil) -> V3ExpirationResolution {
+        var observations: [V3ExpirationObservation] = []
+        if ["expired", "revoked"].contains(certificateStatus.lowercased()) {
+            observations.append(V3ExpirationObservation(scope: .certificate,
+                source: .certificateObservation, identifier: bundleID,
+                expiration: now.addingTimeInterval(-1), observedAt: now, identityVerified: true))
+        }
+        return V3ExpirationReconciliation.resolve(cached: expirationDate,
+            cachedObservedAt: observedAt, cachedScope: isHost ? .host : .mainApp,
+            observations: observations, now: now)
+    }
 }
 
 struct V3SideStoreSource: Identifiable, Hashable {
@@ -10550,6 +10585,58 @@ struct V3SideStoreSource: Identifiable, Hashable {
               let url = row["url"] as? String, let appCount = row["appCount"] as? Int else { return nil }
         self.identifier = identifier; self.name = name; self.url = url; self.appCount = appCount
         subtitle = row["subtitle"] as? String ?? ""; canRemove = row["canRemove"] as? Bool ?? false
+    }
+}
+
+// V3_EXPIRATION_RECONCILIATION_V1: one presentation for cached and
+// authoritative expiration. A future date is only shown as valid when a fresh
+// readback of the exact identity supports it; an expired app always reads as
+// expired and offers the recovery step.
+struct V3ExpirationStatusText: View {
+    @Environment(\.locale) private var displayLocale
+    let resolution: V3ExpirationResolution
+    var compact = false
+
+    private func formatted(_ date: Date) -> String {
+        V3Localization.date(date, date: .abbreviated, time: .shortened,
+                            language: .resolve(displayLocale.identifier))
+    }
+
+    var body: some View {
+        Group {
+            switch resolution.validity {
+            case .expired:
+                if let date = resolution.effectiveExpiration {
+                    Text(V3Localization.format("Expired %@", formatted(date),
+                        language: .resolve(displayLocale.identifier)))
+                        .foregroundColor(.red)
+                } else {
+                    Text(V3Localization.string("Expired", language: .resolve(displayLocale.identifier)))
+                        .foregroundColor(.red)
+                }
+            case .verified:
+                Text(resolution.effectiveExpiration.map {
+                    V3Localization.format("Expires %@", formatted($0), language: .resolve(displayLocale.identifier))
+                } ?? V3Localization.string("Expiration unavailable", language: .resolve(displayLocale.identifier)))
+                    .foregroundColor(.secondary)
+            case .unverified:
+                Text(resolution.effectiveExpiration.map {
+                    V3Localization.format("Reported expiration %@ (not verified)", formatted($0),
+                        language: .resolve(displayLocale.identifier))
+                } ?? V3Localization.string("Expiration not verified", language: .resolve(displayLocale.identifier)))
+                    .foregroundColor(.secondary)
+            case .stale:
+                Text(V3Localization.string("Expiration observation is stale",
+                    language: .resolve(displayLocale.identifier)))
+                    .foregroundColor(.orange)
+            case .unavailable:
+                Text(V3Localization.string("Expiration unavailable",
+                    language: .resolve(displayLocale.identifier)))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .font(compact ? .caption2 : .caption)
+        .lineLimit(compact ? 1 : 2)
     }
 }
 
@@ -10592,8 +10679,16 @@ struct V3InstalledAppsSection: View {
                             }
                             if !app.isActive {
                                 Text("Inactive").font(.caption2).foregroundColor(.secondary)
-                            } else if let expiration = app.expirationDate {
-                                Text(expiration, style: .relative).font(.caption2).foregroundColor(.secondary)
+                            } else {
+                                let resolution = app.expirationResolution(observedAt: status.updatedAt)
+                                if resolution.isExpired {
+                                    Text("Expired").font(.caption2.weight(.semibold)).foregroundColor(.red)
+                                } else if let expiration = app.expirationDate {
+                                    Text(expiration, style: .relative).font(.caption2)
+                                        .foregroundColor(resolution.validity == .stale ? .orange : .secondary)
+                                } else {
+                                    Text("No expiration").font(.caption2).foregroundColor(.secondary)
+                                }
                             }
                         }.frame(maxWidth: .infinity, minHeight: gridSize.iconSize + 8)
                             .padding(.vertical, 4)
@@ -10818,13 +10913,14 @@ struct V3SideStoreAppDetail: View {
                         V3LocalizedText(app.certificateStatus.capitalized)
                             .foregroundColor(.secondary)
                     }
-                    if let expiration = app.expirationDate {
-                        HStack {
-                            Label("Expires", systemImage: "calendar.badge.clock")
-                            Spacer()
-                            Text(V3Localization.date(expiration, date: .abbreviated, time: .shortened, language: V3AppLanguage.resolve(dateLocale.identifier)))
-                                .foregroundColor(.secondary)
-                        }
+                    HStack {
+                        Label("Expires", systemImage: "calendar.badge.clock")
+                        Spacer()
+                        V3ExpirationStatusText(resolution: app.expirationResolution(observedAt: status.updatedAt))
+                    }
+                    if app.expirationResolution(observedAt: status.updatedAt).isExpired {
+                        Label("Refresh this app to renew its installation.", systemImage: "arrow.clockwise")
+                            .font(.caption).foregroundColor(.secondary)
                     }
                 }
                 Section("Actions") { V3AppActions(app: app) }
@@ -11608,8 +11704,7 @@ struct V3AccountSettings: View {
                 HStack {
                     Label("Host App", systemImage: "app.badge.fill")
                     Spacer()
-                    Text(app.expirationDate.map { V3Localization.format("%@, expires %@", V3Localization.prose(app.certificateStatus.capitalized, language: .resolve(dateLocale.identifier)), V3Localization.date($0, date: .abbreviated, time: .omitted, language: V3AppLanguage.resolve(dateLocale.identifier)), language: .resolve(dateLocale.identifier)) } ?? V3Localization.prose(app.certificateStatus.capitalized, language: .resolve(dateLocale.identifier)))
-                        .foregroundColor(.secondary)
+                    V3ExpirationStatusText(resolution: app.expirationResolution(observedAt: status.updatedAt), compact: true)
                 }
             }
             // V3_PROVISIONING_NEEDS_ATTENTION_V1: an authenticated session with
@@ -11896,10 +11991,7 @@ struct V3TargetedRefreshSection: View {
                 HStack {
                     Label(app.name, systemImage: "app.fill")
                     Spacer()
-                    if let date = app.expirationDate {
-                        Text(V3Localization.format("Expires %@", V3Localization.date(date, date: .abbreviated, time: .shortened, language: V3AppLanguage.resolve(dateLocale.identifier)), language: .resolve(dateLocale.identifier)))
-                            .foregroundColor(.secondary)
-                    }
+                    V3ExpirationStatusText(resolution: app.expirationResolution(observedAt: status.updatedAt))
                 }
                 // V3_REFRESH_PREREQUISITE_POLICY_V1: targeted refresh uses the
                 // same contract. A known-missing pairing file blocks the mutation
@@ -19160,9 +19252,15 @@ private struct V3HomeView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     if let date = status.installedApps.filter({ $0.isActive }).compactMap(\.expirationDate).min() {
-                                        Text(date, style: .relative)
-                                            .font(.callout.weight(.bold))
-                                            .foregroundColor(Calendar.current.dateComponents([.day], from: Date(), to: date).day ?? 0 <= 2 ? .red : .orange)
+                                        if date <= Date() {
+                                            Text("Expired")
+                                                .font(.callout.weight(.bold))
+                                                .foregroundColor(.red)
+                                        } else {
+                                            Text(date, style: .relative)
+                                                .font(.callout.weight(.bold))
+                                                .foregroundColor(Calendar.current.dateComponents([.day], from: Date(), to: date).day ?? 0 <= 2 ? .red : .orange)
+                                        }
                                         Text("Next Expiry")
                                             .font(.caption)
                                             .foregroundColor(.secondary)

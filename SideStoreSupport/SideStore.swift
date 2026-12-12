@@ -116,6 +116,492 @@ public enum CombinedRefreshTargetPolicy {
     }
 }
 
+// V3_EXPIRATION_RECONCILIATION_V1
+//
+// One bounded policy for every expiration the host presents or caches:
+//
+// * `cachedMetadata` is an `InstalledApp` database date. It is a report, not a
+//   measurement of what is installed, and it can be older than the profile.
+// * `installedProfileReadback` is the expiration of the provisioning profile
+//   actually installed for an exactly identified bundle. It is authoritative
+//   only while the identity matches.
+// * `verifiedPostRefresh` additionally requires the exact refresh run that
+//   produced the observation. An installation acknowledgment alone is never
+//   accepted as renewal.
+// * `certificateObservation` caps every target: a profile cannot outlive the
+//   certificate that signed it.
+//
+// The aggregate lifetime is the shortest lifetime across the main app, its
+// required extensions and the certificate. A known expiration in the past is
+// monotonic: it stays expired even when it came from stale or cached evidence.
+// A future date from stale or cached evidence is never presented as verified.
+
+public enum V3ExpirationScope: String, CaseIterable {
+    case host, mainApp, appExtension, certificate
+}
+
+public enum V3ExpirationSource: String {
+    case cachedMetadata
+    case installedProfileReadback
+    case verifiedPostRefresh
+    case certificateObservation
+}
+
+public struct V3ExpirationObservation: Equatable {
+    public let scope: V3ExpirationScope
+    public let source: V3ExpirationSource
+    public let identifier: String
+    public let expiration: Date
+    public let observedAt: Date
+    public let identityVerified: Bool
+    public let runID: String?
+
+    public init(scope: V3ExpirationScope, source: V3ExpirationSource, identifier: String,
+                expiration: Date, observedAt: Date, identityVerified: Bool,
+                runID: String? = nil) {
+        self.scope = scope
+        self.source = source
+        self.identifier = identifier
+        self.expiration = expiration
+        self.observedAt = observedAt
+        self.identityVerified = identityVerified
+        self.runID = runID
+    }
+
+    public var hasFiniteDates: Bool {
+        expiration.timeIntervalSince1970.isFinite && observedAt.timeIntervalSince1970.isFinite
+    }
+
+    /// The observation measures an installed profile for the exact identity.
+    public var isAuthoritativeProfileObservation: Bool {
+        guard identityVerified, hasFiniteDates, !identifier.isEmpty else { return false }
+        switch source {
+        case .installedProfileReadback:
+            return true
+        case .verifiedPostRefresh:
+            // A post-refresh observation without its exact run is an
+            // acknowledgment-shaped claim, not verification.
+            return runID.flatMap(UUID.init(uuidString:)) != nil
+        case .cachedMetadata, .certificateObservation:
+            return false
+        }
+    }
+
+    public var isCertificateObservation: Bool {
+        source == .certificateObservation && identityVerified && hasFiniteDates
+    }
+}
+
+public enum V3ExpirationValidity: String {
+    /// A fresh authoritative readback says every target is valid.
+    case verified
+    /// At least one target or the certificate is known to be in the past.
+    case expired
+    /// Only cached metadata exists and it is still in the future.
+    case unverified
+    /// The only future observation is too old to claim validity.
+    case stale
+    /// No usable expiration observation exists.
+    case unavailable
+}
+
+public struct V3ExpirationResolution: Equatable {
+    public let validity: V3ExpirationValidity
+    public let effectiveExpiration: Date?
+    public let cachedExpiration: Date?
+    public let authoritativeExpiration: Date?
+    public let limitingScope: V3ExpirationScope?
+    public let certificateLimited: Bool
+    public let cachedMetadataConflicts: Bool
+    public let authoritativeObservationAge: TimeInterval?
+    public let hasAuthoritativeReadback: Bool
+
+    public var isExpired: Bool { validity == .expired }
+    /// Every state other than a fresh authoritative readback needs the user to
+    /// do something (refresh, reload, or reconnect) before validity is known.
+    public var needsRecovery: Bool { validity != .verified }
+}
+
+public enum V3ExpirationCacheKeepReason: String {
+    case cachedMetadataOnly
+    case identityUnverified
+    case staleObservation
+    case runUnverified
+    case missingExpiration
+}
+
+public enum V3ExpirationCacheDecision: Equatable {
+    case update(Date)
+    case keep(V3ExpirationCacheKeepReason)
+}
+
+public enum V3ExpirationRowState: String {
+    case verified, expired, unverified, unavailable
+}
+
+public enum V3ExpirationReconciliation {
+    /// An installed-profile readback older than this cannot claim current
+    /// validity. It can still prove expiry because a past date stays past.
+    public static let maximumAuthoritativeAge: TimeInterval = 15 * 60
+    /// Tolerated clock skew before an observation timestamp is treated as
+    /// untrustworthy rather than slightly early.
+    public static let maximumClockSkew: TimeInterval = 5 * 60
+    /// Cached and authoritative dates within this window are the same fact.
+    public static let comparisonTolerance: TimeInterval = 60
+
+    private static func finite(_ date: Date?) -> Date? {
+        guard let date, date.timeIntervalSince1970.isFinite else { return nil }
+        return date
+    }
+
+    private static func isFresh(_ observation: V3ExpirationObservation, now: Date,
+                                maximumAge: TimeInterval) -> Bool {
+        guard observation.hasFiniteDates,
+              observation.observedAt <= now.addingTimeInterval(maximumClockSkew) else { return false }
+        return now.timeIntervalSince(observation.observedAt) <= maximumAge
+    }
+
+    private static func conflicts(_ cached: Date?, _ authoritative: Date?) -> Bool {
+        guard let cached, let authoritative else { return false }
+        return abs(cached.timeIntervalSince(authoritative)) > comparisonTolerance
+    }
+
+    /// Reconciles one aggregate target (host, app plus its required
+    /// extensions, and the signing certificate).
+    public static func resolve(cached: Date? = nil, cachedObservedAt: Date? = nil,
+                               cachedScope: V3ExpirationScope = .mainApp,
+                               observations: [V3ExpirationObservation],
+                               now: Date,
+                               maximumAge: TimeInterval = maximumAuthoritativeAge) -> V3ExpirationResolution {
+        let cachedDate = finite(cached)
+        let certificateExpiration = observations.filter { $0.isCertificateObservation }
+            .map(\.expiration).min()
+        let profiles = observations.filter { $0.isAuthoritativeProfileObservation }
+        let fresh = profiles.filter { isFresh($0, now: now, maximumAge: maximumAge) }
+        let stale = profiles.filter { !isFresh($0, now: now, maximumAge: maximumAge) }
+
+        // A fresh readback of the exact installed identity is the only
+        // observation that may contradict cached metadata in either direction.
+        if let best = fresh.map(\.expiration).min() {
+            let certificateCaps = certificateExpiration.map { $0 <= best } ?? false
+            let effective = min(best, certificateExpiration ?? Date.distantFuture)
+            let limiting: V3ExpirationScope = certificateCaps
+                ? .certificate
+                : (fresh.first { $0.expiration == best }?.scope ?? .mainApp)
+            return V3ExpirationResolution(validity: effective <= now ? .expired : .verified,
+                effectiveExpiration: effective, cachedExpiration: cachedDate,
+                authoritativeExpiration: best, limitingScope: limiting,
+                certificateLimited: certificateCaps,
+                cachedMetadataConflicts: conflicts(cachedDate, best),
+                authoritativeObservationAge: fresh.map { max(0, now.timeIntervalSince($0.observedAt)) }.min(),
+                hasAuthoritativeReadback: true)
+        }
+
+        // Without a fresh readback, a known past date is monotonic: it stays
+        // expired even when it came from cached or stale evidence.
+        var expired: [(date: Date, scope: V3ExpirationScope, certificate: Bool)] = []
+        if let certificateExpiration, certificateExpiration <= now {
+            expired.append((certificateExpiration, .certificate, true))
+        }
+        for observation in profiles where observation.expiration <= now {
+            expired.append((observation.expiration, observation.scope, false))
+        }
+        if let cachedDate, cachedDate <= now {
+            expired.append((cachedDate, cachedScope, false))
+        }
+        if let first = expired.min(by: { $0.date < $1.date }) {
+            return V3ExpirationResolution(validity: .expired,
+                effectiveExpiration: first.date, cachedExpiration: cachedDate,
+                authoritativeExpiration: nil, limitingScope: first.scope,
+                certificateLimited: first.certificate,
+                cachedMetadataConflicts: false,
+                authoritativeObservationAge: nil,
+                hasAuthoritativeReadback: false)
+        }
+
+        if let staleBest = stale.map(\.expiration).min() {
+            let effective = min(staleBest, certificateExpiration ?? Date.distantFuture)
+            return V3ExpirationResolution(validity: .stale,
+                effectiveExpiration: effective, cachedExpiration: cachedDate,
+                authoritativeExpiration: nil,
+                limitingScope: certificateExpiration.map { $0 <= staleBest } == true
+                    ? .certificate : (stale.first { $0.expiration == staleBest }?.scope),
+                certificateLimited: certificateExpiration.map { $0 <= staleBest } ?? false,
+                cachedMetadataConflicts: false,
+                authoritativeObservationAge: stale.map { max(0, now.timeIntervalSince($0.observedAt)) }.min(),
+                hasAuthoritativeReadback: false)
+        }
+
+        if let cachedDate {
+            let age = cachedObservedAt.map { max(0, now.timeIntervalSince($0)) }
+            let isStale = age.map { $0 > maximumAge } ?? false
+            let effective = min(cachedDate, certificateExpiration ?? Date.distantFuture)
+            return V3ExpirationResolution(validity: isStale ? .stale : .unverified,
+                effectiveExpiration: effective, cachedExpiration: cachedDate,
+                authoritativeExpiration: nil,
+                limitingScope: certificateExpiration != nil ? .certificate : cachedScope,
+                certificateLimited: certificateExpiration != nil,
+                cachedMetadataConflicts: false, authoritativeObservationAge: nil,
+                hasAuthoritativeReadback: false)
+        }
+
+        if let certificateExpiration {
+            return V3ExpirationResolution(validity: .unverified,
+                effectiveExpiration: certificateExpiration, cachedExpiration: nil,
+                authoritativeExpiration: nil, limitingScope: .certificate,
+                certificateLimited: true, cachedMetadataConflicts: false,
+                authoritativeObservationAge: nil, hasAuthoritativeReadback: false)
+        }
+
+        return V3ExpirationResolution(validity: .unavailable, effectiveExpiration: nil,
+            cachedExpiration: nil, authoritativeExpiration: nil, limitingScope: nil,
+            certificateLimited: false, cachedMetadataConflicts: false,
+            authoritativeObservationAge: nil, hasAuthoritativeReadback: false)
+    }
+
+    /// The only place a cached expiration may be replaced. Acknowledgment,
+    /// cached metadata and stale readbacks never qualify.
+    public static func cacheUpdate(existing: Date?, observation: V3ExpirationObservation,
+                                   now: Date,
+                                   maximumAge: TimeInterval = maximumAuthoritativeAge) -> V3ExpirationCacheDecision {
+        guard observation.expiration.timeIntervalSince1970.isFinite else { return .keep(.missingExpiration) }
+        guard observation.identityVerified, !observation.identifier.isEmpty else { return .keep(.identityUnverified) }
+        switch observation.source {
+        case .cachedMetadata, .certificateObservation:
+            return .keep(.cachedMetadataOnly)
+        case .installedProfileReadback:
+            guard isFresh(observation, now: now, maximumAge: maximumAge) else { return .keep(.staleObservation) }
+            return .update(observation.expiration)
+        case .verifiedPostRefresh:
+            guard observation.runID.flatMap(UUID.init(uuidString:)) != nil else { return .keep(.runUnverified) }
+            guard isFresh(observation, now: now, maximumAge: maximumAge) else { return .keep(.staleObservation) }
+            return .update(observation.expiration)
+        }
+    }
+
+    /// Terminal-row classification. An acknowledged but unverified operation
+    /// never turns its reported date into a valid expiration.
+    public static func rowState(expiration: Date?, outcomeVerified: Bool, now: Date) -> V3ExpirationRowState {
+        guard let date = finite(expiration) else { return .unavailable }
+        if date <= now { return .expired }
+        return outcomeVerified ? .verified : .unverified
+    }
+}
+
+import Foundation
+
+// V3_PROFILE_SELECTION_EVIDENCE_V1
+//
+// Strict audit of the bounded `ps1` observation attached to an
+// `unexpectedProfileKeys` rejection. The producer is the profile-selection
+// guard in the refresh pipeline; this parser only accepts the exact wire
+// shape and cross-checks it. It never authorizes a profile or a renewal.
+//
+// The five rejection sites are fail-closed security guards. Nothing here
+// relaxes an identity, certificate, entitlement or authorization check.
+
+public enum V3ProfileSelectionInvariant: String, CaseIterable {
+    case duplicateTargetExtensionKey
+    case installedExtensionMismatch
+    case missingTargetExtension
+    case duplicateExtensionProfile
+    case profileInventoryMismatch
+
+    public var identity: V3ProfileSelectionEvidence.Identity {
+        switch self {
+        case .duplicateTargetExtensionKey: return .duplicateTarget
+        case .installedExtensionMismatch: return .unexpectedInstalled
+        case .missingTargetExtension: return .missingTarget
+        case .duplicateExtensionProfile: return .duplicateProfile
+        case .profileInventoryMismatch: return .inventoryMismatch
+        }
+    }
+
+    /// What the bounded `expected` count means at this throw site.
+    public var expectedMeaning: String {
+        switch self {
+        case .duplicateTargetExtensionKey: return "target extensions in the bundle"
+        case .installedExtensionMismatch: return "target extension identities"
+        case .missingTargetExtension: return "target extension keys"
+        case .duplicateExtensionProfile: return "target extension keys"
+        case .profileInventoryMismatch: return "allowed profile keys"
+        }
+    }
+
+    /// What the bounded `actual` count means at this throw site.
+    public var actualMeaning: String {
+        switch self {
+        case .duplicateTargetExtensionKey: return "unique target keys accepted so far"
+        case .installedExtensionMismatch: return "installed extensions"
+        case .missingTargetExtension: return "target signed identities"
+        case .duplicateExtensionProfile: return "allowed keys accepted so far"
+        case .profileInventoryMismatch: return "supplied profiles"
+        }
+    }
+
+    /// Counts are a net delta. At this site `allowedKeys` is always a subset of
+    /// the supplied keys, so an inventory mismatch always shows extra supplied
+    /// profiles. The other sites can fail while both counts are equal (an
+    /// identity predicate or a repeated insert), so their counts are not proof.
+    public var countDeltaIsSufficient: Bool {
+        switch self {
+        case .duplicateTargetExtensionKey, .profileInventoryMismatch: return true
+        case .installedExtensionMismatch, .missingTargetExtension, .duplicateExtensionProfile: return false
+        }
+    }
+
+    /// `missingTargetExtension` is guarded by a dictionary lookup that every
+    /// key in the loop was inserted into immediately before, and
+    /// `duplicateExtensionProfile` inserts keys that are already unique and can
+    /// never equal the main key. Both remain fail-closed guards, but the current
+    /// construction cannot throw them.
+    public var isReachable: Bool {
+        self != .missingTargetExtension && self != .duplicateExtensionProfile
+    }
+
+    /// Fixed explanation for the SSA surface. The guards run before any
+    /// installation mutation, so every message says that no install started.
+    public var explanation: String {
+        let detail: String
+        switch self {
+        case .duplicateTargetExtensionKey:
+            detail = "Two extensions of this app resolve to the same profile identity."
+        case .installedExtensionMismatch:
+            detail = "An installed extension does not match the extension identity being refreshed."
+        case .missingTargetExtension:
+            detail = "An extension profile refers to an extension that is no longer part of the app."
+        case .duplicateExtensionProfile:
+            detail = "More than one profile was supplied for the same extension identity."
+        case .profileInventoryMismatch:
+            detail = "The supplied profiles do not match the app and extension identities being refreshed."
+        }
+        return detail + " No installation was started."
+    }
+}
+
+public struct V3ProfileSelectionEvidence: Equatable {
+    public enum Identity: String {
+        case matched, missingTarget, unexpectedInstalled, duplicateTarget, duplicateProfile, inventoryMismatch
+    }
+    public enum Source: String {
+        case cachedOnly, readback, mixed
+    }
+    public enum Certificate: String {
+        case valid, expired, unknown
+    }
+    public enum Preservation: String {
+        case preserved, notAuthorized, notApplicable, unknown
+    }
+
+    public static let fieldOrder = ["expected", "actual", "missing", "unexpected", "identity",
+                                    "cached", "authoritative", "source", "at", "certificate", "preservation"]
+
+    public let expected: Int
+    public let actual: Int
+    public let missing: Int
+    public let unexpected: Int
+    public let identity: Identity
+    public let cached: Date?
+    public let authoritative: Date?
+    public let source: Source
+    public let observedAt: Date
+    public let certificate: Certificate
+    public let preservation: Preservation
+
+    public init?(_ value: String) {
+        guard value.utf8.count <= 320 else { return nil }
+        let parts = value.components(separatedBy: "|")
+        guard parts.count == Self.fieldOrder.count + 1, parts.first == "ps1" else { return nil }
+        var values: [String: String] = [:]
+        for (index, field) in parts.dropFirst().enumerated() {
+            guard field == field.trimmingCharacters(in: .whitespaces),
+                  let separator = field.firstIndex(of: "="),
+                  String(field[..<separator]) == Self.fieldOrder[index] else { return nil }
+            let raw = String(field[field.index(after: separator)...])
+            guard values[Self.fieldOrder[index]] == nil else { return nil }
+            values[Self.fieldOrder[index]] = raw
+        }
+        guard let expected = Self.count(values["expected"]),
+              let actual = Self.count(values["actual"]),
+              let missing = Self.count(values["missing"]),
+              let unexpected = Self.count(values["unexpected"]),
+              // The producer derives both from the two counts. Evidence that
+              // disagrees is either corrupted or from a different construction.
+              missing == max(0, expected - actual),
+              unexpected == max(0, actual - expected),
+              let identity = values["identity"].flatMap(Identity.init),
+              let source = values["source"].flatMap(Source.init),
+              let certificate = values["certificate"].flatMap(Certificate.init),
+              let preservation = values["preservation"].flatMap(Preservation.init),
+              let observedAt = Self.date(values["at"]),
+              let cached = Self.optionalDate(values["cached"]),
+              let authoritative = Self.optionalDate(values["authoritative"]),
+              Self.sourceIsConsistent(source, cached: cached, authoritative: authoritative) else { return nil }
+        self.expected = expected
+        self.actual = actual
+        self.missing = missing
+        self.unexpected = unexpected
+        self.identity = identity
+        self.cached = cached
+        self.authoritative = authoritative
+        self.source = source
+        self.observedAt = observedAt
+        self.certificate = certificate
+        self.preservation = preservation
+    }
+
+    /// The identity token must describe the named invariant. Evidence carrying
+    /// a different identity is not proof for that rejection and is dropped.
+    public func isConsistent(withRejection rejection: String?) -> Bool {
+        guard let rejection else { return identity == .matched }
+        guard let invariant = V3ProfileSelectionInvariant(rawValue: rejection) else { return false }
+        return identity == invariant.identity
+    }
+
+    /// A matched identity is only meaningful when no count differs.
+    public var isPlausibleMatch: Bool {
+        identity != .matched || (missing == 0 && unexpected == 0 && expected == actual)
+    }
+
+    private static let datePattern = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+
+    private static func dateFormatter() -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        return formatter
+    }
+
+    private static func date(_ raw: String?) -> Date? {
+        guard let raw, raw.range(of: datePattern, options: .regularExpression) != nil else { return nil }
+        let formatter = dateFormatter()
+        guard let date = formatter.date(from: raw), formatter.string(from: date) == raw else { return nil }
+        return date
+    }
+
+    private static func optionalDate(_ raw: String?) -> Date?? {
+        guard let raw else { return nil }
+        if raw == "unavailable" { return .some(nil) }
+        return date(raw).map { .some($0) }
+    }
+
+    private static func count(_ raw: String?) -> Int? {
+        guard let raw, (1...4).contains(raw.count), raw.allSatisfy({ $0.isASCII && $0.isNumber }),
+              let value = Int(raw), (0...1024).contains(value), String(value) == raw else { return nil }
+        return value
+    }
+
+    private static func sourceIsConsistent(_ source: Source, cached: Date?, authoritative: Date?) -> Bool {
+        switch source {
+        case .cachedOnly: return cached != nil && authoritative == nil
+        case .readback: return cached == nil && authoritative != nil
+        case .mixed: return cached != nil && authoritative != nil
+        }
+    }
+}
+
 // LC_REFRESH_METADATA_SANITIZED_V1: never forward arbitrary saved result dictionaries.
 // V3_REFRESH_POSTINSTALL_EVIDENCE_V1: bounded observations, never a launch/trust guarantee.
 public enum V3RefreshRenewalOutcome: String {
@@ -219,6 +705,14 @@ public enum V3HostProfileRenewalProof {
               baseline["installed_bundle_id"] as? String == installedBundleID,
               baseline["identifier"] as? String == observedIdentifier,
               let previous = baseline["expiration"] as? Date,
+              // V3_EXPIRATION_RECONCILIATION_V1: the recorded value is a cache
+              // update, allowed only from a fresh readback of the exact identity.
+              V3ExpirationReconciliation.cacheUpdate(existing: previous,
+                  observation: V3ExpirationObservation(scope: .host,
+                      source: .installedProfileReadback, identifier: observedIdentifier,
+                      expiration: observedExpiration, observedAt: observedAt,
+                      identityVerified: !observedIdentifier.isEmpty),
+                  now: observedAt) == .update(observedExpiration),
               observedExpiration > previous, observedExpiration > observedAt,
               CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),
               let handoff = manifest["host_handoff"] as? NSNumber, CFGetTypeID(handoff) == CFBooleanGetTypeID(), handoff.boolValue,
@@ -461,6 +955,10 @@ public enum V3RefreshTransportObservation {
 public enum V3RefreshTargetDiagnostics {
     public static let maximumTargets = 32
     private static let rowKeys: Set<String> = ["target", "scope", "operation", "guard", "failureKind", "dispatched", "acknowledged", "profileStore", "renewal", "certificate"]
+    // Every optional key is revalidated by its own finite vocabulary below.
+    private static let optionalRowKeys: Set<String> = ["preservationConflict", "cmsSignerDiagnostic",
+        "appleProfileOrigin", "preservationPortalIdentity", "selectionRejection",
+        "selectionIdentity", "selectionCounts"]
     public static func rows(_ manifest: [String: Any], runID: String) -> [[String: Any]] {
         guard CombinedVerification.hasCompleteTerminalResults(manifest, runID: runID),
               let expected = manifest["expected_ids"] as? [String],
@@ -501,8 +999,37 @@ public enum V3RefreshTargetDiagnostics {
                CombinedFailure.preservationPortalIdentityKinds.contains(reason) {
                 row["preservationPortalIdentity"] = reason
             }
+            // V3_PROFILE_SELECTION_EVIDENCE_V1: the five unexpectedProfileKeys
+            // guards become distinguishable from the named rejection. The ps1
+            // identity/counts are carried only when they agree with it.
+            if selection, token == "unexpectedProfileKeys",
+               let rejection = failure?.signingContext["profile_selection_rejection"],
+               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {
+                row["selectionRejection"] = invariant.rawValue
+                if let raw = failure?.signingContext["profile_selection_evidence"],
+                   let parsed = V3ProfileSelectionEvidence(raw),
+                   parsed.isConsistent(withRejection: rejection) {
+                    row["selectionIdentity"] = parsed.identity.rawValue
+                    row["selectionCounts"] = "expected=\(parsed.expected) actual=\(parsed.actual) missing=\(parsed.missing) unexpected=\(parsed.unexpected)"
+                }
+            }
             return row
         }
+    }
+    private static func validatedSelectionCounts(_ raw: String) -> String? {
+        let fields = raw.split(separator: " ")
+        guard fields.count == 4 else { return nil }
+        var values: [String: Int] = [:]
+        for field in fields {
+            let pair = field.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            guard pair.count == 2, let value = Int(pair[1]), (0...1024).contains(value),
+                  String(value) == pair[1], values[String(pair[0])] == nil else { return nil }
+            values[String(pair[0])] = value
+        }
+        guard let expected = values["expected"], let actual = values["actual"],
+              let missing = values["missing"], let unexpected = values["unexpected"],
+              missing == max(0, expected - actual), unexpected == max(0, actual - expected) else { return nil }
+        return raw
     }
     public static func copiedDetails(_ record: [String: Any], runID: String) -> String {
         guard UUID(uuidString: runID)?.uuidString == runID, record["run_id"] as? String == runID,
@@ -517,7 +1044,7 @@ public enum V3RefreshTargetDiagnostics {
         var lines = ["transport_observation=\(V3RefreshTransportObservation.recorded(in: record, runID: runID) ? "ready_during_run_not_live" : "not_recorded")"]
         let presentation = V3RefreshTargetPresentation.byTarget(summary["target_presentation"])
         for (index, row) in rows.enumerated() {
-            guard rowKeys.isSubset(of: Set(row.keys)), Set(row.keys).isSubset(of: rowKeys.union(["preservationConflict", "cmsSignerDiagnostic", "appleProfileOrigin", "preservationPortalIdentity"])), let target = row["target"] as? NSNumber,
+            guard rowKeys.isSubset(of: Set(row.keys)), Set(row.keys).isSubset(of: rowKeys.union(optionalRowKeys)), let target = row["target"] as? NSNumber,
                   CFGetTypeID(target) != CFBooleanGetTypeID(),
                   ["c", "s", "i", "l", "q", "C", "S", "I", "L", "Q"].contains(String(cString: target.objCType)), target.intValue == index + 1,
                   let scope = row["scope"] as? String, ["host", "nonHost", "unknown"].contains(scope),
@@ -553,9 +1080,25 @@ public enum V3RefreshTargetDiagnostics {
                CombinedFailure.preservationPortalIdentityKinds.contains(reason) {
                 portalSuffix = " preservation_portal_identity=\(reason)"
             } else { portalSuffix = "" }
+            let selectionSuffix: String
+            if operation == "failed", token == "unexpectedProfileKeys", kind == "invalidParameters",
+               let rejection = row["selectionRejection"] as? String,
+               let invariant = V3ProfileSelectionInvariant(rawValue: rejection) {
+                var suffix = " selection_rejection=\(rejection)"
+                if let identity = row["selectionIdentity"] as? String,
+                   identity == invariant.identity.rawValue,
+                   let counts = (row["selectionCounts"] as? String).flatMap(validatedSelectionCounts) {
+                    suffix += " selection_identity=\(identity) selection_counts=\(counts)"
+                }
+                selectionSuffix = suffix
+            } else { selectionSuffix = "" }
             let expiration = presentation[index + 1]
-            let expirationSuffix = expiration.map { " expiration=\($0["expiration"] ?? "notRecorded") refreshed=\($0["refreshed"] ?? "notRecorded") previous_expiration=\($0["previousExpiration"] ?? "notRecorded")" } ?? ""
-            lines.append("target_\(index + 1): scope=\(scope) operation_status=\(operation) selection_guard=\(token) failure_kind=\(kind) mutation_dispatched=\(dispatched) install_acknowledged=\(acknowledged) profile_store=\(store) renewal=\(renewal) certificate=\(certificate)" + conflictSuffix + signerSuffix + originSuffix + portalSuffix + expirationSuffix)
+            let expirationState = V3ExpirationReconciliation.rowState(
+                expiration: expiration?["expiration"].flatMap { ISO8601DateFormatter().date(from: $0) },
+                outcomeVerified: operation == "completed" && renewal == "extended" && certificate == "valid",
+                now: Date()).rawValue
+            let expirationSuffix = expiration.map { " expiration=\($0["expiration"] ?? "notRecorded") refreshed=\($0["refreshed"] ?? "notRecorded") previous_expiration=\($0["previousExpiration"] ?? "notRecorded") expiration_state=\(expirationState)" } ?? ""
+            lines.append("target_\(index + 1): scope=\(scope) operation_status=\(operation) selection_guard=\(token) failure_kind=\(kind) mutation_dispatched=\(dispatched) install_acknowledged=\(acknowledged) profile_store=\(store) renewal=\(renewal) certificate=\(certificate)" + conflictSuffix + signerSuffix + originSuffix + portalSuffix + selectionSuffix + expirationSuffix)
         }
         if let count = summary["expected_count"] as? Int, count > rows.count { lines.append("target_diagnostics_truncated=yes") }
         return lines.joined(separator: "\n")
