@@ -91,9 +91,11 @@ func fixturePipelineBoundary(_ error: Error, step: PipelineStep, appOperation: A
     runner_path = 'SideStore/SideStore/Core/Operations/PipelineRunner.swift'
     swift += block((root / runner_path).read_text(), 'enum V3RefreshEarlyFailureBoundary {') + '\n'
     # The composed pipeline failure handler names the installation boundary; use
-    # its production declaration rather than an incomplete double.
+    # its production declaration rather than an incomplete double. The file's
+    # other declarations collide with the host model already composed above, so
+    # only the boundary enum the handler actually names is extracted.
     install_source = (root / 'SideStore/SideStore/Core/Operations/InstallFailureBoundary.swift').read_text()
-    swift += '\n'.join(line for line in install_source.splitlines() if not line.startswith('import ')) + '\n'
+    swift += block(install_source, 'enum V3InstallFailureBoundary:') + '\n'
     harness = (root / early.SUPPORT_PATHS[3]).read_text()
     helpers = harness.split('    static func main() async {', 1)[0]
     helpers = helpers.replace('@main\nstruct RefreshFailureCases {', 'enum ChainChecks {', 1) + '\n}\n'
