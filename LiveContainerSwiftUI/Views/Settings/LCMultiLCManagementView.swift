@@ -28,15 +28,12 @@ private let knownLiveContainers = [
 ]
 
 struct InstallAnotherLCButton : View {
-    @State var lcName : String
-    @State var detected = false
+    let lcName : String
+    // One installation observation is owned by the management view and
+    // shared with the priority list, so the indicator and the list can never
+    // disagree about what is installed.
+    let detected : Bool
     let delegate : InstallAnotherLCButtonDelegate
-    
-    init(lcName: String, delegate: InstallAnotherLCButtonDelegate) {
-        self._lcName = State(initialValue: lcName)
-        self._detected = State(initialValue: UIApplication.shared.canOpenURL(URL(string: "\(lcName.lowercased())://")!))
-        self.delegate = delegate
-    }
     
     var body: some View {
         Button {
@@ -55,13 +52,6 @@ struct InstallAnotherLCButton : View {
 
             }
         }
-        .onForeground {
-            updateInstallStatus()
-        }
-    }
-    
-    func updateInstallStatus() {
-        detected = UIApplication.shared.canOpenURL(URL(string: "\(lcName.lowercased())://")!)
     }
 }
 
@@ -79,6 +69,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     @State private var shareURL : URL? = nil
     @StateObject private var installLC2Alert = AlertHelper<Int>()
     @State private var launchPriorityItems: [LaunchPriorityLC] = []
+    @State private var installedSchemes: Set<String> = []
     @State private var installPreflight: V3CloneInstallPreflight?
 
     let storeName = LCUtils.getStoreName()
@@ -87,8 +78,8 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         let _ = selectedDisplayLocale.identifier
         Form {
             Section {
-                InstallAnotherLCButton(lcName: "LiveContainer2", delegate: self)
-                InstallAnotherLCButton(lcName: "LiveContainer3", delegate: self)
+                InstallAnotherLCButton(lcName: "LiveContainer2", detected: installedSchemes.contains("livecontainer2"), delegate: self)
+                InstallAnotherLCButton(lcName: "LiveContainer3", detected: installedSchemes.contains("livecontainer3"), delegate: self)
             } header: {
                 Text("lc.settings.multiLCInstall".loc)
             }
@@ -119,7 +110,12 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         }
         .environment(\.editMode, .constant(.active))
         .onAppear {
-            reloadLaunchPriorityItems()
+            refreshInstallationObservations()
+        }
+        .onForeground {
+            // The indicator and the priority list refresh from the same
+            // observation after installation, foreground activation or removal.
+            refreshInstallationObservations()
         }
         .alert("lc.settings.multiLCInstall".loc, isPresented: $installLC2Alert.show) {
             if(UserDefaults.sideStoreExist()) {
@@ -172,10 +168,14 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         return UIApplication.shared.canOpenURL(url)
     }
 
+    private func refreshInstallationObservations() {
+        installedSchemes = Set(knownLiveContainers.map(\.scheme).filter(isInstalled))
+        reloadLaunchPriorityItems()
+    }
+
     private func reloadLaunchPriorityItems() {
-        let installedItems = knownLiveContainers.filter { isInstalled(scheme: $0.scheme) }
+        let installedItems = knownLiveContainers.filter { installedSchemes.contains($0.scheme) }
         let installedByScheme = Dictionary(uniqueKeysWithValues: installedItems.map { ($0.scheme, $0) })
-        let installedSchemes = Set(installedItems.map(\.scheme))
         let savedSchemes = LCUtils.appGroupUserDefault.array(forKey: multiLCLaunchPriorityKey) as? [String] ?? []
         var orderedSchemes: [String] = []
 

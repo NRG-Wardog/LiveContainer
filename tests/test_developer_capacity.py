@@ -57,6 +57,29 @@ class DeveloperCapacityContract(unittest.TestCase):
         self.assertIn('if result == 3 { continue }', source)
         self.assertIn('Refresh Capacity', source)
 
+    def test_installation_observation_is_shared_by_indicator_and_priority_list(self):
+        source = MULTI.read_text(encoding='utf-8')
+        # One observation owns canOpenURL for the management view.
+        self.assertEqual(source.count('UIApplication.shared.canOpenURL'), 1)
+        self.assertIn('private func refreshInstallationObservations()', source)
+        self.assertIn('installedSchemes = Set(knownLiveContainers.map(\\.scheme).filter(isInstalled))', source)
+        # Both the indicator and the priority list consume that observation.
+        for scheme in ('livecontainer2', 'livecontainer3'):
+            self.assertIn('detected: installedSchemes.contains("%s")' % scheme, source)
+        self.assertIn('knownLiveContainers.filter { installedSchemes.contains($0.scheme) }', source)
+        # It refreshes after installation, foreground activation and removal.
+        appear = source.index('.onAppear {')
+        foreground = source.index('.onForeground {')
+        self.assertLess(appear, foreground)
+        self.assertIn('refreshInstallationObservations()', source[appear:foreground])
+        self.assertIn('refreshInstallationObservations()', source[foreground:])
+        # The button no longer keeps a private, independently refreshed copy.
+        button = source[source.index('struct InstallAnotherLCButton'):source.index('struct LCMultiLCManagementView')]
+        self.assertNotIn('canOpenURL', button)
+        self.assertNotIn('@State var detected', button)
+        # Saved ordering is preserved for still-installed containers.
+        self.assertIn('for rawScheme in savedSchemes {', source)
+
     def test_clone_packaging_removes_extensions(self):
         source = LCUTILS.read_text(encoding='utf-8')
         self.assertIn('[manager removeItemAtURL:[appBundlePath URLByAppendingPathComponent:@"PlugIns"] error:nil];', source)
