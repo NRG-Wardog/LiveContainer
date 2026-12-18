@@ -473,7 +473,24 @@ def check(root, baseline, output):
         'Expires %@ (was %@)',
         'Export',
     }
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | LOCAL_VPN_SETUP_KEYS
+    # Exact install-evidence explanation and recovery prose emitted by
+    # CombinedFailure's install recovery switches. Each branch is named, so a
+    # new string cannot enter the catalog without this review.
+    install_evidence_keys = {
+        'SideStore could not prepare the app package, so installation did not start.',
+        'SideStore could not prepare provisioning data for signing.',
+        'SideStore could not sign the app locally.',
+        'SideStore could not transfer the app to the device, so installation did not start.',
+        'SideStore could not confirm the installation result.',
+        'SideStore finished the installation step but could not confirm the saved result.',
+        'Select the app again so SideStore can rebuild its signed package.',
+        'Copy Diagnostics and review the selected certificate and provisioning profiles before retrying.',
+        "Copy Diagnostics and review the app's signing identity before retrying.",
+        'Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.',
+        'Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known.',
+        'Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.',
+    }
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
