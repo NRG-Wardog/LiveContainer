@@ -79,6 +79,13 @@ class DeveloperCapacityContract(unittest.TestCase):
         self.assertNotIn('@State var detected', button)
         # Saved ordering is preserved for still-installed containers.
         self.assertIn('for rawScheme in savedSchemes {', source)
+        # Detection refreshes must not rewrite the saved order: only an explicit
+        # reorder persists it, so a temporarily undetected host keeps its place.
+        reload_body = source[source.index('private func reloadLaunchPriorityItems()'):source.index('private func saveLaunchPriority()')]
+        self.assertNotIn('saveLaunchPriority()', reload_body)
+        move_start = source.index('.onMove { source, destination in')
+        move = source[move_start:source.index('} header:', move_start)]
+        self.assertIn('saveLaunchPriority()', move)
 
     def test_clone_packaging_removes_extensions(self):
         source = LCUTILS.read_text(encoding='utf-8')

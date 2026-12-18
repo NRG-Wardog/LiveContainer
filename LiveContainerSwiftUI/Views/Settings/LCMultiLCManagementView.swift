@@ -208,7 +208,8 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         }
 
         launchPriorityItems = orderedSchemes.compactMap { installedByScheme[$0] }
-        saveLaunchPriority()
+        // The saved order is only rewritten by an explicit reorder. A host that
+        // is temporarily undetectable keeps its position for its next install.
     }
 
     private func saveLaunchPriority() {

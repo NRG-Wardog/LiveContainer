@@ -489,6 +489,8 @@ def check(root, baseline, output):
         'Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.',
         'Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known.',
         'Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.',
+        'SideStore did not start the installation, so no installation result exists to confirm.',
+        'Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.',
     }
     allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS
     assert added == allowed - set(baseline_catalog['strings']), added
