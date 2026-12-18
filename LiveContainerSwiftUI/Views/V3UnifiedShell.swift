@@ -9758,6 +9758,10 @@ final class V3SideStoreStatusStore: ObservableObject {
     // must use. No delay or sleep is involved: the caller awaits the real
     // snapshot.
     func reload(manual: Bool = true) {
+        // MULTI_LC_PLACEMENT_V1: a secondary container has no embedded service
+        // to observe. Its SideStore management is routed to the primary, so it
+        // must not start a discovery attempt that can only report a false fault.
+        guard !V3ContainerPlacement.isSecondary else { return }
         switch beginSnapshot(manual: manual) {
         case .performSnapshot:
             Task { _ = await performSnapshot() }
@@ -9806,6 +9810,9 @@ final class V3SideStoreStatusStore: ObservableObject {
     @discardableResult
     func reloadAndWait(manual: Bool = true) async -> V3ReloadOutcome {
         guard !Task.isCancelled else { return .notObserved }
+        // MULTI_LC_PLACEMENT_V1: nothing was observed because this container
+        // owns no embedded service.
+        guard !V3ContainerPlacement.isSecondary else { return .notObserved }
         let decision = beginSnapshot(manual: manual, waiterWillBeInstalled: true)
         switch decision {
         case .performSnapshot, .joinSnapshot, .awaitMutationThenSnapshot, .deferForPresentation, .stillBlocked:
@@ -10255,6 +10262,13 @@ final class V3SideStoreStatusStore: ObservableObject {
 
     func perform(_ operation: String, target: String = "", title: String, value: Bool? = nil, legacyReplacementConsent: Bool = false) {
         guard operation != "legacyReplacement" || legacyReplacementConsent else { return }
+        // MULTI_LC_PLACEMENT_V1: the embedded service and its signing authority
+        // live in the primary container. Explain the route instead of opening an
+        // operation this container cannot execute.
+        guard !V3ContainerPlacement.isSecondary else {
+            self.error = "SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps." + "\nError ID: SS-MULTI-D001"
+            return
+        }
         // A second operation while one is presented must explain itself
         // instead of silently doing nothing (which looks like the first tap
         // was ignored and invites blind retries).
@@ -10477,6 +10491,8 @@ final class V3SideStoreStatusStore: ObservableObject {
     }
 
     func cleanupOrphanedStagedIPAs() async {
+        // MULTI_LC_PLACEMENT_V1: staging is owned by the primary container.
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard let container = V3IPAStaging.sideStoreContainerRoot(selectedGroup: LCSharedUtils.appGroupID()) else { return }
         var protectedTokens = Set<String>()
         if let token = unresolvedOperationRecovery?.stagedIPAToken {
@@ -19508,6 +19524,40 @@ struct V3HomeServiceHeader: View {
     }
 }
 
+// V3_SECONDARY_CONTAINER_NOTICE_V1: a clone has no LiveProcess extension and
+// no embedded service by design. Explain the route instead of reporting a
+// false startup fault, and never imply that the clone is a damaged primary.
+struct V3SecondaryContainerNotice: View {
+    @Environment(\.openURL) private var openURL
+
+    private var primaryURL: URL? { URL(string: "livecontainer://") }
+    private var primaryInstalled: Bool { primaryURL.map(UIApplication.shared.canOpenURL) ?? false }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("SideStore is managed by your primary LiveContainer", systemImage: "arrow.up.forward.app")
+                .font(.headline)
+            Text("This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally.")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+            Button {
+                if let primaryURL { openURL(primaryURL) }
+            } label: {
+                Label("Open LiveContainer", systemImage: "arrow.up.forward.app")
+            }
+            .buttonStyle(.bordered)
+            .disabled(!primaryInstalled)
+            if !primaryInstalled {
+                Text("The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
+    }
+}
+
 private struct V3HomeView: View {
     @Environment(\.locale) private var dateLocale
     @EnvironmentObject private var sharedModel: SharedModel
@@ -19562,13 +19612,17 @@ private struct V3HomeView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
-                        V3HomeServiceHeader(isConnected: status.connected, isLoading: status.loading,
-                                            updatedAt: status.updatedAt) {
-                            status.reload()
-                        }
+                        if V3ContainerPlacement.isSecondary {
+                            V3SecondaryContainerNotice()
+                        } else {
+                            V3HomeServiceHeader(isConnected: status.connected, isLoading: status.loading,
+                                                updatedAt: status.updatedAt) {
+                                status.reload()
+                            }
 
-                        if let diagnosis = status.startupDiagnosis {
-                            V3StartupDiagnosisCard(diagnosis: diagnosis)
+                            if let diagnosis = status.startupDiagnosis {
+                                V3StartupDiagnosisCard(diagnosis: diagnosis)
+                            }
                         }
 
                         Divider()
@@ -19641,7 +19695,7 @@ private struct V3HomeView: View {
                     .padding(.vertical, 4)
                 }
 
-                if setupIncomplete {
+                if setupIncomplete && !V3ContainerPlacement.isSecondary {
                     Section {
                         Button {
                             NSLog("[V3_SETUP] OPEN source=home")

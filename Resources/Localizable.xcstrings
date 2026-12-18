@@ -105064,6 +105064,426 @@
           }
         }
       }
+    },
+    "SideStore could not prepare the app package, so installation did not start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not prepare the app package, so installation did not start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להכין את חבילת האפליקציה, ולכן ההתקנה לא החלה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог подготовить пакет приложения, поэтому установка не началась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法准备应用包，因此安装未开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法準備應用程式套件，因此安裝未開始。"
+          }
+        }
+      }
+    },
+    "SideStore could not prepare provisioning data for signing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not prepare provisioning data for signing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להכין את נתוני ההקצאה לחתימה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог подготовить данные профиля обеспечения для подписи."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法准备用于签名的描述文件数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法準備用於簽署的描述檔資料。"
+          }
+        }
+      }
+    },
+    "SideStore could not sign the app locally.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not sign the app locally."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לחתום על האפליקציה באופן מקומי."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог подписать приложение локально."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法在本地对应用进行签名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法在本機為應用程式簽署。"
+          }
+        }
+      }
+    },
+    "SideStore could not transfer the app to the device, so installation did not start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not transfer the app to the device, so installation did not start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להעביר את האפליקציה למכשיר, ולכן ההתקנה לא החלה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог передать приложение на устройство, поэтому установка не началась."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法将应用传输到设备，因此安装未开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法將應用程式傳送到裝置，因此安裝未開始。"
+          }
+        }
+      }
+    },
+    "SideStore could not confirm the installation result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm the installation result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר את תוצאת ההתקנה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог подтвердить результат установки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认安装结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認安裝結果。"
+          }
+        }
+      }
+    },
+    "SideStore finished the installation step but could not confirm the saved result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore finished the installation step but could not confirm the saved result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore סיים את שלב ההתקנה אך לא הצליח לאשר את התוצאה השמורה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore завершил этап установки, но не смог подтвердить сохранённый результат."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已完成安装步骤，但无法确认已保存的结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已完成安裝步驟，但無法確認已儲存的結果。"
+          }
+        }
+      }
+    },
+    "Select the app again so SideStore can rebuild its signed package.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select the app again so SideStore can rebuild its signed package."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחר שוב באפליקציה כדי ש-SideStore יוכל לבנות מחדש את החבילה החתומה שלה."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова выберите приложение, чтобы SideStore мог пересобрать подписанный пакет."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新选择该应用，以便 SideStore 重建其已签名的包。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新選擇應用程式，以便 SideStore 重建其已簽署的套件。"
+          }
+        }
+      }
+    },
+    "Copy Diagnostics and review the selected certificate and provisioning profiles before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Diagnostics and review the selected certificate and provisioning profiles before retrying."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העתק אבחון ובדוק את האישור ואת פרופילי ההקצאה שנבחרו לפני הניסיון החוזר."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопируйте диагностику и проверьте выбранный сертификат и профили обеспечения перед повтором."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请复制诊断信息，并在重试前检查所选的证书和描述文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請複製診斷資訊，並在重試前檢查所選的憑證與描述檔。"
+          }
+        }
+      }
+    },
+    "Copy Diagnostics and review the app's signing identity before retrying.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Diagnostics and review the app's signing identity before retrying."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העתק אבחון ובדוק את זהות החתימה של האפליקציה לפני הניסיון החוזר."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопируйте диагностику и проверьте идентичность подписи приложения перед повтором."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请复制诊断信息，并在重试前检查应用的签名标识。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請複製診斷資訊，並在重試前檢查應用程式的簽署身分。"
+          }
+        }
+      }
+    },
+    "Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדוק את החיבור למכשיר ואת LocalDevVPN, ולאחר מכן התחל ניסיון חדש. שלב זה לא התקין דבר."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение к устройству и LocalDevVPN, затем начните новую попытку. Этот этап ничего не установил."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查设备连接和 LocalDevVPN，然后重新开始一次尝试。此步骤未安装任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查裝置連線和 LocalDevVPN，然後重新開始一次嘗試。此步驟未安裝任何內容。"
+          }
+        }
+      }
+    },
+    "Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check whether the app is installed and whether its expiration changed before starting another attempt. Do not repeat the installation until its state is known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדוק אם האפליקציה מותקנת ואם תוקף ההקצאה שלה השתנה לפני ניסיון נוסף. אל תחזור על ההתקנה עד שמצבה ייוודע."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, установлено ли приложение и изменился ли срок его действия, прежде чем начать новую попытку. Не повторяйте установку, пока её состояние не известно."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先检查应用是否已安装及其到期时间是否已变化，再进行下一次尝试。在状态明确之前，请勿重复安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先檢查應用程式是否已安裝及其到期時間是否已變更，再進行下一次嘗試。在狀態明確之前，請勿重複安裝。"
+          }
+        }
+      }
+    },
+    "Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענן את האפליקציה המותקנת ואת תוקף ההקצאה שלה. אל תחזור על ההתקנה אלא אם באמת נדרש ניסיון חדש."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите данные установленного приложения и срок его действия. Не повторяйте установку, если только новая попытка действительно не нужна."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载已安装的应用及其到期时间。除非确实需要新的尝试，否则请勿重复安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入已安裝的應用程式及其到期時間。除非確實需要新的嘗試，否則請勿重複安裝。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

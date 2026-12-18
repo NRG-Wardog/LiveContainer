@@ -1958,6 +1958,10 @@ enum LiveContainerAutoRefreshScheduler {
 
     static func register() {
         guard !registered else { return }
+        // MULTI_LC_PLACEMENT_V1: refresh scheduling and its shared-store
+        // recovery belong to the primary container; a clone must never write
+        // clone failures into the primary's refresh health or history.
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard requireSharedStore() else { return }
         registered = true
         V3RefreshNotificationLocalization.translate = { V3Localization.string($0) }
@@ -2001,9 +2005,12 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func requestRefreshNow() async {
+        guard !V3ContainerPlacement.isSecondary else { return }
         await execute(source: "alarm_action", manualRequestID: UUID().uuidString, manualOrigin: "deadlineAlarm")
     }
     static func runNow(requestID: String? = nil, origin: String? = nil) {
+        // MULTI_LC_PLACEMENT_V1: refresh authority is the primary container.
+        guard !V3ContainerPlacement.isSecondary else { return }
         let work = Task { @MainActor in
             // Manual refresh must reach scheduler admission promptly. The
             // system permission dialog is requested only by the explicit
@@ -2015,6 +2022,7 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func recoverAfterLaunchOrResume() {
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard activeRun == nil else { return }
         guard requireSharedStore() else { return }
         verifyPendingHostHandoff()
@@ -2029,6 +2037,7 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func scheduleChanged() {
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard requireSharedStore() else { return }
         cancelDeadlineProtection()
         defaults.removeObject(forKey: deadlineKey)
@@ -2061,6 +2070,8 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func schedule() {
+        // MULTI_LC_PLACEMENT_V1: guard before any cancel or shared-store write.
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard requireSharedStore() else { return }
         guard defaults.bool(forKey: enabledKey) else {
             if let ids = identifiers {

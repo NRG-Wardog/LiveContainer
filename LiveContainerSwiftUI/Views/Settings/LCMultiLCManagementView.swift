@@ -33,6 +33,9 @@ struct InstallAnotherLCButton : View {
     // shared with the priority list, so the indicator and the list can never
     // disagree about what is installed.
     let detected : Bool
+    // The first tap is acknowledged immediately: a second tap cannot start
+    // another preflight, prompt or package while this attempt owns the view.
+    let busy : Bool
     let delegate : InstallAnotherLCButtonDelegate
     
     var body: some View {
@@ -42,7 +45,10 @@ struct InstallAnotherLCButton : View {
             HStack {
                 Text(lcName)
                 Spacer()
-                if detected {
+                if busy {
+                    ProgressView()
+                        .controlSize(.mini)
+                } else if detected {
                     Text("✓")
                         .foregroundStyle(.green)
                 } else {
@@ -52,6 +58,7 @@ struct InstallAnotherLCButton : View {
 
             }
         }
+        .disabled(busy)
     }
 }
 
@@ -71,6 +78,8 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     @State private var launchPriorityItems: [LaunchPriorityLC] = []
     @State private var installedSchemes: Set<String> = []
     @State private var installPreflight: V3CloneInstallPreflight?
+    // Owns the single in-flight install attempt; nil means the view may begin.
+    @State private var installInFlight: String?
 
     let storeName = LCUtils.getStoreName()
 
@@ -78,8 +87,8 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         let _ = selectedDisplayLocale.identifier
         Form {
             Section {
-                InstallAnotherLCButton(lcName: "LiveContainer2", detected: installedSchemes.contains("livecontainer2"), delegate: self)
-                InstallAnotherLCButton(lcName: "LiveContainer3", detected: installedSchemes.contains("livecontainer3"), delegate: self)
+                InstallAnotherLCButton(lcName: "LiveContainer2", detected: installedSchemes.contains("livecontainer2"), busy: installInFlight != nil, delegate: self)
+                InstallAnotherLCButton(lcName: "LiveContainer3", detected: installedSchemes.contains("livecontainer3"), busy: installInFlight != nil, delegate: self)
             } header: {
                 Text("lc.settings.multiLCInstall".loc)
             }
@@ -148,6 +157,11 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         } message: {
             Text("lc.settings.multiLCInstallAlertDesc %@".localizeWithFormat(storeName)
                  + (installPreflight.map { "\n\n" + $0.summary } ?? ""))
+        }
+        .alert("lc.common.error".loc, isPresented: $errorShow) {
+            Button("lc.common.ok".loc, role: .cancel) {}
+        } message: {
+            Text(errorInfo)
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareURL = shareURL {
@@ -231,6 +245,11 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     }
 
     func installAnotherLC(name: String) async {
+        // One attempt owns the view: repeated or alternating taps cannot create
+        // overlapping prompts, portal mutations or package generation.
+        guard installInFlight == nil else { return }
+        installInFlight = name
+        defer { installInFlight = nil }
         if !LCUtils.isAppGroupAltStoreLike() {
             errorInfo = "lc.settings.unsupportedInstallMethod".loc
             errorShow = true
@@ -263,20 +282,29 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
         }
         
         do {
-            var extraInfo: [String : Any] = [:]
-            if useGameCategory {
-                extraInfo["LSApplicationCategoryType"] = "public.app-category.games"
-            }
-            if allowGameMode {
-                extraInfo["GCSupportsGameMode"] = true
-                extraInfo["LSSupportsGameMode"] = true
-            }
-            let packedIpaUrl = try LCUtils.archiveIPA(withBundleName: name, includingExtraInfoDict: extraInfo)
+            // Archive generation is expensive and synchronous. It runs off the
+            // main actor and captures only Sendable values, so the interface
+            // stays responsive while the package is prepared.
+            let packedIpaUrl = try await Task.detached(priority: .userInitiated) { [useGameCategory, allowGameMode] in
+                var extraInfo: [String : Any] = [:]
+                if useGameCategory {
+                    extraInfo["LSApplicationCategoryType"] = "public.app-category.games"
+                }
+                if allowGameMode {
+                    extraInfo["GCSupportsGameMode"] = true
+                    extraInfo["LSSupportsGameMode"] = true
+                }
+                return try LCUtils.archiveIPA(withBundleName: name, includingExtraInfoDict: extraInfo)
+            }.value
             
             shareURL = packedIpaUrl
             
             if(result == 2) {
-                v3Status.stageSharedIPA(packedIpaUrl, title: "Install " + name)
+                // A rejected handoff is a visible failure, not a silent return.
+                if !v3Status.stageSharedIPA(packedIpaUrl, title: "Install " + name) {
+                    errorInfo = v3Status.error ?? "The install could not be started."
+                    errorShow = true
+                }
                 return
             }
             

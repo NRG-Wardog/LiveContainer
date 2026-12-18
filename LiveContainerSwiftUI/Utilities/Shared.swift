@@ -106,6 +106,25 @@ class SharedModel: ObservableObject {
     }
 }
 
+// MULTI_LC_PLACEMENT_V1: positive identity for the shipped container family.
+// A missing extension or a missing embedded SideStore is a capability fact,
+// never an identity signal, so a damaged primary still reports its real error.
+enum V3ContainerPlacement: String {
+    case primary
+    case secondary
+    case unknown
+
+    static var current: Self {
+        switch LCUtils.appUrlScheme()?.lowercased() {
+        case "livecontainer": return .primary
+        case "livecontainer2", "livecontainer3": return .secondary
+        default: return .unknown
+        }
+    }
+
+    static var isSecondary: Bool { current == .secondary }
+}
+
 class DataManager {
     static let shared = DataManager()
     let model = SharedModel()
