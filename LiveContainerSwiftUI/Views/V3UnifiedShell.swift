@@ -19619,10 +19619,10 @@ private struct V3HomeView: View {
                                                 updatedAt: status.updatedAt) {
                                 status.reload()
                             }
+                        }
 
-                            if let diagnosis = status.startupDiagnosis {
-                                V3StartupDiagnosisCard(diagnosis: diagnosis)
-                            }
+                        if let diagnosis = status.startupDiagnosis {
+                            V3StartupDiagnosisCard(diagnosis: diagnosis)
                         }
 
                         Divider()

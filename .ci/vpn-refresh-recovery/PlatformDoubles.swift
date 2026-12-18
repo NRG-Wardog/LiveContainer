@@ -82,7 +82,7 @@ final class UIApplication {
 
 // The actual early-boundary helper only examines these case identities here.
 // Portal/signing paths are not exercised by a transport-readiness fixture.
-enum AppOperation { case refresh, install }
+enum AppOperation { case refresh, install, update, reinstall }
 enum DeveloperPortalError: Error { case fixtureNeverProduced }
 enum ServerError: Error {
     case underlyingError(Int, String), badServerResponse, invalidResponseFormat, missingKey
