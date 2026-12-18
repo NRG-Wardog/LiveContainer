@@ -105484,6 +105484,76 @@
           }
         }
       }
+    },
+    "SideStore did not start the installation, so no installation result exists to confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not start the installation, so no installation result exists to confirm."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא התחיל את ההתקנה, ולכן אין תוצאת התקנה לאישור."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не начал установку, поэтому нет результата установки для подтверждения."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未开始安装，因此没有可供确认的安装结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未開始安裝，因此沒有可供確認的安裝結果。"
+          }
+        }
+      }
+    },
+    "Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענן את האפליקציה המותקנת ואת תוקף ההקצאה שלה. לא הותקן דבר, ולכן בחן ניסיון חדש רק לאחר הרענון."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите данные установленного приложения и срок его действия. Ничего не было установлено, поэтому рассматривайте новую попытку только после этого обновления."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载已安装的应用及其到期时间。未安装任何内容，因此请在此次重新加载后再考虑新的尝试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入已安裝的應用程式及其到期時間。未安裝任何內容，因此請在此次重新載入後再考慮新的嘗試。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

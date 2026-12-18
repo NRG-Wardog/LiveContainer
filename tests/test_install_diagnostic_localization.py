@@ -16,7 +16,8 @@ CATALOG = ROOT / 'Resources/Localizable.xcstrings'
 LANGUAGES = ('en', 'he', 'ru', 'zh-Hans', 'zh-Hant')
 ACTIONS = {'rebuildPackage', 'reviewProvisioning', 'reviewSigning', 'checkConnection',
            'reconcileDevice', 'reloadStatus'}
-CASE = re.compile(r'case \.(\w+):\s*\n\s*return "((?:[^"\\]|\\.)*)"')
+CASE = re.compile(r'case \.(\w+):')
+RETURN = re.compile(r'return "((?:[^"\\]|\\.)*)"')
 
 
 def install_recovery_switches(source):
@@ -31,11 +32,18 @@ def install_recovery_switches(source):
 
 
 def branches(block):
+    """Every returned prose string per branch, including guarded sub-branches."""
+    starts = list(CASE.finditer(block))
     found = {}
-    for action, text in CASE.findall(block):
-        if '\\' in text:
-            raise AssertionError('unexpected escape in install prose: ' + text)
-        found[action] = text
+    for position, match in enumerate(starts):
+        end = starts[position + 1].start() if position + 1 < len(starts) else len(block)
+        texts = RETURN.findall(block[match.end():end])
+        if not texts:
+            continue
+        for text in texts:
+            if '\\' in text:
+                raise AssertionError('unexpected escape in install prose: ' + text)
+        found[match.group(1)] = texts
     return found
 
 
@@ -51,13 +59,29 @@ class InstallDiagnosticLocalization(unittest.TestCase):
             found = branches(block)
             # Every finite branch is present and no branch was silently dropped.
             self.assertEqual(set(found), ACTIONS, 'install recovery switch does not cover every branch')
-            for action, text in found.items():
-                with self.subTest(action=action, text=text):
-                    self.assertIn(text, catalog)
-                    for language in LANGUAGES:
-                        unit = catalog[text]['localizations'].get(language, {}).get('stringUnit', {})
-                        self.assertEqual(unit.get('state'), 'translated', language)
-                        self.assertTrue(unit.get('value'), language)
+            for action, texts in found.items():
+                for text in texts:
+                    with self.subTest(action=action, text=text):
+                        self.assertIn(text, catalog)
+                        for language in LANGUAGES:
+                            unit = catalog[text]['localizations'].get(language, {}).get('stringUnit', {})
+                            self.assertEqual(unit.get('state'), 'translated', language)
+                            self.assertTrue(unit.get('value'), language)
+
+
+    def test_reload_status_never_claims_a_finished_install_before_dispatch(self):
+        source = SERVICE.read_text(encoding='utf-8')
+        switches = [block for block in install_recovery_switches(source) if branches(block)]
+        self.assertEqual(len(switches), 2)
+        for block in switches:
+            start = block.index('case .reloadStatus:')
+            section = block[start:]
+            # Pre-dispatch evidence is the only condition that may change the copy.
+            guard = section.index('installContext.retry == .notRequired && installContext.dispatched != true')
+            for misleading in ('finished the installation step', 'Do not repeat the installation'):
+                if misleading in section:
+                    self.assertGreater(section.index(misleading), guard,
+                                       'pre-dispatch copy selected before its guard: ' + misleading)
 
 
 if __name__ == '__main__':
