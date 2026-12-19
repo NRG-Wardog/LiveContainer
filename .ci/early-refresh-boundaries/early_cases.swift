@@ -233,7 +233,7 @@
             }
             check(FixtureVisits.readiness == 1 && FixtureVisits.teamLookup == 0 && FixtureVisits.mutation == 0,
                   "unrelated failure behavior unchanged")
-            pass(mixed ? "mixed_batch_unchanged" : (fixtureCandidate ? "install_batch_source_preserved" : "nonrefresh_batch_unchanged"))
+            pass(mixed ? "mixed_batch_unchanged" : "nonrefresh_batch_unchanged")
         }
 
         // Correlation protections remain in force with newly annotated failures.
