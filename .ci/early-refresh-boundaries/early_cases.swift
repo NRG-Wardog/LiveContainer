@@ -202,7 +202,9 @@
               "existing more precise NSError markers win")
         pass("existing_nserror_markers")
 
-        // The helper is deliberately limited to pure refresh batches.
+        // The helper preserves finite admission evidence for pure refresh
+        // batches and, in the candidate, for homogeneous install batches. A
+        // mixed batch is never attributed to one operation.
         for mixed in [false, true] {
             reset(); minimuxer.core.result = .failure(.noDevice(ChainChecks.canary))
             let app = InstalledApp(bundleIdentifier: "com.fixture.install")
@@ -214,13 +216,24 @@
                     handler: PipelineExecutionHandler(), group: group)
                 preconditionFailure("readiness failure expected")
             } catch {
-                guard let original = error as? OperationError, case .noDevice = original else {
-                    preconditionFailure("non-refresh batch error changed")
+                let enriched = fixtureCandidate && !mixed
+                if enriched {
+                    let native = error as NSError
+                    check(native.userInfo["LCStructuredFailureSourceV1"] as? String == "refreshReadiness",
+                          "install batch keeps its readiness source")
+                    guard let underlying = native.userInfo[NSUnderlyingErrorKey] as? OperationError,
+                          case .noDevice = underlying else {
+                        preconditionFailure("install batch lost its original error")
+                    }
+                } else {
+                    guard let original = error as? OperationError, case .noDevice = original else {
+                        preconditionFailure("non-refresh batch error changed")
+                    }
                 }
             }
             check(FixtureVisits.readiness == 1 && FixtureVisits.teamLookup == 0 && FixtureVisits.mutation == 0,
                   "unrelated failure behavior unchanged")
-            pass(mixed ? "mixed_batch_unchanged" : "nonrefresh_batch_unchanged")
+            pass(mixed ? "mixed_batch_unchanged" : (fixtureCandidate ? "install_batch_source_preserved" : "nonrefresh_batch_unchanged"))
         }
 
         // Correlation protections remain in force with newly annotated failures.
