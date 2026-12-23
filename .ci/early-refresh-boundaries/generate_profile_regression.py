@@ -71,6 +71,10 @@ def generate(root, output):
     pipeline = (root / early.INPUT_PATHS['pipeline']).read_text()
     boundary = block(block(pipeline, '    private func executeStep('), '        } catch {')
     swift += '\nimport CryptoKit\n' + block(pipeline, 'func lcPreservationCertificateFacts(') + '\n' + block(pipeline, 'func lcSigningHash(') + '\n'
+    # Anisette session-data failures are outside this boundary. No case here
+    # produces one, and the production classifier returns nil for every other
+    # error, so this double answers as production would.
+    swift += '\nfunc v3RefreshSessionDataFailureContext(_ error: Error) -> [String: String]? { nil }\n'
     swift += '''\nstruct FixtureSigningBundle { let appExtensions: [Int] = [] }
 struct FixtureSigningCertificate { let serialNumber = "UNREACHABLE" }
 struct FixtureVerifiedCertificate { let serial: String; let data: Data }
