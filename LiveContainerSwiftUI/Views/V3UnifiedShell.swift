@@ -475,7 +475,7 @@ enum V3StatusAuthorityOperationPolicy {
             "signOut", "accountImport", "syncAppIDs", "clearCache", "refreshSources", "jit",
             "certSetActive", "certDelete", "certRevoke", "certCreate",
             "sourceAddConfirmed", "sourceRemoveConfirmed", "pairingImportData", "pairingUsePlaced", "settingsSet",
-            "sidesignSet", "sidesignReset", "sidesignImport", "anisetteReset", "anisetteSync",
+            "sidesignSet", "sidesignReset", "sidesignImport", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
             "opRecoveryPrepare", "recoveryDiscardUnreadable", "authReconcileStorage"
         ]
         return writes.contains(operation) ? "request:\(requestID)" : nil
@@ -3299,6 +3299,7 @@ struct V3UserFacingIssue: Equatable {
             }
             if stage == CombinedFailure.Stage.authentication.rawValue { return "signIn" }
             if stage == CombinedFailure.Stage.filePreparation.rawValue { return "ipa" }
+            if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return "signIn" }
             if sourceStep == CombinedFailure.SourceStep.certificateValidation.rawValue
                 || safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue {
                 return "certificates"
@@ -4385,6 +4386,7 @@ struct V3OperationFailureDetails {
            safeCause == CombinedFailure.SafeCause.localDevVPNUnavailable.rawValue {
             return "connection"
         }
+        if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return "signIn" }
         if sourceStep == CombinedFailure.SourceStep.certificateValidation.rawValue ||
            safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue {
             return "certificates"
@@ -17043,6 +17045,7 @@ struct V3AnisetteView: View {
     @State private var message = ""
     @State private var notice = ""
     @State private var remoteBusy = false
+    @State private var confirmRemoteReset = false
     @State private var serverRequestOwners = V3AsyncRequestOwnerState()
     var body: some View {
         List {
@@ -17097,6 +17100,22 @@ struct V3AnisetteView: View {
                 }
                 .font(.caption)
             }
+            // V3_REMOTE_IDENTITY_RESET_V1: never automatic; the owner confirms it.
+            Section("Remote Mac Identity") {
+                Text("Normal sign-in and refresh use a saved identity on the Remote Mac Anisette server.")
+                    .font(.caption).foregroundColor(.secondary)
+                Button("Reset Remote Mac Identity", role: .destructive) { confirmRemoteReset = true }
+                    .disabled(remoteBusy)
+                    .font(.caption)
+                    .accessibilityIdentifier("anisette.remote-identity-reset")
+                    .confirmationDialog("Reset Remote Mac Identity?", isPresented: $confirmRemoteReset,
+                        titleVisibility: .visible) {
+                        Button("Reset Identity", role: .destructive) { Task { await remote("anisetteRemoteReset") } }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Refresh will stop working until you sign out and sign in again. Apple may ask for a verification code and can refuse a new sign-in. Your certificates and pairing file are kept.")
+                    }
+            }
             Section("Options") {
                 V3ToggleRow(store: store, title: "Offline Mode", key: "isAnisetteOfflineMode")
                 V3ToggleRow(store: store, title: "Disable Rotation", key: "disableAnisetteRotation")
@@ -17136,7 +17155,8 @@ struct V3AnisetteView: View {
             guard serverRequestOwners.owns(owner, bindingID: "anisette-servers") else { return }
             servers = (reply["servers"] as? [[String: Any]] ?? []).compactMap(V3AnisetteServerRow.init)
             message = ""
-            notice = operation == "anisetteReset" ? "Anisette servers reset." : "Anisette servers synced."
+            notice = operation == "anisetteRemoteReset" ? "Remote Mac identity reset. Sign out, then sign in again."
+                : (operation == "anisetteReset" ? "Anisette servers reset." : "Anisette servers synced.")
         } catch {
             guard serverRequestOwners.owns(owner, bindingID: "anisette-servers") else { return }
             if let failure = error as? CombinedFailure,

@@ -1762,6 +1762,8 @@ public struct CombinedFailure: Error, LocalizedError {
         case recoveryReadFailure, recoveryDeleteFailure
         case directRecoveryRecordMissing, directRecoveryTargetMismatch
         case directRecoveryModeInvalid, directRecoveryPhaseNotEligible
+        // V3_REFRESH_SESSION_DATA_FAILURE_V1: append-only.
+        case anisetteDataUnavailable
 
         fileprivate var inferredRetryable: Bool? {
             switch self {
@@ -1784,6 +1786,8 @@ public struct CombinedFailure: Error, LocalizedError {
             case .developerPortalRejectedRequest, .developerPortalInvalidResponse:
                 return nil
             case .unknownSigningCause:
+                return nil
+            case .anisetteDataUnavailable:
                 return nil
             case .sourceNetworkFailure:
                 return true
@@ -1980,7 +1984,7 @@ public struct CombinedFailure: Error, LocalizedError {
         self.launchContext = normalized == "connect" && launchStages.contains(stage) ? launchContext : nil
         self.installContext = installContext
     }
-    private static let operations: Set<String> = ["connect", "status", "command", "recovery", "refresh", "install", "update", "signIn", "signOut", "catalog", "source", "sign", "activate", "deactivate", "delete", "remove", "backup", "restore", "jit", "pairingImportData", "pairingUsePlaced", "anisetteList", "anisetteReset", "anisetteSync"]
+    private static let operations: Set<String> = ["connect", "status", "command", "recovery", "refresh", "install", "update", "signIn", "signOut", "catalog", "source", "sign", "activate", "deactivate", "delete", "remove", "backup", "restore", "jit", "pairingImportData", "pairingUsePlaced", "anisetteList", "anisetteReset", "anisetteSync", "anisetteRemoteReset"]
     private static let domains: Set<String> = ["none", "NSCocoaErrorDomain", "NSPOSIXErrorDomain", "NSURLErrorDomain", "NSOSStatusErrorDomain", "ALTServerErrorDomain", "ALTAppleAPIErrorDomain", "ALTErrorDomain", "MinimuxerError", "DeviceGatewayError", "IdeviceGatewayError", "InstallationProxyErrorDomain", "com.apple.installd", "com.apple.mobile.installation_proxy", "V3IPAFileErrorDomain", "Foundation", "CoreData", "CoreFoundation", "IOKit", "Security", "CFNetwork", "kCFErrorDomainCFNetwork", "HTTPStatus", "io.sidestore.SideStore.DecodingError", "io.sidestore.LiveContainer.ExtensionLaunch", "com.SideStore.Keychain", "LiveContainerRefresh.Configuration", "SideSign.ServerError", "SideSign.DeveloperPortalError"]
     private static let verificationDomains: Set<String> = ["ALTServerErrorDomain", "ALTErrorDomain", "IdeviceGatewayError", "DeviceGatewayError", "InstallationProxyErrorDomain", "com.apple.installd", "com.apple.mobile.installation_proxy"]
 
@@ -2533,6 +2537,7 @@ public struct CombinedFailure: Error, LocalizedError {
     public var message: String {
         if let startup = databaseStartupMessage { return startup }
         if let message = V3AccountOperationError.remoteIdentityMessage(signingContext["typed_error"]) { return message }
+        if let message = V3AccountOperationError.remoteAnisetteMessage(signingContext["typed_error"]) { return message }
         if signingContext["typed_error"] == "anisetteIdentityStateInvalid" { return LCAnisettePairError.safeMessage }
         if operation == "delete", code == .timedOut {
             return "SideStore could not confirm that the deleted app disappeared from its installed library."
@@ -2577,6 +2582,7 @@ public struct CombinedFailure: Error, LocalizedError {
             case .wifiUnavailable: return "Wi-Fi was unavailable before refresh started."
             case .localDevVPNUnavailable: return "LocalDevVPN was unavailable before refresh started."
             case .unknownSigningCause: return "SideStore could not sign the selected app. The exact underlying cause could not be safely identified."
+            case .anisetteDataUnavailable: return "SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result."
             case .sourceNetworkFailure: return "The source could not be downloaded because its network request failed."
             case .sourceInvalidManifest: return "The source returned data SideStore could not read as a valid source."
             case .sourcePersistenceUnverified: return "SideStore could not confirm that the source was saved."
@@ -2778,6 +2784,7 @@ public struct CombinedFailure: Error, LocalizedError {
             return "Open Operation Logs and copy the startup diagnostics. Keep the existing app and its data; do not delete, reset, or move its database as a workaround."
         }
         if let recovery = V3AccountOperationError.remoteIdentityRecovery(signingContext["typed_error"]) { return recovery }
+        if let recovery = V3AccountOperationError.remoteAnisetteRecovery(signingContext["typed_error"]) { return recovery }
         if signingContext["typed_error"] == "anisetteIdentityStateInvalid" { return LCAnisettePairError.recovery }
         if let local = localRefreshRecovery { return local }
         // V3_RESPONSE_CLASSIFICATION_CARRIER_V1: the two reply-level causes
@@ -2821,6 +2828,8 @@ public struct CombinedFailure: Error, LocalizedError {
                 return "Restore LocalDevVPN, then start a new refresh."
             case .unknownSigningCause:
                 return "The exact underlying cause was not safely identified. Copy Diagnostics before trying this action again."
+            case .anisetteDataUnavailable:
+                return "Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept."
             case .sourceNetworkFailure:
                 return "Check the network connection and retry the source request."
             case .sourceInvalidManifest:
@@ -4601,6 +4610,15 @@ struct V3AccountOperationError: Error, LocalizedError {
         case missingLibraries = "anisetteAcquisitionMissingLibraries"
         case providerNotReady = "anisetteAcquisitionProviderNotReady"
         case downloadFailed = "anisetteAcquisitionDownloadFailed"
+        // V3_REMOTE_ANISETTE_FAILURE_V1: one token per finite remote-provider case.
+        case remoteConsentRequired = "anisetteRemoteConsentRequired"
+        case remoteInvalidProvider = "anisetteRemoteInvalidProvider"
+        case remoteProfileMismatch = "anisetteRemoteProfileMismatch"
+        case remoteInvalidState = "anisetteRemoteInvalidState"
+        case remoteStateChanged = "anisetteRemoteStateChanged"
+        case remoteInvalidResponse = "anisetteRemoteInvalidResponse"
+        case remoteResyncUnavailable = "anisetteRemoteResyncUnavailable"
+        case remoteHTTPStatus = "anisetteRemoteHTTPStatus"
     }
     enum AuthResponseMIME: String { case html, xmlOrPlist, json, other, unavailable }
     enum AuthResponseShape: String {
@@ -4676,6 +4694,24 @@ struct V3AccountOperationError: Error, LocalizedError {
             return "Open Account & Signing and sign in again. The local pairing file and certificates are kept."
         default: return "Keep the saved identity unchanged and copy Diagnostics before retrying."
         }
+    }
+    // V3_REMOTE_ANISETTE_FAILURE_V1: finite local wording; the server reply is never echoed.
+    static func remoteAnisetteMessage(_ typed: String?) -> String? {
+        guard let typed, let failure = AcquisitionFailure(rawValue: typed) else { return nil }
+        switch failure {
+        case .remoteInvalidState: return "The saved Remote Mac identity is invalid. It was not replaced."
+        case .remoteProfileMismatch: return "The Remote Mac Anisette server no longer offers a supported Mac profile."
+        case .remoteConsentRequired, .remoteInvalidProvider, .remoteStateChanged, .remoteInvalidResponse,
+             .remoteResyncUnavailable, .remoteHTTPStatus:
+            return "SideStore could not get Anisette data from the Remote Mac server."
+        case .serverListHTTP, .metadataHTTP, .archiveHTTP, .checksumMismatch, .missingMetadata,
+             .invalidPayload, .extractionFailed, .missingLibraries, .providerNotReady, .downloadFailed:
+            return nil
+        }
+    }
+    static func remoteAnisetteRecovery(_ typed: String?) -> String? {
+        guard remoteAnisetteMessage(typed) != nil else { return nil }
+        return "Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept."
     }
     var errorDescription: String? { "An account operation failed; review the safe diagnostics." }
     var credentialCommit: Bool { step == .credentialCommit && kind != .anisetteIdentityStateInvalid && !kind.isRemoteIdentity }
@@ -5037,6 +5073,14 @@ extension CombinedFailure {
         case "remoteIdentityStorageUnverified": return "T44"
         case "remoteIdentityStateChanged": return "T45"
         case "remoteIdentityManualSignInRequired": return "T46"
+        case "anisetteRemoteConsentRequired": return "T47"
+        case "anisetteRemoteInvalidProvider": return "T48"
+        case "anisetteRemoteProfileMismatch": return "T49"
+        case "anisetteRemoteInvalidState": return "T50"
+        case "anisetteRemoteStateChanged": return "T51"
+        case "anisetteRemoteInvalidResponse": return "T52"
+        case "anisetteRemoteResyncUnavailable": return "T53"
+        case "anisetteRemoteHTTPStatus": return "T54"
         default: return nil
         }
     }
@@ -5183,6 +5227,7 @@ extension CombinedFailure.SafeCause {
         case .directRecoveryTargetMismatch: return "F66"
         case .directRecoveryModeInvalid: return "F67"
         case .directRecoveryPhaseNotEligible: return "F68"
+        case .anisetteDataUnavailable: return "F69"
         }
     }
 }
@@ -6856,7 +6901,7 @@ enum V3WireContract {
         "devTeams", "devDevices", "devAppIDs", "devGroups", "devProfiles",
         "sourcePreview", "sourceAddConfirmed", "sourceRemoveConfirmed",
         "pairingImportData", "pairingUsePlaced", "settingsGet", "settingsSet",
-        "anisetteList", "anisetteReset", "anisetteSync",
+        "anisetteList", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
         "sidesignGet", "sidesignSet", "sidesignReset", "sidesignImport", "sidesignExport",
         "logTail", "healthSnapshot", "accountExport", "accountImport"]
     static let readOperations: Set<String> = ["legacyReplacementPrepare", "snapshot", "catalog", "appIcon",
@@ -6880,7 +6925,7 @@ enum V3WireContract {
         let emptyTargetOperations: Set<String> = [
             "snapshot", "opStart", "accountExport", "ipaActiveTokens", "refreshSources", "signOut", "pairingUsePlaced",
             "syncAppIDs", "clearCache", "settingsGet", "settingsSet", "sidesignGet", "sidesignSet",
-            "sidesignReset", "sidesignExport", "anisetteList", "anisetteReset", "anisetteSync",
+            "sidesignReset", "sidesignExport", "anisetteList", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
             "logTail", "certList", "certExportActive", "certPortalList", "certCreate", "opRecoveryPrepare",
             "recoveryDiscardUnreadable", "authReconcileStorage",
             "devTeams", "devDevices", "devAppIDs", "devGroups", "devProfiles"
@@ -7333,7 +7378,7 @@ enum V3ServiceReadinessReply: Equatable {
         "signingNetworkConnectionLost", "signingNetworkTimedOut", "signingNetworkUnavailable",
         "developerPortalRejectedRequest", "developerPortalInvalidResponse", "appIDLimitReached",
         "provisioningProfileUnavailable", "certificateUnavailable", "signingStorageUnverified", "wifiUnavailable",
-        "localDevVPNUnavailable", "unknownSigningCause", "sourceNetworkFailure",
+        "localDevVPNUnavailable", "unknownSigningCause", "anisetteDataUnavailable", "sourceNetworkFailure",
         "sourceInvalidManifest", "sourcePersistenceUnverified", "sourceInvalidURL",
         "sourceBlocked", "sourceChangedID", "sourceDuplicate", "sourceUnsupported",
         "sourceValidationFailed", "sourceRemoveFailed", "sourceRemoveBusy", "sourceAddBusy",
@@ -7880,7 +7925,7 @@ enum V3StatusAuthorityOperationPolicy {
             "signOut", "accountImport", "syncAppIDs", "clearCache", "refreshSources", "jit",
             "certSetActive", "certDelete", "certRevoke", "certCreate",
             "sourceAddConfirmed", "sourceRemoveConfirmed", "pairingImportData", "pairingUsePlaced", "settingsSet",
-            "sidesignSet", "sidesignReset", "sidesignImport", "anisetteReset", "anisetteSync",
+            "sidesignSet", "sidesignReset", "sidesignImport", "anisetteReset", "anisetteSync", "anisetteRemoteReset",
             "opRecoveryPrepare", "recoveryDiscardUnreadable", "authReconcileStorage"
         ]
         return writes.contains(operation) ? "request:\(requestID)" : nil
@@ -10495,6 +10540,7 @@ struct V3UserFacingIssue: Equatable {
             }
             if stage == CombinedFailure.Stage.authentication.rawValue { return "signIn" }
             if stage == CombinedFailure.Stage.filePreparation.rawValue { return "ipa" }
+            if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return "signIn" }
             if sourceStep == CombinedFailure.SourceStep.certificateValidation.rawValue
                 || safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue {
                 return "certificates"
@@ -11581,6 +11627,7 @@ struct V3OperationFailureDetails {
            safeCause == CombinedFailure.SafeCause.localDevVPNUnavailable.rawValue {
             return "connection"
         }
+        if safeCause == CombinedFailure.SafeCause.anisetteDataUnavailable.rawValue { return "signIn" }
         if sourceStep == CombinedFailure.SourceStep.certificateValidation.rawValue ||
            safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue {
             return "certificates"

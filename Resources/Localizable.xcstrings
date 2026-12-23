@@ -105554,6 +105554,461 @@
           }
         }
       }
+    },
+    "Remote Mac Identity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac Identity"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זהות Remote Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac 身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac 身分"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идентификатор Remote Mac"
+          }
+        }
+      }
+    },
+    "Normal sign-in and refresh use a saved identity with the Remote Mac Anisette server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal sign-in and refresh use a saved identity with the Remote Mac Anisette server."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התחברות רגילה ורענון משתמשים בזהות שמורה מול שרת Anisette של Remote Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常规登录和刷新使用已保存的身份连接 Remote Mac Anisette 服务器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般登入和重新整理使用已儲存的身分連線到 Remote Mac Anisette 伺服器。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный вход и обновление используют сохранённый идентификатор для сервера Anisette Remote Mac."
+          }
+        }
+      }
+    },
+    "Reset Remote Mac Identity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Remote Mac Identity"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איפוס זהות Remote Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置 Remote Mac 身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設 Remote Mac 身分"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить идентификатор Remote Mac"
+          }
+        }
+      }
+    },
+    "Reset Remote Mac Identity?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Remote Mac Identity?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לאפס את זהות Remote Mac?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置 Remote Mac 身份？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設 Remote Mac 身分？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить идентификатор Remote Mac?"
+          }
+        }
+      }
+    },
+    "Reset Identity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Identity"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איפוס זהות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置身份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設身分"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить идентификатор"
+          }
+        }
+      }
+    },
+    "Refresh will stop working until you sign out and sign in again. Apple may ask for a verification code and can refuse a new sign-in. Your certificates and pairing file are kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh will stop working until you sign out and sign in again. Apple may ask for a verification code and can refuse a new sign-in. Your certificates and pairing file are kept."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון לא יפעל עד שתצא מהחשבון ותיכנס שוב. ייתכן ש-Apple תבקש קוד אימות, והיא עלולה לסרב לכניסה חדשה. התעודות וקובץ הצימוד נשמרים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在退出登录并重新登录之前，刷新将无法使用。Apple 可能会要求输入验证码，也可能拒绝新的登录。证书和配对文件将会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在登出並重新登入之前，重新整理將無法使用。Apple 可能會要求輸入驗證碼，也可能拒絕新的登入。憑證和配對檔案將會保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление не будет работать, пока вы не выйдете и не войдёте снова. Apple может запросить код подтверждения и может отклонить новый вход. Сертификаты и файл сопряжения сохранятся."
+          }
+        }
+      }
+    },
+    "Remote Mac identity reset. Sign out, then sign in again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac identity reset. Sign out, then sign in again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זהות Remote Mac אופסה. צא מהחשבון והיכנס שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac 身份已重置。请退出登录后重新登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac 身分已重設。請登出後重新登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идентификатор Remote Mac сброшен. Выйдите, затем войдите снова."
+          }
+        }
+      }
+    },
+    "SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לקבל את נתוני Anisette הדרושים כדי להגיע ל-Apple. זו אינה תוצאה של אימות תעודה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法获取连接 Apple 所需的 Anisette 数据。这不是证书验证结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法取得連線至 Apple 所需的 Anisette 資料。這不是憑證驗證結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось получить данные Anisette, необходимые для связи с Apple. Это не результат проверки сертификата."
+          }
+        }
+      }
+    },
+    "Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתח את חשבון וחתימה, בדוק את הגדרות Anisette והיכנס שוב. התעודות וקובץ הצימוד נשמרים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开“账户与签名”，检查 Anisette 设置并重新登录。证书和配对文件将会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟「帳號與簽署」，檢查 Anisette 設定並重新登入。憑證和配對檔案將會保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте «Аккаунт и подпись», проверьте настройки Anisette и войдите снова. Сертификаты и файл сопряжения сохранятся."
+          }
+        }
+      }
+    },
+    "The saved Remote Mac identity is invalid. It was not replaced.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The saved Remote Mac identity is invalid. It was not replaced."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זהות Remote Mac השמורה אינה תקינה. היא לא הוחלפה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存的 Remote Mac 身份无效，未被替换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存的 Remote Mac 身分無效，未被取代。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённый идентификатор Remote Mac недействителен. Он не был заменён."
+          }
+        }
+      }
+    },
+    "The Remote Mac Anisette server no longer offers a supported Mac profile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Remote Mac Anisette server no longer offers a supported Mac profile."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שרת Anisette של Remote Mac כבר לא מציע פרופיל Mac נתמך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac Anisette 服务器不再提供受支持的 Mac 配置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Mac Anisette 伺服器不再提供支援的 Mac 設定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер Anisette Remote Mac больше не предлагает поддерживаемый профиль Mac."
+          }
+        }
+      }
+    },
+    "SideStore could not get Anisette data from the Remote Mac server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not get Anisette data from the Remote Mac server."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לקבל נתוני Anisette משרת Remote Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法从 Remote Mac 服务器获取 Anisette 数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法從 Remote Mac 伺服器取得 Anisette 資料。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось получить данные Anisette с сервера Remote Mac."
+          }
+        }
+      }
+    },
+    "Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדוק את החיבור ונסה שוב מאוחר יותר. אם הכשל נמשך, אפס את זהות Remote Mac במסך שרתי Anisette, ולאחר מכן צא מהחשבון והיכנס שוב. התעודות וקובץ הצימוד נשמרים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查连接并稍后重试。如果仍然失败，请在“Anisette 服务器”页面重置 Remote Mac 身份，然后退出登录并重新登录。证书和配对文件将会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查連線並稍後再試。如果仍然失敗，請在「Anisette 伺服器」畫面重設 Remote Mac 身分，然後登出並重新登入。憑證和配對檔案將會保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение и повторите попытку позже. Если ошибка повторяется, сбросьте идентификатор Remote Mac на экране «Серверы Anisette», затем выйдите и войдите снова. Сертификаты и файл сопряжения сохранятся."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
