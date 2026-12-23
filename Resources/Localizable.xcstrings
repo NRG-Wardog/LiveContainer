@@ -105590,13 +105590,13 @@
         }
       }
     },
-    "Normal sign-in and refresh use a saved identity with the Remote Mac Anisette server.": {
+    "Normal sign-in and refresh use a saved identity on the Remote Mac Anisette server.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Normal sign-in and refresh use a saved identity with the Remote Mac Anisette server."
+            "value": "Normal sign-in and refresh use a saved identity on the Remote Mac Anisette server."
           }
         },
         "he": {
