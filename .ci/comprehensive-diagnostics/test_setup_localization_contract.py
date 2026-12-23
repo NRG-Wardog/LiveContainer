@@ -492,7 +492,43 @@ def check(root, baseline, output):
         'SideStore did not start the installation, so no installation result exists to confirm.',
         'Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.',
     }
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS
+    # Refresh session-data failures: the finite Remote Mac provider wording and
+    # the one typed refresh cause. Each string is bound to its producer.
+    session_data_keys = {
+        'The saved Remote Mac identity is invalid. It was not replaced.',
+        'The Remote Mac Anisette server no longer offers a supported Mac profile.',
+        'SideStore could not get Anisette data from the Remote Mac server.',
+        'Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept.',
+        'SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result.',
+        'Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept.',
+    }
+    session_data_producers = (g.block(s['identity_diagnostics'], 'static func remoteAnisetteMessage(')
+        + g.block(s['identity_diagnostics'], 'static func remoteAnisetteRecovery('))
+    actual_session_data_keys = set(re.findall(r'return "([^"]+)"', session_data_producers))
+    combined_failure = g.block(s['identity_diagnostics'], 'public struct CombinedFailure: Error, LocalizedError {')
+    for anchor in ('public var message: String {', 'public var recovery: String {'):
+        actual_session_data_keys.update(re.findall(r'case \.anisetteDataUnavailable:\s*return "([^"]+)"', g.block(combined_failure, anchor)))
+    assert actual_session_data_keys == session_data_keys
+    assert not g.catalog_missing(session_data_keys, catalog['strings'])
+    # The owner-confirmed Remote Mac identity reset on the Anisette screen.
+    identity_reset_keys = {
+        'Remote Mac Identity',
+        'Normal sign-in and refresh use a saved identity on the Remote Mac Anisette server.',
+        'Reset Remote Mac Identity',
+        'Reset Remote Mac Identity?',
+        'Reset Identity',
+        'Refresh will stop working until you sign out and sign in again. Apple may ask for a verification code and can refuse a new sign-in. Your certificates and pairing file are kept.',
+        'Remote Mac identity reset. Sign out, then sign in again.',
+    }
+    anisette_view = g.block(s['ui'], 'struct V3AnisetteView: View {')
+    identity_reset_section = g.block(anisette_view, 'Section("Remote Mac Identity") {')
+    actual_identity_reset_keys = set(re.findall(r'(?:Section|Text|Button|confirmationDialog)\("([^"]+)"', identity_reset_section)) - {'Cancel'}
+    actual_identity_reset_keys.update(re.findall(r'notice = operation == "anisetteRemoteReset" \? "([^"]+)"', anisette_view))
+    assert actual_identity_reset_keys == identity_reset_keys
+    assert identity_reset_section.count('await remote("anisetteRemoteReset")') == 1
+    assert 'Button("Reset Identity", role: .destructive)' in identity_reset_section
+    assert not g.catalog_missing(identity_reset_keys, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
