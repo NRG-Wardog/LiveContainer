@@ -5916,7 +5916,7 @@ enum V3AuthTerminalFailureActionPolicy {
         case .beginNewSignIn(_) where kind == "signInRefusedBeforePassword":
             return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
         case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
-            return "Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too."
+            return "Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":
@@ -13945,6 +13945,8 @@ final class V3AuthStore: ObservableObject {
     @Published private(set) var timeoutDiagnosticFailure: [String: Any]?
     @Published var attempts = 0
     @Published private(set) var diagnosticProviderResults: [V3DiagnosticProviderResult] = []
+    // V3_REMOTE_IDENTITY_RETRY_V1: progress only. The service owns the attempts and their limits.
+    @Published private(set) var tryingNewIdentity = false
     @Published private(set) var revision = 0
     @Published var message = ""
     @Published private(set) var currentAttemptFailure = V3AuthAttemptFailureNotice()
@@ -14113,6 +14115,7 @@ final class V3AuthStore: ObservableObject {
         pendingAuthenticationReadinessAttemptSequence = V3AuthReadinessRefreshEvent.nextAttemptSequence()
         attempts = 0
         diagnosticProviderResults = []
+        tryingNewIdentity = false
         revision = 0
         state = "working"
         message = ""
@@ -14171,6 +14174,7 @@ final class V3AuthStore: ObservableObject {
         session = requestedSession
         attempts = 0
         diagnosticProviderResults = []
+        tryingNewIdentity = false
         revision = 0
         state = "working"
         message = ""
@@ -15123,6 +15127,7 @@ final class V3AuthStore: ObservableObject {
         if replyBelongsToCurrentSession {
             diagnosticProviderResults = V3DiagnosticProviderResult.parse(reply["diagnosticProviderResults"],
                 terminal: ["completed", "authenticatedProvisioningIncomplete", "failed", "timedOut", "promptExpired", "cancelled"].contains(replyState))
+            tryingNewIdentity = replyState == "working" && V3ServiceBridge.strictBool(reply["tryingNewIdentity"]) == true
         }
         let isTerminal = ["completed", "authenticatedProvisioningIncomplete", "failed",
                           "timedOut", "promptExpired", "cancelled"].contains(replyState)
@@ -15270,7 +15275,7 @@ final class V3AuthStore: ObservableObject {
         case "invalidCode": return "The verification code was not accepted. Enter a new code and try again."
         case "rateLimited": return "Too many authentication attempts. Apple is temporarily rate-limiting requests. Wait before trying again."
         case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."
-        case "anisetteIdentityRefused": return "Apple refused this Anisette identity before checking your account or password."
+        case "anisetteIdentityRefused": return "Apple turned this sign-in away before checking your account or password."
         case "serviceUnavailable": return "Apple's authentication service did not return a valid response. Try again later."
         case "anisetteIdentityStateInvalid": return LCAnisettePairError.safeMessage
         case "anisetteFailure", "anisette": return "Authentication could not obtain valid Anisette data."
@@ -15507,6 +15512,7 @@ struct V3SignInView: View {
     @EnvironmentObject private var status: V3SideStoreStatusStore
     @EnvironmentObject private var sharedModel: SharedModel
     @StateObject private var auth = V3AuthStore()
+    @State private var idleTimerWasDisabled = false
     @State private var confirmPendingCertificateActivation = false
     @State private var didPrepareSignIn = false
     @State private var isPreparingSignIn = true
@@ -15593,6 +15599,17 @@ struct V3SignInView: View {
                 Spacer()
                 V3LocalizedText(statusText).foregroundColor(.secondary)
             }
+        }
+        if auth.tryingNewIdentity && auth.state == "working" && !auth.isCancelling {
+            V3LocalizedText("Apple turned the first try away. The app keeps trying by itself. This can take a few minutes; keep the app open.")
+                .font(.footnote).foregroundColor(.secondary)
+                .accessibilityIdentifier("signin.trying-new-identity")
+                // Nobody touches the screen while waiting, and a locked phone ends the sign-in.
+                .onAppear {
+                    idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
+                    UIApplication.shared.isIdleTimerDisabled = true
+                }
+                .onDisappear { UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled }
         }
         if auth.isSignedIn {
             HStack {
