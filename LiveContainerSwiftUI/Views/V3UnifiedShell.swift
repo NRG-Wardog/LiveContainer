@@ -15512,7 +15512,6 @@ struct V3SignInView: View {
     @EnvironmentObject private var status: V3SideStoreStatusStore
     @EnvironmentObject private var sharedModel: SharedModel
     @StateObject private var auth = V3AuthStore()
-    @State private var idleTimerWasDisabled = false
     @State private var confirmPendingCertificateActivation = false
     @State private var didPrepareSignIn = false
     @State private var isPreparingSignIn = true
@@ -15601,15 +15600,7 @@ struct V3SignInView: View {
             }
         }
         if auth.tryingNewIdentity && auth.state == "working" && !auth.isCancelling {
-            V3LocalizedText("Apple turned the first try away. The app keeps trying by itself. This can take a few minutes; keep the app open.")
-                .font(.footnote).foregroundColor(.secondary)
-                .accessibilityIdentifier("signin.trying-new-identity")
-                // Nobody touches the screen while waiting, and a locked phone ends the sign-in.
-                .onAppear {
-                    idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
-                    UIApplication.shared.isIdleTimerDisabled = true
-                }
-                .onDisappear { UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled }
+            V3SignInKeepsTryingNotice()
         }
         if auth.isSignedIn {
             HStack {
@@ -16007,6 +15998,22 @@ struct V3SignInView: View {
             sharedModel.selectedTab = .settings
             sharedModel.deepLink = URL(string: "livecontainer://jitless-setup")
         }
+    }
+}
+
+// V3_REMOTE_IDENTITY_RETRY_V1: shown only while the service keeps trying. Nobody touches
+// the screen meanwhile, and a locked phone ends the sign-in, so the screen stays on.
+struct V3SignInKeepsTryingNotice: View {
+    @State private var idleTimerWasDisabled = false
+    var body: some View {
+        V3LocalizedText("Apple turned the first try away. The app keeps trying by itself. This can take a few minutes; keep the app open.")
+            .font(.footnote).foregroundColor(.secondary)
+            .accessibilityIdentifier("signin.trying-new-identity")
+            .onAppear {
+                idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
+                UIApplication.shared.isIdleTimerDisabled = true
+            }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled }
     }
 }
 
