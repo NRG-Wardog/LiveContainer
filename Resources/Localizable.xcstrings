@@ -6315,6 +6315,146 @@
         }
       }
     },
+    "Apple refused this sign-in before checking your password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple refused this sign-in before checking your password."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple דחתה את הכניסה הזו לפני שבדקה את הסיסמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 在检查密码之前就拒绝了此次登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 在檢查密碼之前就拒絕了此次登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple отклонила этот вход до проверки пароля."
+          }
+        }
+      }
+    },
+    "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק שאין שגיאת הקלדה בכתובת ה-Apple ID, ואז להתחיל כניסה חדשה אחת. אם הכתובת נכונה, אין להמשיך לנסות: סיסמה חדשה או ניסיונות נוספים לא יעזרו ועלולים לנעול את החשבון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查 Apple ID 地址是否有拼写错误，然后只开始一次新的登录。如果地址正确，请不要继续尝试：更换密码或多次尝试都没有帮助，还可能导致账户被锁定。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查 Apple ID 位址是否有拼寫錯誤，然後只開始一次新的登入。如果位址正確，請不要繼續嘗試：更換密碼或多次嘗試都沒有幫助，還可能導致帳號被鎖定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте адрес Apple ID на опечатки, затем начните один новый вход. Если адрес верный, не продолжайте попытки: новый пароль или повторные попытки не помогут и могут привести к блокировке учётной записи."
+          }
+        }
+      }
+    },
+    "Apple refused this Anisette identity before checking your account or password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple refused this Anisette identity before checking your account or password."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple דחתה את זהות ה-Anisette הזו לפני שבדקה את החשבון או הסיסמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 在检查账户或密码之前就拒绝了此 Anisette 身份。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 在檢查帳號或密碼之前就拒絕了此 Anisette 身分。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple отклонила эту идентичность Anisette до проверки учётной записи или пароля."
+          }
+        }
+      }
+    },
+    "Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניסיון נוסף עם אותה זהות ייתן אותה תשובה. יש לבחור באפשרות ה-Anisette האחרת, או לאפס את זהות ה-Remote Mac במסך Anisette Servers, ואז להתחיל כניסה חדשה אחת. Apple עלולה לדחות גם זהות חדשה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用同一身份重试会得到相同的结果。请选择另一个 Anisette 选项，或在 Anisette Servers 页面重置 Remote Mac 身份，然后只开始一次新的登录。Apple 也可能拒绝新的身份。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用同一身分重試會得到相同的結果。請選擇另一個 Anisette 選項，或在 Anisette Servers 頁面重設 Remote Mac 身分，然後只開始一次新的登入。Apple 也可能拒絕新的身分。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторная попытка с той же идентичностью даст тот же ответ. Выберите другой вариант Anisette или сбросьте идентичность Remote Mac на экране Anisette Servers, затем начните один новый вход. Apple может отклонить и новую идентичность."
+          }
+        }
+      }
+    },
     "Apple is limiting sign-in attempts. Wait before starting a new sign-in.": {
       "extractionState": "manual",
       "localizations": {

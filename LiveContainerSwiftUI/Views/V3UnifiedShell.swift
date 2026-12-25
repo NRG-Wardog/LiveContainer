@@ -5786,6 +5786,8 @@ enum V3AuthFailureDiagnosticsPolicy {
         case "remoteIdentityStorageUnverified": kindToken = "A14"
         case "remoteIdentityStateChanged": kindToken = "A15"
         case "remoteIdentityManualSignInRequired": kindToken = "A16"
+        case "signInRefusedBeforePassword": kindToken = "A17"
+        case "anisetteIdentityRefused": kindToken = "A18"
         default: kindToken = "A00"
         }
         return failureCode + "-" + kindToken
@@ -5885,7 +5887,8 @@ enum V3AuthTerminalFailureActionPolicy {
         }
         if retryable == false { return .blocked }
         switch kind {
-        case "rateLimited": return .beginNewSignIn(title: "Start New Sign-In")
+        case "rateLimited", "signInRefusedBeforePassword", "anisetteIdentityRefused":
+            return .beginNewSignIn(title: "Start New Sign-In")
         case "invalidCredentials": return .beginNewSignIn(title: "Check Password and Start New Sign-In")
         case "invalidCode": return .beginNewSignIn(title: "Start New Sign-In to Enter a New Code")
         case "serviceUnavailable", "anisette", "anisetteFailure", "network", "networkFailure":
@@ -5910,6 +5913,10 @@ enum V3AuthTerminalFailureActionPolicy {
             return "This failure is not marked safe to retry. Resolve the displayed prerequisite and review Diagnostics."
         case .beginNewSignIn(_) where kind == "rateLimited":
             return "Apple is limiting sign-in attempts. Wait before starting a new sign-in."
+        case .beginNewSignIn(_) where kind == "signInRefusedBeforePassword":
+            return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
+        case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
+            return "Trying again with the same identity gives the same answer. Choose the other Anisette option, or reset the Remote Mac identity on the Anisette Servers screen, then start one new sign-in. Apple can refuse a new identity too."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":
@@ -15262,6 +15269,8 @@ final class V3AuthStore: ObservableObject {
         case "appSpecificPasswordRequired": return "Apple requires an app-specific password for this authentication path."
         case "invalidCode": return "The verification code was not accepted. Enter a new code and try again."
         case "rateLimited": return "Too many authentication attempts. Apple is temporarily rate-limiting requests. Wait before trying again."
+        case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."
+        case "anisetteIdentityRefused": return "Apple refused this Anisette identity before checking your account or password."
         case "serviceUnavailable": return "Apple's authentication service did not return a valid response. Try again later."
         case "anisetteIdentityStateInvalid": return LCAnisettePairError.safeMessage
         case "anisetteFailure", "anisette": return "Authentication could not obtain valid Anisette data."
