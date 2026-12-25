@@ -4348,6 +4348,10 @@ struct V3OperationFailureDetails {
         // A dispatched mutation whose outcome is not proven must reconcile
         // against authoritative state before any retry.
         if requiresReconciliation { return .blocked }
+        // Nothing reached the device, and Retry connects the VPN first.
+        if installContext?.retry == .notRequired, ["noVPN", "invalidVPN"].contains(readinessKind ?? "") {
+            return .allowed
+        }
         if let installContext {
             switch installContext.recovery {
             case .checkConnection, .rebuildPackage, .reviewProvisioning, .reviewSigning:
@@ -4431,7 +4435,7 @@ struct V3OperationFailureDetails {
 
     var recommendedAction: String {
         switch readinessKind {
-        case "noVPN": return "LocalDevVPN is not connected. Connect the VPN before refreshing."
+        case "noVPN": return "LocalDevVPN is not connected. Turn it on, then try again."
         case "invalidVPN": return "Check the LocalDevVPN connection and its SideStore peer configuration, then retry."
         case "noDevice": return "The device connection is not ready. Check the pairing and LocalDevVPN, then retry."
         default: break
@@ -12309,11 +12313,15 @@ struct V3OperationSheet: View {
     @State private var reconciliationReadbackGeneration: UInt64 = 0
     @State private var reconciliationGeneration: UInt64 = 0
     @State private var reconciling = false
+    // V3_INSTALL_VPN_RECOVERY_V1: one LocalDevVPN handoff for each tap.
+    @State private var vpnActivationAttempted = false
+    @State private var connectingVPN = false
+    @State private var vpnTask: Task<Void, Never>?
     private var retryAllowed: Bool {
         guard request.operation != "legacyReplacement", !retryBlocked, !profileMutationObserved else { return false }
         // A readback is evidence about one session; it never authorizes a retry
         // while a reconciliation is still in flight.
-        guard !reconciling else { return false }
+        guard !reconciling, !connectingVPN else { return false }
         if let reconciliationReadback {
             // Only a current, settled terminal readback for the exact session
             // this sheet owns reopens a new attempt. Completed and unsettled
@@ -12447,14 +12455,14 @@ struct V3OperationSheet: View {
                                 Button(LocalizedStringKey(action)) { openRecoveryDestination(destination) }
                             }
                             if retryAllowed {
-                                Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retry() }
+                                Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
                                     .buttonStyle(.borderedProminent)
                                     .disabled(isTransitioning)
                             }
                         }
                     } else if retryAllowed {
                         Section("What you can do") {
-                            Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retry() }
+                            Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
                                 .buttonStyle(.borderedProminent)
                                 .disabled(isTransitioning)
                         }
@@ -12517,6 +12525,7 @@ struct V3OperationSheet: View {
             start()
         }
         .onDisappear {
+            vpnTask?.cancel()
             if !isDismissing {
                 isDismissing = true
                 let oldTask = task
@@ -12572,6 +12581,7 @@ struct V3OperationSheet: View {
         case "awaitingPrompt": return "Needs your input"
         case "promptExpired": return "Verification expired"
         case "timedOut": return "Sign-in timed out"
+        case "failed" where connectingVPN: return "Opening LocalDevVPN…"
         case "failed": return "Failed"
         case "cancelled": return "Cancelled"
         case "requiresSource": return "Source required"
@@ -12988,6 +12998,15 @@ struct V3OperationSheet: View {
                 (outcomeUnknown ? " backend_settled=\(backendSettled == true ? "yes" : "no") outcome=unknown" : "")
             recoveryDestination = failureContext.currentFailure?.recoveryDestination
             if !outcomeUnknown { recordRefresh("failed", message) }
+            if !retryBlocked, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(
+                failure: failure, requestOperation: request.operation, sessionID: sessionID,
+                backendSettled: backendSettled, outcomeUnknown: outcomeUnknown,
+                activationAlreadyAttempted: vpnActivationAttempted,
+                cancellationRequested: userRequestedCancellation,
+                activeRefreshRunID: LiveContainerAutoRefreshScheduler.defaults.string(
+                    forKey: LiveContainerAutoRefreshScheduler.activeRunKey)) {
+                connectVPNAndRetry(generation: generation, sessionID: sessionID)
+            }
         default: break
         }
     }
@@ -13110,6 +13129,37 @@ struct V3OperationSheet: View {
             whatToDo = details.recommendedAction
             technicalDetails = details.technical
             recoveryDestination = details.recoveryDestination
+        }
+    }
+    private func retryFromButton() {
+        vpnActivationAttempted = false
+        retry()
+    }
+    /// Refresh's LocalDevVPN step for an install that never started. Returning
+    /// from the VPN app proves nothing: the new attempt checks readiness again.
+    private func connectVPNAndRetry(generation: UUID, sessionID: String) {
+        vpnActivationAttempted = true
+        connectingVPN = true
+        let failureAdvice = whatToDo
+        whatToDo = "The installation starts again when you return with LocalDevVPN connected."
+        let ownsAttempt: @MainActor () -> Bool = {
+            connectingVPN && !isDismissing && state == "failed" &&
+                attempt.owns(generation: generation, sessionID: sessionID)
+        }
+        vpnTask = Task { @MainActor in
+            do {
+                try await LiveContainerNetworkPreflight.enableInForeground(runID: sessionID, resumesRefresh: false)
+                try await LiveContainerNetworkPreflight.settleAfterActivation(ownsRun: ownsAttempt)
+                guard ownsAttempt() else { connectingVPN = false; return }
+                connectingVPN = false
+                retry()
+            } catch {
+                let stillOwned = ownsAttempt()
+                connectingVPN = false
+                guard stillOwned else { return }
+                whatToDo = error is CancellationError ? failureAdvice
+                    : LiveContainerVPNInstallRecoveryPolicy.advice(error)
+            }
         }
     }
     private func retry() {

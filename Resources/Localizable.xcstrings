@@ -106324,6 +106324,531 @@
           }
         }
       }
+    },
+    "LocalDevVPN is not connected. Turn it on, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN is not connected. Turn it on, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN אינו מחובר. יש להפעיל אותו ולנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 未连接。请打开它，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN 未連線。請開啟它，然後重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LocalDevVPN не подключён. Включите его и повторите попытку."
+          }
+        }
+      }
+    },
+    "The installation starts again when you return with LocalDevVPN connected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The installation starts again when you return with LocalDevVPN connected."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקנה תתחיל שוב כשתחזרו לכאן ו-LocalDevVPN מחובר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 LocalDevVPN 并返回此处后，安装会重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線 LocalDevVPN 並返回此處後，安裝會重新開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установка начнётся снова, когда вы вернётесь с подключённым LocalDevVPN."
+          }
+        }
+      }
+    },
+    "SideStore could not find a usable local VPN connection, so the installation did not start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not find a usable local VPN connection, so the installation did not start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא מצא חיבור VPN מקומי שניתן להשתמש בו, ולכן ההתקנה לא התחילה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未找到可用的本地 VPN 连接，因此安装未开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未找到可用的本機 VPN 連線，因此安裝未開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не обнаружил пригодного локального VPN-подключения, поэтому установка не началась."
+          }
+        }
+      }
+    },
+    "SideStore could not validate the local VPN connection, so the installation did not start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not validate the local VPN connection, so the installation did not start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאמת את חיבור ה-VPN המקומי, ולכן ההתקנה לא התחילה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法验证本地 VPN 连接，因此安装未开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法驗證本機 VPN 連線，因此安裝未開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не смог проверить локальное VPN-подключение, поэтому установка не началась."
+          }
+        }
+      }
+    },
+    "Check the LocalDevVPN connection and its SideStore peer configuration, then retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the LocalDevVPN connection and its SideStore peer configuration, then retry."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את חיבור LocalDevVPN ואת הגדרת העמית (peer) של SideStore, ולאחר מכן לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查 LocalDevVPN 连接及其 SideStore 对端配置，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查 LocalDevVPN 連線及其 SideStore 對端設定，然後重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение LocalDevVPN и настройку узла (peer) SideStore, затем повторите попытку."
+          }
+        }
+      }
+    },
+    "The device connection is not ready. Check the pairing and LocalDevVPN, then retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device connection is not ready. Check the pairing and LocalDevVPN, then retry."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור למכשיר אינו מוכן. יש לבדוק את הצימוד ואת LocalDevVPN, ולאחר מכן לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备连接尚未就绪。请检查配对和 LocalDevVPN，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置連線尚未就緒。請檢查配對和 LocalDevVPN，然後重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение к устройству не готово. Проверьте сопряжение и LocalDevVPN, затем повторите попытку."
+          }
+        }
+      }
+    },
+    "Check the app on the device, then reconcile this operation before trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the app on the device, then reconcile this operation before trying again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את היישום במכשיר, ולאחר מכן להתאים את מצב הפעולה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查设备上的应用，然后核对此操作的状态，再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查裝置上的應用程式，然後核對此操作的狀態，再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте приложение на устройстве, затем сверьте состояние этой операции, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The operation completed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The operation completed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעולה הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作已完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作已完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операция завершена."
+          }
+        }
+      }
+    },
+    "The operation ended without completing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The operation ended without completing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעולה הסתיימה מבלי שהושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作已结束，但未完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作已結束，但未完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операция прекратилась, не завершившись."
+          }
+        }
+      }
+    },
+    "The operation result is still uncertain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The operation result is still uncertain."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תוצאת הפעולה עדיין אינה ודאית."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作结果仍不确定。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作結果仍不確定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат операции всё ещё не определён."
+          }
+        }
+      }
+    },
+    "No authoritative result was retained.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No authoritative result was retained."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא נשמרה תוצאה מוסמכת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未保留权威结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未保留權威結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Достоверный результат не сохранился."
+          }
+        }
+      }
+    },
+    "The readback shows this operation completed. Do not run it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The readback shows this operation completed. Do not run it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבדיקה החוזרת מראה שהפעולה הושלמה. אין להפעיל אותה שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回读结果显示此操作已完成。请勿再次运行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回讀結果顯示此操作已完成。請勿再次執行。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторная проверка показывает, что операция завершена. Не запускайте её снова."
+          }
+        }
+      }
+    },
+    "The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבדיקה החוזרת מראה שהפעולה הסתיימה ושהשירות סיים את הטיפול בה. יש לבדוק את היישום, ולאחר מכן להתחיל ניסיון חדש במידת הצורך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回读结果显示此操作已结束，且后端已完成处理。请检查应用，如有需要再重新尝试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回讀結果顯示此操作已結束，且後端已完成處理。請檢查應用程式，如有需要再重新嘗試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторная проверка показывает, что операция прекратилась и служба закончила её обработку. Проверьте приложение и при необходимости начните новую попытку."
+          }
+        }
+      }
+    },
+    "The readback could not prove the operation ended. It may still be running, so Retry remains closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The readback could not prove the operation ended. It may still be running, so Retry remains closed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבדיקה החוזרת לא הוכיחה שהפעולה הסתיימה. ייתכן שהיא עדיין מתבצעת, ולכן הניסיון החוזר נותר חסום."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回读结果无法证明操作已结束。它可能仍在运行，因此“重试”保持关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回讀結果無法證明操作已結束。它可能仍在執行，因此「重試」保持關閉。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторная проверка не подтвердила, что операция прекратилась. Возможно, она ещё выполняется, поэтому повтор недоступен."
+          }
+        }
+      }
+    },
+    "Check the app on the device before starting another operation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the app on the device before starting another operation."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את היישום במכשיר לפני התחלת פעולה נוספת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始其他操作前，请检查设备上的应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始其他操作前，請檢查裝置上的應用程式。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте приложение на устройстве перед запуском другой операции."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

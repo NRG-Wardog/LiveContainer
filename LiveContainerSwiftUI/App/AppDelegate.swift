@@ -315,8 +315,13 @@ enum LiveContainerVPNRefreshRecoveryPolicy {
               failure.stage == .command, failure.code == .failed,
               failure.sourceStep == .refreshReadiness, failure.safeCause == nil,
               failure.retryable != false else { return false }
-        let kind = failure.signingContext["refresh_failure_kind"]
-        let reason = failure.signingContext["refresh_readiness_reason"]
+        return namesMissingVPN(failure.signingContext)
+    }
+
+    /// The finite readiness observations that connecting LocalDevVPN can resolve.
+    static func namesMissingVPN(_ context: [String: String]) -> Bool {
+        let kind = context["refresh_failure_kind"]
+        let reason = context["refresh_readiness_reason"]
         return (kind == "noVPN" && reason == "vpnUnavailable") ||
             (kind == "invalidVPN" && reason == "peerProbeFailed") ||
             (kind == "noDevice" && reason == "peerAddressUnavailable")
@@ -371,6 +376,43 @@ enum LiveContainerVPNRefreshRecoveryPolicy {
             // Deliberately outside a retry loop. A second failure is final for
             // this attempt, regardless of whether it still describes the VPN.
             try await attempt()
+        }
+    }
+}
+
+// V3_INSTALL_VPN_RECOVERY_V1: an install that stopped at the device readiness
+// check gets the refresh VPN step: one activation, then one new attempt.
+enum LiveContainerVPNInstallRecoveryPolicy {
+    static let operations: Set<String> = ["install", "installURL", "installSharedIPA", "update"]
+
+    static func permitsRecovery(failure: CombinedFailure, requestOperation: String, sessionID: String,
+                                backendSettled: Bool?, outcomeUnknown: Bool,
+                                activationAlreadyAttempted: Bool, cancellationRequested: Bool,
+                                activeRefreshRunID: String?) -> Bool {
+        guard operations.contains(requestOperation), ["install", "update"].contains(failure.operation),
+              !activationAlreadyAttempted, !cancellationRequested,
+              // Never leave the app while a refresh owns the device.
+              (activeRefreshRunID ?? "").isEmpty,
+              backendSettled == true, !outcomeUnknown,
+              failure.correlationID == sessionID,
+              failure.stage == .command, failure.code == .failed,
+              failure.sourceStep == .refreshReadiness, failure.safeCause == nil,
+              failure.retryable != false,
+              // This evidence is only valid when no mutation was admitted.
+              failure.installContext?.retry == .notRequired else { return false }
+        return LiveContainerVPNRefreshRecoveryPolicy.namesMissingVPN(failure.signingContext)
+    }
+
+    static func advice(_ error: Error) -> String {
+        let native = error as NSError
+        guard native.domain == "LiveContainerRefresh.Network" else {
+            return "LocalDevVPN is not connected. Turn it on, then try again."
+        }
+        switch native.code {
+        case 1: return "Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry."
+        case 3: return "LiveContainer could not open LocalDevVPN. Install/open it, enable the connection, then retry."
+        case 4: return "LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it."
+        default: return "LocalDevVPN is not connected. Turn it on, then try again."
         }
     }
 }
@@ -613,7 +655,9 @@ enum LiveContainerNetworkPreflight {
                          runID: runID)
     }
 
-    static func enableInForeground(runID: String) async throws {
+    /// `resumesRefresh` stores the marker that starts a refresh when the host is
+    /// relaunched during the handoff. An install must never leave one behind.
+    static func enableInForeground(runID: String, resumesRefresh: Bool = true) async throws {
         try Task.checkCancellation()
         guard UUID(uuidString: runID)?.uuidString == runID else { throw CancellationError() }
         recordActivation(LiveContainerVPNActivationEvidence.foregroundRequested(), runID: runID)
@@ -630,7 +674,7 @@ enum LiveContainerNetworkPreflight {
         guard let marker = LiveContainerVPNReturnMarkerPolicy.marker(runID: runID, requestedAt: Date()) else {
             throw CancellationError()
         }
-        defaults.set(marker, forKey: pendingKey)
+        if resumesRefresh { defaults.set(marker, forKey: pendingKey) }
         var observers: [NSObjectProtocol] = []
         var timeout: DispatchWorkItem?
         let waiter = LiveContainerVPNActivationWaiter(runID: runID) { ownerRunID, _ in

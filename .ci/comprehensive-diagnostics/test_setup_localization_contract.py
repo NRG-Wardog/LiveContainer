@@ -543,7 +543,33 @@ def check(root, baseline, output):
     actual_route_keys.update(re.findall(r'Text\("(Anisette Servers counts [^"]+)"\)', s['ui']))
     assert actual_route_keys == route_keys
     assert not g.catalog_missing(route_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys
+    # Advice and readback text is shown through the prose lookup, which replaces
+    # an unregistered sentence with "Some details are unavailable".
+    vpn_install_keys = {
+        'LocalDevVPN is not connected. Turn it on, then try again.',
+        'The installation starts again when you return with LocalDevVPN connected.',
+        'SideStore could not find a usable local VPN connection, so the installation did not start.',
+        'SideStore could not validate the local VPN connection, so the installation did not start.',
+        'Check the LocalDevVPN connection and its SideStore peer configuration, then retry.',
+        'The device connection is not ready. Check the pairing and LocalDevVPN, then retry.',
+        'Check the app on the device, then reconcile this operation before trying again.',
+        'The operation completed.', 'The operation ended without completing.',
+        'The operation result is still uncertain.', 'No authoritative result was retained.',
+        'The readback shows this operation completed. Do not run it again.',
+        'The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.',
+        'The readback could not prove the operation ended. It may still be running, so Retry remains closed.',
+        'Check the app on the device before starting another operation.',
+    }
+    advice = g.block(s['ui'], 'struct V3OperationFailureDetails {')
+    advice = g.block(advice, 'var recommendedAction: String {')
+    readback = g.block(s['ui'], 'enum V3OperationReconciliationPolicy {')
+    readiness = g.block(s['identity_diagnostics'], 'private var installReadinessVPNMessage: String? {')
+    handoff = g.block(s['ui'], 'private func connectVPNAndRetry(')
+    shown = set(re.findall(r'return (?:[A-Za-z]+ \?\? )?"([^"\\]* [^"\\]*)"', advice + readback + readiness))
+    shown.update(re.findall(r'whatToDo = "([^"\\]+)"', handoff))
+    assert vpn_install_keys <= shown, vpn_install_keys - shown
+    assert not g.catalog_missing(shown, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
