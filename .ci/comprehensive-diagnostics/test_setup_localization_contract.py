@@ -501,6 +501,8 @@ def check(root, baseline, output):
         'Check the connection and try again later. If it keeps failing, reset the Remote Mac identity on the Anisette Servers screen, then sign out and sign in again. Your certificates and pairing file are kept.',
         'SideStore could not get the Anisette data it needs to reach Apple. This is not a certificate validation result.',
         'Open Account & Signing, check the Anisette settings and sign in again. Your certificates and pairing file are kept.',
+        'The Anisette server no longer accepts the identity saved on this iPhone.',
+        'Open Anisette Servers, tap Reset Remote Mac Identity, then sign out and sign in again. Your certificates and pairing file are kept.',
     }
     session_data_producers = (g.block(s['identity_diagnostics'], 'static func remoteAnisetteMessage(')
         + g.block(s['identity_diagnostics'], 'static func remoteAnisetteRecovery('))
@@ -528,7 +530,20 @@ def check(root, baseline, output):
     assert identity_reset_section.count('await remote("anisetteRemoteReset")') == 1
     assert 'Button("Reset Identity", role: .destructive)' in identity_reset_section
     assert not g.catalog_missing(identity_reset_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys
+    # A rejected identity opens the screen that resets it, and Health names the
+    # source sign-in uses. Every string is bound to its producer.
+    route_keys = {
+        'Open Anisette Servers', 'Sign-in Anisette', 'Remote Mac, saved identity (checked only when used)',
+        'Sign-in required', 'On this iPhone', 'Not set up', 'Not available',
+        'Anisette Servers counts an optional server list that Remote Mac sign-in does not use.',
+    }
+    actual_route_keys = set(re.findall(r'return "([^"]+)"', g.block(s['ui'], 'enum V3SignInAnisettePresentation {')))
+    actual_route_keys.update(re.findall(r'case (?:\.openAnisetteServers|"anisette"): return "(Open [^"]+)"', s['ui']))
+    actual_route_keys.update(re.findall(r'result\.append\(\("(Sign-in Anisette)",', s['ui']))
+    actual_route_keys.update(re.findall(r'Text\("(Anisette Servers counts [^"]+)"\)', s['ui']))
+    assert actual_route_keys == route_keys
+    assert not g.catalog_missing(route_keys, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

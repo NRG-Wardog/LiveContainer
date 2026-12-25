@@ -3030,6 +3030,7 @@ enum V3IssueAction: String, Equatable, CaseIterable {
     case reloadStatus
     case openCertificates
     case openAccount
+    case openAnisetteServers
     case showPairingSetup
     case openConnectionCheck
     case chooseIPA
@@ -3044,6 +3045,7 @@ enum V3IssueAction: String, Equatable, CaseIterable {
         case .reloadStatus: return "Reload Status"
         case .openCertificates: return "Open Certificates"
         case .openAccount: return "Open Account & Signing"
+        case .openAnisetteServers: return "Open Anisette Servers"
         case .showPairingSetup: return "Show Pairing Setup"
         case .openConnectionCheck: return "Open Connection Settings"
         case .chooseIPA: return "Choose IPA Again"
@@ -3058,6 +3060,7 @@ enum V3IssueAction: String, Equatable, CaseIterable {
         switch self {
         case .openCertificates: return "certificates"
         case .openAccount: return "signIn"
+        case .openAnisetteServers: return "anisette"
         case .showPairingSetup: return "pairing"
         case .openConnectionCheck: return "connection"
         case .chooseIPA: return "ipa"
@@ -3267,7 +3270,8 @@ struct V3UserFacingIssue: Equatable {
     /// numeric code or by the mere fact that a request failed.
     static func make(operation: String, stage: String, code: String,
                      safeCause: String?, sourceStep: String?, retryable: Bool?,
-                     whatHappened: String, whatToDo: String, technicalDetails: String) -> V3UserFacingIssue {
+                     whatHappened: String, whatToDo: String, technicalDetails: String,
+                     typedError: String? = nil) -> V3UserFacingIssue {
         let anisetteNetworkFailure = operation.lowercased().hasPrefix("anisette") &&
             [CombinedFailure.SafeCause.networkConnectionLost.rawValue,
              CombinedFailure.SafeCause.networkTimedOut.rawValue,
@@ -3279,6 +3283,9 @@ struct V3UserFacingIssue: Equatable {
             // upstream caller labels the boundary as `.network`. Do not let
             // the generic stage fallback send it to LocalDevVPN settings.
             if anisetteNetworkFailure || anisetteServerUnavailable { return nil }
+            // V3_REMOTE_REPROVISION_ROUTE_V1: signing in again with a rejected
+            // identity fails the same way, so open the screen that resets it.
+            if typedError == "anisetteRemoteReprovisionRequired" { return "anisette" }
             if safeCause == CombinedFailure.SafeCause.pairingRequired.rawValue ||
                safeCause == CombinedFailure.SafeCause.invalidPairingFile.rawValue { return "pairing" }
             // A refresh-readiness failure stopped before any mutation; the
@@ -3360,6 +3367,7 @@ struct V3UserFacingIssue: Equatable {
                 if stage == CombinedFailure.Stage.serviceReadiness.rawValue { return .openSources }
                 return .retrySource
             case "setup": return .openSetup
+            case "anisette": return .openAnisetteServers
             // Reloading a snapshot does not retry the failed mutation. Send the
             // user to the connection settings that can resolve this evidence.
             case "connection": return .openConnectionCheck
@@ -3401,7 +3409,8 @@ struct V3UserFacingIssue: Equatable {
         make(operation: failure.operation, stage: failure.stage.rawValue, code: failure.code.rawValue,
              safeCause: failure.safeCause?.rawValue, sourceStep: failure.sourceStep?.rawValue,
              retryable: failure.retryable, whatHappened: failure.safeMessage,
-             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails)
+             whatToDo: failure.recovery, technicalDetails: failure.technicalDetails,
+             typedError: failure.signingContext["typed_error"])
     }
 
     /// One-line summary, kept short enough for a copyable alert body.
@@ -4295,8 +4304,15 @@ struct V3OperationFailureDetails {
     // V3_INSTALL_EVIDENCE_WIRE_V1: bounded install boundary and mutation
     // lifecycle, decoded from the service reply.
     let installContext: V3InstallEvidence?
+    // V3_REMOTE_ANISETTE_ACTION_V1: an Anisette server failure is not a missing
+    // account step. Its own recovery is the recommended action.
+    let providerRecovery: String?
+    let identityRejected: Bool
 
     init(_ failure: CombinedFailure) {
+        let typedError = failure.signingContext["typed_error"]
+        providerRecovery = typedError?.hasPrefix("anisetteRemote") == true ? failure.recovery : nil
+        identityRejected = typedError == "anisetteRemoteReprovisionRequired"
         operation = failure.operation
         stage = failure.stage.rawValue
         code = failure.code.rawValue
@@ -4343,6 +4359,7 @@ struct V3OperationFailureDetails {
         // A readiness failure stopped before any mutation; the prerequisite must
         // be fixed first, and retrying blindly cannot help.
         if readinessKind != nil { return .prerequisite }
+        if identityRejected { return .prerequisite }
         if stage == CombinedFailure.Stage.authentication.rawValue ||
            stage == CombinedFailure.Stage.filePreparation.rawValue ||
            safeCause == CombinedFailure.SafeCause.certificateUnavailable.rawValue ||
@@ -4367,6 +4384,7 @@ struct V3OperationFailureDetails {
         }
         if safeCause == CombinedFailure.SafeCause.pairingRequired.rawValue ||
            safeCause == CombinedFailure.SafeCause.invalidPairingFile.rawValue { return "pairing" }
+        if identityRejected { return "anisette" }
         if safeCause == CombinedFailure.SafeCause.authResponseCapacityUnavailable.rawValue { return "signIn" }
         if stage == CombinedFailure.Stage.authentication.rawValue { return "signIn" }
         if stage == CombinedFailure.Stage.filePreparation.rawValue { return "ipa" }
@@ -4401,6 +4419,7 @@ struct V3OperationFailureDetails {
     var recoveryActionTitle: String? {
         switch recoveryDestination {
         case "signIn": return "Open Account & Signing"
+        case "anisette": return "Open Anisette Servers"
         case "ipa": return "Choose IPA Again"
         case "certificates": return "Open Certificates"
         case "connection": return "Open Connection Settings"
@@ -4481,7 +4500,8 @@ struct V3OperationFailureDetails {
         default: break
         }
         switch recoveryDestination {
-        case "signIn": return "Open Account & Signing and complete the required account step."
+        case "signIn": return providerRecovery ?? "Open Account & Signing and complete the required account step."
+        case "anisette": return providerRecovery ?? whatToDo
         case "ipa": return "Choose the IPA again so SideStore can stage a fresh copy."
         case "certificates": return "Open Certificates and review the active certificate and provisioning profile."
         case "setup": return "Open Health Check / Connection and restore the required connection."
@@ -8184,6 +8204,10 @@ struct V3UnifiedTabs: View {
             NavigationView { V3ConnectionView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
         }
+        .sheet(isPresented: $status.anisettePresented) {
+            NavigationView { V3AnisetteView().environmentObject(status) }
+                .navigationViewStyle(StackNavigationViewStyle())
+        }
         .sheet(isPresented: $status.certificatesPresented) {
             NavigationView { V3CertificatesView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
@@ -8224,6 +8248,7 @@ struct V3UnifiedTabs: View {
         status.operationRecoveryDestination = nil
         switch destination {
         case "signIn": status.signInPresented = true
+        case "anisette": status.anisettePresented = true
         case "certificates": status.certificatesPresented = true
         case "ipa": status.beginInstallPicker()
         case "sources": sharedModel.selectedTab = .sources
@@ -9035,6 +9060,7 @@ struct V3RefreshAllButton: View {
     private func openFailureRecovery(_ destination: String) {
         switch destination {
         case "signIn": status.signInPresented = true
+        case "anisette": status.anisettePresented = true
         case "certificates": status.certificatesPresented = true
         case "ipa": status.beginInstallPicker()
         case "setup": status.setupPresented = true
@@ -9633,6 +9659,7 @@ final class V3SideStoreStatusStore: ObservableObject {
         guard let destination = issue?.recoveryDestination else { return }
         switch destination {
         case "signIn": signInPresented = true
+        case "anisette": anisettePresented = true
         case "certificates": certificatesPresented = true
         case "ipa": beginInstallPicker()
         case "setup": setupPresented = true
@@ -9699,6 +9726,7 @@ final class V3SideStoreStatusStore: ObservableObject {
     @Published var refreshTarget: String?
     @Published var refreshPresented = false
     @Published var signInPresented = false
+    @Published var anisettePresented = false
     @Published var setupPresented = false
     @Published var pendingCanonicalJITLessSetup = false
     @Published var returnToSetupAfterJITLess = false
@@ -12323,6 +12351,7 @@ struct V3OperationSheet: View {
     private func recoveryActionTitle(for destination: String) -> String? {
         switch destination {
         case "signIn": return "Open Account & Signing"
+        case "anisette": return "Open Anisette Servers"
         case "certificates": return "Open Certificates"
         case "ipa": return "Choose IPA Again"
         case "connection": return "Open Connection Settings"
@@ -17575,6 +17604,19 @@ private enum V3JITLessStatusReader {
     }
 }
 
+// V3_HEALTH_ANISETTE_ROUTE_V1: finite wording for the service's route token.
+enum V3SignInAnisettePresentation {
+    static func detail(_ route: String?) -> String {
+        switch route {
+        case "remoteSaved": return "Remote Mac, saved identity (checked only when used)"
+        case "signInRequired": return "Sign-in required"
+        case "onDevice": return "On this iPhone"
+        case "notSetUp": return "Not set up"
+        default: return "Not available"
+        }
+    }
+}
+
 struct V3HealthView: View {
     @Environment(\.locale) private var dateLocale
 
@@ -17586,6 +17628,7 @@ struct V3HealthView: View {
     @State private var certDates: [String: Date] = [:]
     @State private var message = ""
     @State private var reloadQueue = V3HealthReloadQueue()
+    @State private var showsServerListNote = false
 
     private var jitlessReadiness: V3JITLessReadiness {
         status.jitlessReadiness ?? .unknown
@@ -17614,6 +17657,10 @@ struct V3HealthView: View {
                         Text(opaqueHealthRows.contains(row.0) || row.0 == "Anisette Servers" ? row.1 : V3Localization.prose(row.1, language: .resolve(dateLocale.identifier))).foregroundColor(.secondary).multilineTextAlignment(.trailing)
                     }
                     .font(.subheadline)
+                }
+                if showsServerListNote {
+                    Text("Anisette Servers counts an optional server list that Remote Mac sign-in does not use.")
+                        .font(.caption).foregroundColor(.secondary)
                 }
             }
             Section {
@@ -17711,6 +17758,7 @@ struct V3HealthView: View {
 
     private func reloadOnce(factRevision: UInt64) async {
         rows.removeAll(keepingCapacity: true)
+        showsServerListNote = false
         opaqueHealthRows.removeAll(keepingCapacity: true)
         certRows.removeAll(keepingCapacity: true)
         certDates.removeAll(keepingCapacity: true)
@@ -17732,9 +17780,14 @@ struct V3HealthView: View {
             result.append(("Certificate", reply["certificate"] as? String ?? ""))
             result.append(("Installed Host Signing", status.installedHostSigningState.detail))
             result.append(("Pairing", reply["pairing"] as? String ?? ""))
+            var remoteRouteShown = false
             if let anisette = reply["anisette"] as? [String: Any] {
+                let route = anisette["signInRoute"] as? String
+                result.append(("Sign-in Anisette", V3SignInAnisettePresentation.detail(route)))
+                remoteRouteShown = route == "remoteSaved" || route == "signInRequired"
                 result.append(("Anisette Servers", "\(anisette["servers"] as? Int ?? 0)"))
             }
+            showsServerListNote = remoteRouteShown
             if let sidesign = reply["sidesign"] as? [String: Any] {
                 result.append(("SideSign Configured", (sidesign["configured"] as? Bool ?? false) ? "Yes" : "No"))
             }
