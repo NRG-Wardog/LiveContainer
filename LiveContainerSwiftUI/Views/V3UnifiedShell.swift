@@ -12321,7 +12321,7 @@ struct V3OperationSheet: View {
         guard request.operation != "legacyReplacement", !retryBlocked, !profileMutationObserved else { return false }
         // A readback is evidence about one session; it never authorizes a retry
         // while a reconciliation is still in flight.
-        guard !reconciling, !connectingVPN else { return false }
+        guard !reconciling else { return false }
         if let reconciliationReadback {
             // Only a current, settled terminal readback for the exact session
             // this sheet owns reopens a new attempt. Completed and unsettled
@@ -12457,14 +12457,14 @@ struct V3OperationSheet: View {
                             if retryAllowed {
                                 Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
                                     .buttonStyle(.borderedProminent)
-                                    .disabled(isTransitioning)
+                                    .disabled(isTransitioning || connectingVPN)
                             }
                         }
                     } else if retryAllowed {
                         Section("What you can do") {
                             Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
                                 .buttonStyle(.borderedProminent)
-                                .disabled(isTransitioning)
+                                .disabled(isTransitioning || connectingVPN)
                         }
                     }
                     if !technicalDetails.isEmpty {
@@ -13132,6 +13132,8 @@ struct V3OperationSheet: View {
         }
     }
     private func retryFromButton() {
+        // The handoff starts its own attempt; a second one must not race it.
+        guard !connectingVPN else { return }
         vpnActivationAttempted = false
         retry()
     }
