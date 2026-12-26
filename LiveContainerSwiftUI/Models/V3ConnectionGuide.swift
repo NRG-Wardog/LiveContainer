@@ -323,12 +323,9 @@ struct V3OperationSteps: Equatable {
                 current = problem.isBeyondTheVPN ? .apps : .network
                 return
             }
-            // The work on the apps begins only when the network is there.
-            switch failure.stage {
-            case .authentication, .provisioning, .signing, .filePreparation, .installation: move(to: .apps)
-            case .refreshVerification: move(to: .expiration)
-            default: break
-            }
+            // The work on the apps begins only when the network is there. A result that is missing or
+            // cannot be checked (.refreshVerification) proves no renewal, so it moves nothing.
+            if [.authentication, .provisioning, .signing, .filePreparation, .installation].contains(failure.stage) { move(to: .apps) }
             return
         }
         switch failure.sourceStep {
