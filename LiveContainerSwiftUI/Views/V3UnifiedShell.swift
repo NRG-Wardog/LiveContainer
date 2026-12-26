@@ -13150,7 +13150,7 @@ struct V3OperationSheet: View {
                 let cancellation = V3OperationCancellationPresentationPolicy.resolve(
                     userRequested: userRequestedCancellation)
                 message = cancellation.message
-                whatToDo = cancellation.whatToDo
+                whatToDo = retryAllowed ? cancellation.whatToDo : V3DeviceCheck.stopped
                 technicalDetails = ""
                 recoveryDestination = nil
                 deviceCheckConfirmedForCompletion = false

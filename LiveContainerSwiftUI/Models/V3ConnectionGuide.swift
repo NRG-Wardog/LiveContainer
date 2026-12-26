@@ -365,6 +365,8 @@ enum V3DeviceCheck {
     static let closed = "You checked this device, so this attempt is closed."
     static let unexplained = "SideStore could not confirm the result itself."
     static let next = "Tap Done. If the app is missing or does not open, start again."
+    /// Cancelled before SideStore had begun. There is no Retry button then, so the text names none.
+    static let stopped = "SideStore has stopped this. Tap Done. You can start it again any time."
     static let running = "SideStore is still working on this. Keep this screen open, wait a moment and tap Reconcile again. If nothing changes for several minutes, close this app completely and open it again."
     static let notClosed = "SideStore could not close this attempt yet. Wait a moment and tap Reconcile again. If that does not help, close this app completely and open it again."
 

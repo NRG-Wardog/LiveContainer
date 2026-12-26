@@ -119064,6 +119064,41 @@
           }
         }
       }
+    },
+    "SideStore has stopped this. Tap Done. You can start it again any time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has stopped this. Tap Done. You can start it again any time."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עצר את הפעולה. יש להקיש על 'סיום'. אפשר להתחיל אותה שוב בכל עת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。请轻点“完成”。你可以随时重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。請點一下「完成」。你可以隨時重新開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore остановил действие. Нажмите «Готово». Запустить его снова можно в любое время."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

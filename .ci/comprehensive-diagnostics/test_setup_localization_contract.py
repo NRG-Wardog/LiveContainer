@@ -1101,6 +1101,7 @@ def check(root, baseline, output):
         'closed': 'You checked this device, so this attempt is closed.',
         'unexplained': 'SideStore could not confirm the result itself.',
         'next': 'Tap Done. If the app is missing or does not open, start again.',
+        'stopped': 'SideStore has stopped this. Tap Done. You can start it again any time.',
         'running': 'SideStore is still working on this. Keep this screen open, wait a moment and tap Reconcile again. If nothing changes for several minutes, close this app completely and open it again.',
         'notClosed': 'SideStore could not close this attempt yet. Wait a moment and tap Reconcile again. If that does not help, close this app completely and open it again.',
     }
