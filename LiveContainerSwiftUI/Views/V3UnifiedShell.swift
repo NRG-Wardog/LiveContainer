@@ -8656,6 +8656,9 @@ struct V3RefreshAllButton: View {
     @State private var terminalFailure: V3OperationFailureDetails?
     @State private var steps: V3OperationSteps?
     @State private var connectionProblem: V3ConnectionProblem?
+    // V3_VPN_RETURN_V1: once for each tap.
+    @State private var waitingForVPN = false
+    @State private var wentOnWithVPN = false
     @State private var copied = false
     @State private var monitor: Task<Void, Never>?
     @State private var cancellationRequested = false
@@ -8718,7 +8721,8 @@ struct V3RefreshAllButton: View {
                     if phase == "failed", let terminalFailure {
                         Text("What you can do").font(.caption.weight(.semibold)).padding(.top, 4)
                         if let connectionProblem {
-                            V3ConnectionHelp(problem: connectionProblem, next: mayRetry(terminalFailure) ? .tryAgain : .startAgain)
+                            V3ConnectionHelp(problem: connectionProblem, next: waitingForVPN ? .goesOnByItself
+                                : mayRetry(terminalFailure) ? .tryAgain : .startAgain)
                         } else { V3LocalizedText(terminalFailure.recommendedAction).font(.footnote) }
                         HStack {
                             if let connectionProblem {
@@ -8821,6 +8825,12 @@ struct V3RefreshAllButton: View {
             V3DiagnosticPreviewSheet(title: "Refresh Diagnostics",
                                      text: V3DiagnosticCopy.details(visibleMessage: message, technical: diagnostics))
         }
+        .goesOnWithVPN(after: problemToGoOnFrom, waiting: $waitingForVPN) {
+            retryFailedAttempt()
+            if phase == "failed" { return false }
+            wentOnWithVPN = true
+            return true
+        }
         .onChange(of: health) { _ in
             status.reload(manual: false)
             if phase == "refreshing" || phase == "verifying" { inspectSchedulerState() }
@@ -8845,6 +8855,10 @@ struct V3RefreshAllButton: View {
     private func mayRetry(_ terminalFailure: V3OperationFailureDetails) -> Bool {
         [.allowed, .unknown].contains(terminalFailure.retryDisposition) ||
             (terminalFailure.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)
+    }
+    private var problemToGoOnFrom: V3ConnectionProblem? {
+        guard phase == "failed", !wentOnWithVPN, let terminalFailure, mayRetry(terminalFailure) else { return nil }
+        return connectionProblem
     }
     private var buttonTitle: String {
         V3RefreshAllButtonPresentationPolicy.title(phase: attempt.phase, activeRunID: activeRun,
@@ -9104,6 +9118,7 @@ struct V3RefreshAllButton: View {
         terminalFailure = nil
         steps = nil
         connectionProblem = nil
+        wentOnWithVPN = false
         copied = false
         cancellationRequested = false
     }
@@ -12379,6 +12394,9 @@ struct V3OperationSheet: View {
     @State private var vpnActivationAttempted = false
     @State private var connectingVPN = false
     @State private var vpnTask: Task<Void, Never>?
+    // V3_VPN_RETURN_V1: once for each tap.
+    @State private var waitingForVPN = false
+    @State private var wentOnWithVPN = false
     private var retryAllowed: Bool {
         guard request.operation != "legacyReplacement", !retryBlocked, !profileMutationObserved else { return false }
         // A screen that was reconnected to an earlier operation does not know its target any more.
@@ -12404,6 +12422,9 @@ struct V3OperationSheet: View {
         // A prerequisite may be tried again when its steps are on the screen. Blocked stays blocked.
         return [.allowed, .unknown].contains(failureContext.retryDisposition) ||
             (failureContext.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)
+    }
+    private var problemToGoOnFrom: V3ConnectionProblem? {
+        state == "failed" && retryAllowed && !connectingVPN && !wentOnWithVPN && !isDismissing ? connectionProblem : nil
     }
     /// What the steps may claim; nil hides them while the result is not known.
     private var stepState: String? {
@@ -12528,7 +12549,8 @@ struct V3OperationSheet: View {
                     if !whatToDo.isEmpty {
                         Section("What you can do") {
                             if let connectionProblem {
-                                V3ConnectionHelp(problem: connectionProblem, next: retryAllowed ? .tryAgain : .startAgain)
+                                V3ConnectionHelp(problem: connectionProblem, next: waitingForVPN ? .goesOnByItself
+                                    : retryAllowed ? .tryAgain : .startAgain)
                             } else { V3LocalizedText(whatToDo).font(.footnote) }
                             if showsReconciliationAction {
                                 Button("Reconcile After Checking Device") {
@@ -12597,6 +12619,14 @@ struct V3OperationSheet: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
+        .goesOnWithVPN(after: problemToGoOnFrom, waiting: $waitingForVPN) {
+            // Only a tap may open LocalDevVPN once more, so this is not the button's way.
+            guard !connectingVPN else { return false }
+            retry()
+            if state == "failed" { return false }
+            wentOnWithVPN = true
+            return true
+        }
         .interactiveDismissDisabled(true)
         .confirmationDialog("Check the device before restarting SideStore?", isPresented: $confirmUncertainRetirement,
                             titleVisibility: .visible) {
@@ -12834,7 +12864,7 @@ struct V3OperationSheet: View {
     private func present(_ problem: V3ConnectionProblem, for failure: CombinedFailure) {
         connectionProblem = problem
         message = problem.message + "\nNothing was changed on this device.\n" + failure.diagnosticLabel
-        whatToDo = problem.steps.joined(separator: "\n")
+        whatToDo = problem.steps(vpnAppInstalled: V3VPNApp.isInstalled).joined(separator: "\n")
         technicalDetails = failureContext.technicalDetails + " "
             + problem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)
         recoveryDestination = problem.recoveryDestination
@@ -13269,6 +13299,7 @@ struct V3OperationSheet: View {
     private func retryFromButton() {
         // The handoff starts its own attempt; a second one must not race it.
         guard !connectingVPN else { return }
+        wentOnWithVPN = false
         vpnActivationAttempted = false
         retry()
     }

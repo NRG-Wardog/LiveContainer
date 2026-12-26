@@ -40,7 +40,8 @@ struct V3ConnectionHelp: View {
     let problem: V3ConnectionProblem
     let next: V3ConnectionNextStep
     var body: some View {
-        let steps = problem.steps(then: next)
+        let installed = V3VPNApp.isInstalled
+        let steps = problem.steps(vpnAppInstalled: installed, then: next)
         ForEach(steps.indices, id: \.self) { index in
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: "\(index + 1).").foregroundColor(.secondary)
@@ -49,7 +50,7 @@ struct V3ConnectionHelp: View {
             .font(.footnote)
             .accessibilityElement(children: .combine)
         }
-        V3ConnectionLinks(links: problem.links(vpnAppInstalled: V3VPNApp.isInstalled))
+        V3ConnectionLinks(links: problem.links(vpnAppInstalled: installed))
     }
 }
 
@@ -62,6 +63,28 @@ struct V3ConnectionLinks: View {
                 Link(destination: url) { V3LocalizedLabel(link.title, systemImage: link.icon) }
                     .font(.subheadline)
                     .buttonStyle(.borderless)
+            }
+        }
+    }
+}
+
+extension View {
+    // V3_VPN_RETURN_V1: watches for the VPN while the problem is on the screen. The problem is nil
+    // while nothing may start; "goOn" taps Try Again and says whether that was possible.
+    @MainActor
+    func goesOnWithVPN(after problem: V3ConnectionProblem?, waiting: Binding<Bool>, goOn: @escaping () -> Bool) -> some View {
+        task(id: problem) { @MainActor in
+            guard let vpn = V3VPNReturn(problem: problem, vpnConnected: V3VPNApp.isConnected, now: Date()) else { return }
+            waiting.wrappedValue = true
+            defer { waiting.wrappedValue = false }
+            while !Task.isCancelled {
+                switch vpn.next(vpnConnected: V3VPNApp.isConnected,
+                                appActive: UIApplication.shared.applicationState == .active, now: Date()) {
+                case .stop: return
+                case .goOn: if goOn() { return }
+                case .wait: break
+                }
+                try? await Task.sleep(nanoseconds: 500_000_000)
             }
         }
     }

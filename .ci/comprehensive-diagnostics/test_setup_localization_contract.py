@@ -636,16 +636,18 @@ def check(root, baseline, output):
         'SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device.',
         'SideStore could not start its connection to this device.',
         'Connect this device to Wi-Fi.',
-        'Already set up WireGuard for this? Open it and turn on its tunnel.',
+        'Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.',
         'Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.',
         'If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on.',
         'Open LocalDevVPN and tap Connect.',
         'Turn off every other VPN.',
         'Compare the VPN settings with the guide on GitHub, above all the two addresses.',
+        'Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options.',
         'Tap Open Pairing File and add the file.', 'Tap Open Pairing File and replace the file.',
         'Close this app completely, open it and start the install or refresh again.',
         'If this happens again, compare your setup with the guide on GitHub.',
         'Come back here and tap Try Again.', 'Start the install or refresh again.',
+        'Come back here. It goes on by itself when the VPN is on.',
         'Come back here. This page checks again by itself.',
         'Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.',
         'Open the Guide on GitHub', 'Get WireGuard on the App Store', 'Open LocalDevVPN',
@@ -667,7 +669,7 @@ def check(root, baseline, output):
     step = g.block(guide_model, 'enum Step: String {')
     actual_guide_keys = set(re.findall(r'return "([^"\\]+)"', ''.join(
         [g.block(owner, 'var title: String {') for owner in (problem, link, step)] + [g.block(problem, 'var message: String {')])))
-    actual_guide_keys.update(re.findall(r'"([^"\\]+)"', g.block(problem, 'var steps: [String] {')))
+    actual_guide_keys.update(re.findall(r'"([^"\\]+)"', g.block(problem, 'func steps(vpnAppInstalled: Bool) -> [String] {')))
     actual_guide_keys.update(re.findall(r'case \w+ = "([^"]+)"', g.block(guide_model, 'enum V3ConnectionNextStep: String, CaseIterable {')))
     actual_guide_keys.update(re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', guide_views))
     sheet = g.block(s['ui'], 'struct V3OperationSheet: View {')

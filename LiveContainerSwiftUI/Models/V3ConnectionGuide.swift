@@ -80,17 +80,22 @@ enum V3ConnectionProblem: String, CaseIterable {
         }
     }
 
-    var steps: [String] {
+    func steps(vpnAppInstalled: Bool) -> [String] {
         switch self {
         case .wifi: return ["Connect this device to Wi-Fi."]
         case .vpnAppMissing: return [
-            "Already set up WireGuard for this? Open it and turn on its tunnel.",
+            "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.",
             "Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.",
             "If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on."]
         case .vpnOff: return ["Open LocalDevVPN and tap Connect."]
-        case .vpnSettings: return [
-            "Turn off every other VPN.",
-            "Compare the VPN settings with the guide on GitHub, above all the two addresses."]
+        case .vpnSettings:
+            let steps = ["Turn off every other VPN.",
+                         "Compare the VPN settings with the guide on GitHub, above all the two addresses."]
+            // WireGuard needs a helper in this app. It starts with the app, and after a long pause it
+            // can be dead until the app starts again.
+            return vpnAppInstalled ? steps : steps + [
+                "Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options.",
+                "Close this app completely, open it and start the install or refresh again."]
         case .pairingMissing: return ["Tap Open Pairing File and add the file."]
         case .pairingRejected: return ["Tap Open Pairing File and replace the file."]
         case .notReady: return [
@@ -101,9 +106,11 @@ enum V3ConnectionProblem: String, CaseIterable {
 
     /// The steps and how to go on after them. The pairing file has its own page, so the way there
     /// leaves this screen; and a closed app has nothing to come back to.
-    func steps(then next: V3ConnectionNextStep) -> [String] {
+    func steps(vpnAppInstalled: Bool, then next: V3ConnectionNextStep) -> [String] {
+        let steps = self.steps(vpnAppInstalled: vpnAppInstalled)
         switch self {
         case .notReady: return steps
+        case .vpnSettings where !vpnAppInstalled: return steps
         case .pairingMissing, .pairingRejected: return steps + [V3ConnectionNextStep.startAgain.rawValue]
         default: return steps + [next.rawValue]
         }
@@ -111,6 +118,9 @@ enum V3ConnectionProblem: String, CaseIterable {
 
     /// False when the steps lead away from the screen that shows them.
     var canTryAgain: Bool { recoveryDestination == nil }
+
+    /// No VPN was on. Once one is, the install or refresh can go on.
+    var needsVPN: Bool { self == .vpnAppMissing || self == .vpnOff }
 
     /// Wi-Fi and the VPN are there; the way from there to this device is not.
     var isBeyondTheVPN: Bool { ![.wifi, .vpnAppMissing, .vpnOff].contains(self) }
@@ -142,9 +152,29 @@ enum V3VPNTunnel {
     }
 }
 
+// V3_VPN_RETURN_V1: an install or refresh that stopped because no VPN was on goes on by itself once
+// one is, whichever app it belongs to. That is Try Again without the tap: every check runs again.
+struct V3VPNReturn {
+    enum Step: Equatable { case wait, goOn, stop }
+    static let patience: TimeInterval = 600
+    private let start: Date
+
+    /// nil when there is nothing to wait for. A VPN that is on already did not help.
+    init?(problem: V3ConnectionProblem?, vpnConnected: Bool, now: Date) {
+        guard problem?.needsVPN == true, !vpnConnected else { return nil }
+        start = now
+    }
+
+    func next(vpnConnected: Bool, appActive: Bool, now: Date) -> Step {
+        guard now >= start, now < start.addingTimeInterval(Self.patience) else { return .stop }
+        return vpnConnected && appActive ? .goOn : .wait // iOS cuts off what starts behind another app.
+    }
+}
+
 /// How the person continues after the steps; every screen has its own way.
 enum V3ConnectionNextStep: String, CaseIterable {
     case tryAgain = "Come back here and tap Try Again."
+    case goesOnByItself = "Come back here. It goes on by itself when the VPN is on."
     case startAgain = "Start the install or refresh again."
     case checksItself = "Come back here. This page checks again by itself."
 }

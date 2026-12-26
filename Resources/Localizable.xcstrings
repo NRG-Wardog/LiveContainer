@@ -109055,37 +109055,37 @@
         }
       }
     },
-    "Already set up WireGuard for this? Open it and turn on its tunnel.": {
+    "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already set up WireGuard for this? Open it and turn on its tunnel."
+            "value": "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כבר הגדרת את WireGuard לצורך זה? יש לפתוח אותו ולהפעיל את המנהרה שלו."
+            "value": "כבר הגדרת את WireGuard לצורך זה? יש לפתוח אותו ולהפעיל את המנהרה שלו. המדריך ב-GitHub מסביר איך לגרום לה להידלק מעצמה."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已经为此设置过 WireGuard？打开它并开启其中的隧道。"
+            "value": "已经为此设置过 WireGuard？打开它并开启其中的隧道。GitHub 上的指南说明了如何让它自动开启。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已經為此設定過 WireGuard？開啟它並啟用其中的通道。"
+            "value": "已經為此設定過 WireGuard？開啟它並啟用其中的通道。GitHub 上的指南說明如何讓它自動開啟。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже настроили для этого WireGuard? Откройте его и включите туннель."
+            "value": "Уже настроили для этого WireGuard? Откройте его и включите туннель. Руководство на GitHub объясняет, как сделать, чтобы он включался сам."
           }
         }
       }
@@ -109401,6 +109401,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приложение продлено, и на этом устройстве записан его новый срок действия."
+          }
+        }
+      }
+    },
+    "Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם נעשה שימוש ב-WireGuard, המתג WireGuard EMP צריך להיות מופעל בהגדרות, תחת אפשרויות התקנה וחתימה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 WireGuard？必须在“设置”的“安装与签名选项”中开启 WireGuard EMP。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 WireGuard？必須在「設定」的「安裝與簽署選項」中開啟 WireGuard EMP。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используете WireGuard? В настройках, в разделе «Параметры установки и подписи», должен быть включён WireGuard EMP."
+          }
+        }
+      }
+    },
+    "Come back here. It goes on by itself when the VPN is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come back here. It goes on by itself when the VPN is on."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לחזור לכאן. הפעולה תמשיך מעצמה כשה-VPN מופעל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回此处。VPN 开启后会自动继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回此處。VPN 開啟後會自動繼續。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернитесь сюда. Когда VPN включится, всё продолжится само."
           }
         }
       }
