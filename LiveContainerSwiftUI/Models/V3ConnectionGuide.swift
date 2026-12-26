@@ -318,8 +318,17 @@ struct V3OperationSteps: Equatable {
 
     /// A short step can fail between two status checks, so the failure's own place counts too.
     mutating func stop(at failure: CombinedFailure, problem: V3ConnectionProblem?) {
-        if steps.contains(.network), let problem {
-            current = problem.isBeyondTheVPN ? .apps : .network
+        if steps.contains(.network) {
+            if let problem {
+                current = problem.isBeyondTheVPN ? .apps : .network
+                return
+            }
+            // The work on the apps begins only when the network is there.
+            switch failure.stage {
+            case .authentication, .provisioning, .signing, .filePreparation, .installation: move(to: .apps)
+            case .refreshVerification: move(to: .expiration)
+            default: break
+            }
             return
         }
         switch failure.sourceStep {
@@ -330,6 +339,7 @@ struct V3OperationSteps: Equatable {
              .appIDCapabilitiesUpdate, .appGroupLookup, .appGroupRegistration, .appGroupAssignment,
              .provisioningProfileRetrieval, .provisioningProfileCreation, .provisioningProfileUpdate:
             move(to: .signingFiles)
+        case .localCodeSigning: move(to: .signature)
         case .provisioningProfileInstallation, .refreshApplication: move(to: .renewal)
         default:
             if ["transport", "installationDispatch", "acknowledgment", "verification",

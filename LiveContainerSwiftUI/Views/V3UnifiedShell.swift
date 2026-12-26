@@ -8134,7 +8134,7 @@ struct V3UnifiedTabs: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("A previous refresh may still be running")
                         .font(.subheadline.weight(.semibold))
-                    Text("The service lost its refresh owner after the wait limit. Check the device before clearing the hold.")
+                    V3LocalizedText("The service lost its refresh owner after the wait limit. Check the device before clearing the hold.")
                         .font(.caption)
                     Button("I checked; refresh has stopped") { showRefreshDeviceCheck = true }
                         .font(.caption.weight(.semibold))
@@ -8781,12 +8781,12 @@ struct V3RefreshAllButton: View {
                                 Button(LocalizedStringKey(action)) { openFailureRecovery(destination) }
                             }
                             if mayRetry(terminalFailure) {
-                                Button(LocalizedStringKey(connectionProblem != nil ? "Try Again"
-                                    : terminalFailure.retryDisposition == .unknown
-                                    ? "Retry (retryability unknown)" : "Retry")) {
-                                        retryFailedAttempt()
-                                    }
-                                    .disabled(!activeRun.isEmpty || status.presentation != nil || status.loading)
+                                Button { retryFailedAttempt() } label: {
+                                    V3LocalizedText(connectionProblem != nil ? "Try Again"
+                                        : terminalFailure.retryDisposition == .unknown
+                                        ? "Retry (retryability unknown)" : "Retry")
+                                }
+                                .disabled(!activeRun.isEmpty || status.presentation != nil || status.loading)
                             }
                             if terminalFailure.requiresReconciliation {
                                 if status.unresolvedRefreshRecoveryRunID != nil {
@@ -8803,7 +8803,7 @@ struct V3RefreshAllButton: View {
                                         Text("Only continue after confirming SideStore is no longer refreshing apps on the device.")
                                     }
                                 } else {
-                                    Text("Check the device before starting another refresh. If SideStore reports an unresolved refresh, reconcile it from the recovery banner.")
+                                    V3LocalizedText("Check the device before starting another refresh. If SideStore reports an unresolved refresh, reconcile it from the recovery banner.")
                                         .font(.footnote)
                                         .foregroundColor(.orange)
                                 }
@@ -8829,7 +8829,7 @@ struct V3RefreshAllButton: View {
             }
             if attempt.monitorExpired && !attempt.isTerminal {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("The monitoring window ended before a confirmed result. The refresh may still be running; nothing is confirmed.")
+                    V3LocalizedText("The monitoring window ended before a confirmed result. The refresh may still be running; nothing is confirmed.")
                         .font(.footnote).foregroundColor(.orange)
                     HStack {
                         Button("Check Again") { checkAgain() }.font(.caption)
@@ -8846,7 +8846,7 @@ struct V3RefreshAllButton: View {
                 .font(.caption)
                 .disabled(cancellationRequested)
                 if cancellationRequested {
-                    Text("If a change was already dispatched, the result will be unconfirmed and must be verified before retrying.")
+                    V3LocalizedText("If a change was already dispatched, the result will be unconfirmed and must be verified before retrying.")
                         .font(.footnote).foregroundColor(.orange)
                 }
             }
@@ -11005,7 +11005,7 @@ struct V3ExpirationStatusText: View {
                 } ?? V3Localization.string("Expiration not verified", language: .resolve(displayLocale.identifier)))
                     .foregroundColor(.secondary)
             case .stale:
-                Text(V3Localization.string("Expiration observation is stale",
+                Text(V3Localization.prose("Expiration observation is stale",
                     language: .resolve(displayLocale.identifier)))
                     .foregroundColor(.orange)
             case .unavailable:
@@ -11785,7 +11785,7 @@ struct V3CatalogView: View {
                     case .retry:
                         Button("Retry Catalog") { Task { await load() } }.disabled(loadInFlight)
                     case .retryWithUnknownDisposition:
-                        Button("Try Catalog Again (retryability unknown)") { Task { await load() } }
+                        Button { Task { await load() } } label: { V3LocalizedText("Try Catalog Again (retryability unknown)") }
                             .disabled(loadInFlight)
                     case .reloadCatalog:
                         Button("Reload Catalog") { Task { await load() } }.disabled(loadInFlight)
@@ -12618,14 +12618,14 @@ struct V3OperationSheet: View {
                                 Button(LocalizedStringKey(action)) { openRecoveryDestination(destination) }
                             }
                             if retryAllowed {
-                                Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
+                                Button { retryFromButton() } label: { V3LocalizedText(isTransitioning ? "Waiting..." : retryButtonTitle) }
                                     .buttonStyle(.borderedProminent)
                                     .disabled(isTransitioning || connectingVPN)
                             }
                         }
                     } else if retryAllowed {
                         Section("What you can do") {
-                            Button(LocalizedStringKey(isTransitioning ? "Waiting..." : retryButtonTitle)) { retryFromButton() }
+                            Button { retryFromButton() } label: { V3LocalizedText(isTransitioning ? "Waiting..." : retryButtonTitle) }
                                 .buttonStyle(.borderedProminent)
                                 .disabled(isTransitioning || connectingVPN)
                         }

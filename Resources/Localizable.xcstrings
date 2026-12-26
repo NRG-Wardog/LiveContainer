@@ -115599,6 +115599,3471 @@
           }
         }
       }
+    },
+    "SideStore could not connect to this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not connect to this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להתחבר למכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法连接到此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法連線到此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подключиться к этому устройству."
+          }
+        }
+      }
+    },
+    "SideStore has no working connection to this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has no working connection to this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ל-SideStore אין חיבור פעיל למכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 与此设备之间没有可用的连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 與此裝置之間沒有可用的連線。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У SideStore нет рабочего соединения с этим устройством."
+          }
+        }
+      }
+    },
+    "SideStore reached this device, but the connection to iOS failed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reached this device, but the connection to iOS failed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הגיע למכשיר הזה, אך החיבור ל-iOS נכשל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此设备，但无法连接到 iOS。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此裝置，但無法連線到 iOS。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore нашёл это устройство, но подключиться к iOS не удалось."
+          }
+        }
+      }
+    },
+    "SideStore reached this device, but could not find the iOS services it needs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reached this device, but could not find the iOS services it needs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הגיע למכשיר הזה, אך לא מצא את השירותים של iOS שהוא צריך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此设备，但找不到所需的 iOS 服务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此裝置，但找不到所需的 iOS 服務。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore нашёл это устройство, но не нашёл нужные службы iOS."
+          }
+        }
+      }
+    },
+    "SideStore reached this device, but could not open an iOS service it needs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reached this device, but could not open an iOS service it needs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הגיע למכשיר הזה, אך לא הצליח לפתוח שירות של iOS שהוא צריך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此设备，但无法打开所需的 iOS 服务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此裝置，但無法開啟所需的 iOS 服務。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore нашёл это устройство, но не смог подключиться к нужной службе iOS."
+          }
+        }
+      }
+    },
+    "SideStore reached this device, but could not read its device ID.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reached this device, but could not read its device ID."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הגיע למכשיר הזה, אך לא הצליח לקרוא את מזהה המכשיר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此设备，但无法读取设备标识符。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已找到此裝置，但無法讀取裝置識別碼。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore нашёл это устройство, но не смог прочитать его идентификатор."
+          }
+        }
+      }
+    },
+    "The pairing file could not be read, or this device does not accept it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pairing file could not be read, or this device does not accept it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן לקרוא את קובץ הצימוד, או שהמכשיר הזה אינו מקבל אותו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取配对文件，或者此设备不接受它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取配對檔案，或者此裝置不接受它。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл сопряжения, или это устройство его не принимает."
+          }
+        }
+      }
+    },
+    "SideStore could not start because the data folder of this app is not available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not start because the data folder of this app is not available."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להתחיל כי תיקיית הנתונים של האפליקציה הזו אינה זמינה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法启动，因为此应用的数据文件夹不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法啟動，因為此 App 的資料檔案夾無法使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось запустить: папка данных этого приложения недоступна."
+          }
+        }
+      }
+    },
+    "Close this app completely and open it again. Do not delete any data. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close this app completely and open it again. Do not delete any data. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לסגור את האפליקציה לגמרי ולפתוח אותה שוב. אין למחוק נתונים. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请彻底关闭此应用，然后重新打开。请勿删除数据。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請完全關閉此 App，然後重新開啟。請勿刪除資料。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полностью закройте это приложение и откройте его снова. Не удаляйте данные. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "The part of this app that runs SideStore is missing or not available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The part of this app that runs SideStore is missing or not available."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החלק באפליקציה הזו שמפעיל את SideStore חסר או אינו זמין."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此应用中运行 SideStore 的部分缺失或不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 中執行 SideStore 的部分遺失或無法使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часть этого приложения, которая запускает SideStore, отсутствует или недоступна."
+          }
+        }
+      }
+    },
+    "Check that the installed app is the one with LiveContainer and SideStore together, and that it was installed with its extensions. Do not reset SideStore or delete any data. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the installed app is the one with LiveContainer and SideStore together, and that it was installed with its extensions. Do not reset SideStore or delete any data. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לוודא שהאפליקציה המותקנת היא הגרסה שמשלבת את LiveContainer ו-SideStore, ושהיא הותקנה עם ההרחבות שלה. אין לאפס את SideStore ואין למחוק נתונים. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请确认安装的是同时包含 LiveContainer 和 SideStore 的版本，并且安装时保留了其扩展。请勿重置 SideStore 或删除数据。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請確認安裝的是同時包含 LiveContainer 和 SideStore 的版本，並且安裝時保留了其延伸功能。請勿重置 SideStore 或刪除資料。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, что установлена версия, в которой объединены LiveContainer и SideStore, и что она установлена вместе с расширениями. Не сбрасывайте SideStore и не удаляйте данные. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "SideStore could not be started inside this app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not be started inside this app."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להפעיל את SideStore בתוך האפליקציה הזו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法在此应用内启动 SideStore。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法在此 App 內啟動 SideStore。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось запустить SideStore внутри этого приложения."
+          }
+        }
+      }
+    },
+    "starting SideStore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "starting SideStore"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלת SideStore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动 SideStore"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動 SideStore"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "запуск SideStore"
+          }
+        }
+      }
+    },
+    "The data folder of this app is not available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data folder of this app is not available"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תיקיית הנתונים של האפליקציה הזו אינה זמינה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此应用的数据文件夹不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 的資料檔案夾無法使用"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка данных этого приложения недоступна"
+          }
+        }
+      }
+    },
+    "SideStore could not prepare its storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not prepare its storage"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להכין את האחסון שלו"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法准备其存储空间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法準備其儲存空間"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подготовить своё хранилище"
+          }
+        }
+      }
+    },
+    "The part of this app that runs SideStore was not found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The part of this app that runs SideStore was not found"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החלק באפליקציה הזו שמפעיל את SideStore לא נמצא"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到此应用中运行 SideStore 的部分"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到此 App 中執行 SideStore 的部分"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часть этого приложения, которая запускает SideStore, не найдена"
+          }
+        }
+      }
+    },
+    "SideStore did not finish starting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not finish starting"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההפעלה של SideStore לא הושלמה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未完成启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未完成啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запуск SideStore не завершился"
+          }
+        }
+      }
+    },
+    "LiveContainer could not reach SideStore inside this app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer could not reach SideStore inside this app"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא הצליח להתחבר ל-SideStore בתוך האפליקציה הזו"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 无法与此应用内的 SideStore 通信"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 無法與此 App 內的 SideStore 通訊"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer не удалось связаться с SideStore внутри этого приложения"
+          }
+        }
+      }
+    },
+    "The start of SideStore was cancelled. The cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start of SideStore was cancelled. The cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההפעלה של SideStore בוטלה. הסיבה אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 的启动已取消。原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 的啟動已取消。原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запуск SideStore отменён. Причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore did not answer in time. The exact cause is not known. This does not mean that your database, VPN or account has a problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not answer in time. The exact cause is not known. This does not mean that your database, VPN or account has a problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הגיב בזמן. הסיבה המדויקת אינה ידועה. זה לא אומר שיש בעיה במסד הנתונים, ב-VPN או בחשבון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未及时回应。确切原因未知。这并不表示你的数据库、VPN 或账户有问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未及時回應。確切原因不明。這並不表示你的資料庫、VPN 或帳號有問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не ответил вовремя. Точная причина неизвестна. Это не означает, что проблема в базе данных, VPN или аккаунте."
+          }
+        }
+      }
+    },
+    "SideStore answered, but LiveContainer could not read the answer. The cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore answered, but LiveContainer could not read the answer. The cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הגיב, אך LiveContainer לא הצליח לקרוא את התשובה. הסיבה אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已回应，但 LiveContainer 无法读取其回应。原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已回應，但 LiveContainer 無法讀取其回應。原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore ответил, но LiveContainer не удалось прочитать ответ. Причина неизвестна."
+          }
+        }
+      }
+    },
+    "The connection was interrupted before SideStore was ready.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection was interrupted before SideStore was ready."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור נקטע לפני ש-SideStore היה מוכן."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 准备就绪之前，连接已中断。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 準備就緒之前，連線已中斷。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединение прервалось до того, как SideStore был готов."
+          }
+        }
+      }
+    },
+    "SideStore reported that it is still starting. It gave no reason.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reported that it is still starting. It gave no reason."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore דיווח שהוא עדיין בתהליך הפעלה. לא נמסרה סיבה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 报告它仍在启动。未说明原因。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 回報它仍在啟動。未說明原因。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore сообщил, что ещё запускается. Причина не указана."
+          }
+        }
+      }
+    },
+    "SideStore could not start. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not start. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להתחיל. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法启动。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法啟動。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось запустить. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "Close this app completely and open it again. If this continues, tap Copy Diagnostics. Do not reset or reinstall the app, and do not delete any data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close this app completely and open it again. If this continues, tap Copy Diagnostics. Do not reset or reinstall the app, and do not delete any data."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לסגור את האפליקציה לגמרי ולפתוח אותה שוב. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'. אין לאפס או להתקין מחדש את האפליקציה, ואין למחוק נתונים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请彻底关闭此应用，然后重新打开。如果问题仍然存在，请轻点“复制诊断信息”。请勿重置或重新安装应用，也不要删除数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請完全關閉此 App，然後重新開啟。如果問題仍然存在，請點一下「複製診斷資訊」。請勿重置或重新安裝 App，也不要刪除資料。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полностью закройте это приложение и откройте его снова. Если проблема останется, нажмите «Копировать диагностику». Не сбрасывайте и не переустанавливайте приложение и не удаляйте данные."
+          }
+        }
+      }
+    },
+    "while preparing the signing files of the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "while preparing the signing files of the app"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "במהלך הכנת קובצי החתימה של האפליקציה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备应用的签名文件时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備 App 的簽署檔案時"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "при подготовке файлов подписи приложения"
+          }
+        }
+      }
+    },
+    "preparing the signing files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "preparing the signing files"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכנת קובצי החתימה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备签名文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備簽署檔案"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "подготовка файлов подписи"
+          }
+        }
+      }
+    },
+    "SideStore could not prepare the signing files for this app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not prepare the signing files for this app."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להכין את קובצי החתימה לאפליקציה הזו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法为此应用准备签名文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法為此 App 準備簽署檔案。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подготовить файлы подписи для этого приложения."
+          }
+        }
+      }
+    },
+    "SideStore could not prepare the signing files for this app. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not prepare the signing files for this app. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להכין את קובצי החתימה לאפליקציה הזו. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法为此应用准备签名文件。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法為此 App 準備簽署檔案。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подготовить файлы подписи для этого приложения. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not sign the app on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not sign the app on this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לחתום על האפליקציה במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法在此设备上为应用签名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法在此裝置上簽署 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подписать приложение на этом устройстве."
+          }
+        }
+      }
+    },
+    "Choose the app again, so that SideStore can prepare it from the start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the app again, so that SideStore can prepare it from the start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבחור את האפליקציה שוב, כדי ש-SideStore יוכל להכין אותה מההתחלה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新选择该应用，以便 SideStore 从头开始准备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新選取該 App，以便 SideStore 從頭開始準備。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите приложение снова, чтобы SideStore подготовил его с самого начала."
+          }
+        }
+      }
+    },
+    "SideStore could not read the answer of Apple's developer service.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not read the answer of Apple's developer service."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לקרוא את התשובה של שירות המפתחים של Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法读取 Apple 开发者服务的回应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法讀取 Apple 開發者服務的回應。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось прочитать ответ службы разработчиков Apple."
+          }
+        }
+      }
+    },
+    "It is not known yet what helps here. Tap Copy Diagnostics and report it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not known yet what helps here. Tap Copy Diagnostics and report it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין לא ידוע מה עוזר כאן. יש להקיש על 'העתקת פרטי אבחון' ולדווח."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前还不清楚如何解决。请轻点“复制诊断信息”并反馈此问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還不清楚如何解決。請點一下「複製診斷資訊」並回報此問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока неизвестно, что здесь поможет. Нажмите «Копировать диагностику» и сообщите о проблеме."
+          }
+        }
+      }
+    },
+    "The connection to Apple's developer service was interrupted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection to Apple's developer service was interrupted."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור לשירות המפתחים של Apple נקטע."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 Apple 开发者服务的连接中断。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與 Apple 開發者服務的連線中斷。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединение со службой разработчиков Apple прервалось."
+          }
+        }
+      }
+    },
+    "Apple's developer service did not answer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple's developer service did not answer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שירות המפתחים של Apple לא הגיב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 开发者服务没有回应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 開發者服務沒有回應。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Служба разработчиков Apple не ответила."
+          }
+        }
+      }
+    },
+    "SideStore could not reach Apple's developer service.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not reach Apple's developer service."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להגיע לשירות המפתחים של Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法连接 Apple 开发者服务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法連線到 Apple 開發者服務。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось связаться со службой разработчиков Apple."
+          }
+        }
+      }
+    },
+    "Check your internet connection and try again once. If it happens again, open Connection Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection and try again once. If it happens again, open Connection Settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את החיבור לאינטרנט ולנסות שוב פעם אחת. אם זה קורה שוב, יש לפתוח את הגדרות החיבור."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查互联网连接，然后重试一次。如果再次发生，请打开连接设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查網際網路連線，然後重試一次。如果再次發生，請開啟連線設定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение к интернету и повторите попытку один раз. Если это повторится, откройте настройки подключения."
+          }
+        }
+      }
+    },
+    "Tap Copy Diagnostics, then check your certificate in Account & Signing before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Copy Diagnostics, then check your certificate in Account & Signing before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להקיש על 'העתקת פרטי אבחון', ואז לבדוק את תעודת החתימה ב'חשבון וחתימה' לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请轻点“复制诊断信息”，然后在“账户与签名”中检查你的证书，再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請點一下「複製診斷資訊」，然後在「帳號與簽署」中檢查你的憑證，再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Копировать диагностику», затем проверьте сертификат в разделе «Аккаунт и подпись», прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "Tap Copy Diagnostics, then check your certificate and profiles in Account & Signing before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Copy Diagnostics, then check your certificate and profiles in Account & Signing before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להקיש על 'העתקת פרטי אבחון', ואז לבדוק את תעודת החתימה ואת הפרופילים ב'חשבון וחתימה' לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请轻点“复制诊断信息”，然后在“账户与签名”中检查你的证书和描述文件，再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請點一下「複製診斷資訊」，然後在「帳號與簽署」中檢查你的憑證和描述檔，再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Копировать диагностику», затем проверьте сертификат и профили в разделе «Аккаунт и подпись», прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The action could not start, so nothing was done.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The action could not start, so nothing was done."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעולה לא התחילה, ולכן לא בוצע דבר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作未能开始，因此未执行任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作未能開始，因此未執行任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действие не началось, поэтому ничего не было сделано."
+          }
+        }
+      }
+    },
+    "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Nothing was installed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Nothing was installed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לוודא שה-Wi-Fi ואפליקציית ה-VPN ‏(LocalDevVPN או WireGuard) פועלים, ואז לנסות שוב. לא הותקן דבר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请确认 Wi-Fi 和 VPN 应用（LocalDevVPN 或 WireGuard）已打开，然后重试。未安装任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請確認 Wi-Fi 和 VPN App（LocalDevVPN 或 WireGuard）已開啟，然後重試。未安裝任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, что включены Wi-Fi и приложение VPN (LocalDevVPN или WireGuard), и повторите попытку. Ничего не было установлено."
+          }
+        }
+      }
+    },
+    "Nothing was installed. Reload the app list and check the expiration date before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was installed. Reload the app list and check the expiration date before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא הותקן דבר. יש לטעון מחדש את רשימת האפליקציות ולבדוק את תאריך התפוגה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装任何内容。重试前请重新加载应用列表并检查到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安裝任何內容。重試前請重新載入 App 列表並檢查到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не было установлено. Обновите список приложений и проверьте дату окончания, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "Reload the app list and check the app and its expiration date. Install it again only if that is needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the app list and check the app and its expiration date. Install it again only if that is needed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לטעון מחדש את רשימת האפליקציות ולבדוק את האפליקציה ואת תאריך התפוגה שלה. התקנה נוספת רק אם יש בה צורך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载应用列表，检查该应用及其到期日期。仅在需要时才重新安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入 App 列表，檢查該 App 及其到期日。僅在需要時才重新安裝。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите список приложений, проверьте приложение и дату его окончания. Устанавливайте его снова, только если это нужно."
+          }
+        }
+      }
+    },
+    "SideStore did not start the installation, so nothing was installed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not start the installation, so nothing was installed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא התחיל את ההתקנה, ולכן לא הותקן דבר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未开始安装，因此未安装任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未開始安裝，因此未安裝任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не начал установку, поэтому ничего не было установлено."
+          }
+        }
+      }
+    },
+    "First reload the app list and check the app on this device. Do not repeat this action before you know what happened.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First reload the app list and check the app on this device. Do not repeat this action before you know what happened."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קודם יש לטעון מחדש את רשימת האפליקציות ולבדוק את האפליקציה במכשיר הזה. אין לחזור על הפעולה לפני שידוע מה קרה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先重新加载应用列表，并检查此设备上的应用。在弄清结果之前，请勿重复此操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先重新載入 App 列表，並檢查此裝置上的 App。在弄清結果之前，請勿重複此操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала обновите список приложений и проверьте приложение на этом устройстве. Не повторяйте действие, пока не узнаете, что произошло."
+          }
+        }
+      }
+    },
+    "The chosen IPA is no longer available. Choose it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chosen IPA is no longer available. Choose it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קובץ ה-IPA שנבחר כבר אינו זמין. יש לבחור אותו שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选的 IPA 已不可用。请重新选择。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所選的 IPA 已無法使用。請重新選取。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбранный файл IPA больше недоступен. Выберите его снова."
+          }
+        }
+      }
+    },
+    "Choose the IPA again. SideStore makes a fresh copy of it before the installation starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the IPA again. SideStore makes a fresh copy of it before the installation starts."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבחור את קובץ ה-IPA שוב. SideStore יוצר עותק חדש שלו לפני תחילת ההתקנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新选择 IPA。SideStore 会在安装开始前重新制作一份副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新選取 IPA。SideStore 會在安裝開始前重新製作一份副本。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите файл IPA снова. SideStore сделает его новую копию перед началом установки."
+          }
+        }
+      }
+    },
+    "This file could not be copied. Finish the import that is still open, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file could not be copied. Finish the import that is still open, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להעתיק את הקובץ הזה. יש לסיים את הייבוא שעדיין פתוח, ואז לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法复制此文件。请先完成尚未结束的导入，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法複製此檔案。請先完成尚未結束的匯入，然後重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось скопировать этот файл. Завершите незаконченный импорт и повторите попытку."
+          }
+        }
+      }
+    },
+    "Before you go on, check the expiration date of the app, and Account & Signing. Nothing is tried again automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you go on, check the expiration date of the app, and Account & Signing. Nothing is tried again automatically."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפני שממשיכים, יש לבדוק את תאריך התפוגה של האפליקציה ואת 'חשבון וחתימה'. לא יתבצע ניסיון נוסף אוטומטי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续之前，请检查应用的到期日期以及“账户与签名”。不会自动重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續之前，請檢查 App 的到期日以及「帳號與簽署」。不會自動重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прежде чем продолжать, проверьте дату окончания приложения и раздел «Аккаунт и подпись». Автоматических повторов не будет."
+          }
+        }
+      }
+    },
+    "SideStore has stopped this. Tap Retry when you want to start it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has stopped this. Tap Retry when you want to start it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עצר את הפעולה. כשרוצים להתחיל אותה שוב, יש להקיש על 'ניסיון חוזר'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。想重新开始时，请轻点“重试”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。想重新開始時，請點一下「重試」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore остановил действие. Чтобы запустить его снова, нажмите «Повторить»."
+          }
+        }
+      }
+    },
+    "SideStore has stopped this. Tap Retry if you still need it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has stopped this. Tap Retry if you still need it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עצר את הפעולה. אם עדיין צריך אותה, יש להקיש על 'ניסיון חוזר'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。如果仍然需要，请轻点“重试”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已停止此操作。如果仍然需要，請點一下「重試」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore остановил действие. Если оно всё ещё нужно, нажмите «Повторить»."
+          }
+        }
+      }
+    },
+    "SideStore no longer has a record of this action, so its result on this device cannot be confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore no longer has a record of this action, so its result on this device cannot be confirmed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ל-SideStore כבר אין רישום של הפעולה הזו, ולכן אי אפשר לאשר את תוצאתה במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已没有此操作的记录，因此无法确认其在此设备上的结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已沒有此操作的記錄，因此無法確認其在此裝置上的結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У SideStore больше нет записи об этом действии, поэтому его результат на этом устройстве нельзя подтвердить."
+          }
+        }
+      }
+    },
+    "SideStore has not confirmed that the installation stopped. The IPA was kept. Cancel again, or check the app on this device before you install again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has not confirmed that the installation stopped. The IPA was kept. Cancel again, or check the app on this device before you install again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא אישר שההתקנה נעצרה. קובץ ה-IPA נשמר. יש לבטל שוב, או לבדוק את האפליקציה במכשיר הזה לפני התקנה נוספת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未确认安装已停止。IPA 已保留。请再次取消，或者在重新安装前检查此设备上的应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未確認安裝已停止。IPA 已保留。請再次取消，或者在重新安裝前檢查此裝置上的 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не подтвердил, что установка остановлена. Файл IPA сохранён. Отмените её ещё раз или проверьте приложение на этом устройстве, прежде чем устанавливать снова."
+          }
+        }
+      }
+    },
+    "There is no installation to cancel right now. Keep this screen open and reload the status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no installation to cancel right now. Keep this screen open and reload the status."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין כרגע התקנה שאפשר לבטל. יש להשאיר את המסך הזה פתוח ולטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前没有可取消的安装。请保持此屏幕打开并重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前沒有可取消的安裝。請保持此畫面開啟並重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас нет установки, которую можно отменить. Не закрывайте этот экран и обновите состояние."
+          }
+        }
+      }
+    },
+    "SideStore has not confirmed that the installation stopped, so the IPA was kept. Reload the status before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has not confirmed that the installation stopped, so the IPA was kept. Reload the status before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא אישר שההתקנה נעצרה, ולכן קובץ ה-IPA נשמר. יש לטעון מחדש את המצב לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未确认安装已停止，因此保留了 IPA。重试前请重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未確認安裝已停止，因此保留了 IPA。重試前請重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не подтвердил, что установка остановлена, поэтому файл IPA сохранён. Обновите состояние, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "SideStore could not confirm that the previous action stopped. The IPA was kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm that the previous action stopped. The IPA was kept."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר שהפעולה הקודמת נעצרה. קובץ ה-IPA נשמר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认上一次操作已停止。IPA 已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認上一次操作已停止。IPA 已保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подтвердить, что предыдущее действие остановлено. Файл IPA сохранён."
+          }
+        }
+      }
+    },
+    "It is not clear yet how a previous action ended. In the notice at the top of SideStore, check it again or confirm that you checked this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not clear yet how a previous action ended. In the notice at the top of SideStore, check it again or confirm that you checked this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין לא ברור איך הסתיימה פעולה קודמת. בהודעה שבראש SideStore אפשר לבדוק אותה שוב, או לאשר שהמכשיר הזה נבדק."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚上一次操作的结果。请在 SideStore 顶部的提示中再次检查，或者确认你已检查此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚上一次操作的結果。請在 SideStore 頂部的提示中再次檢查，或者確認你已檢查此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока неясно, чем закончилось предыдущее действие. В уведомлении в верхней части SideStore проверьте его ещё раз или подтвердите, что вы проверили это устройство."
+          }
+        }
+      }
+    },
+    "It is not clear yet how a previous request ended. Check it in the notice at the top of SideStore before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not clear yet how a previous request ended. Check it in the notice at the top of SideStore before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין לא ברור איך הסתיימה בקשה קודמת. יש לבדוק אותה בהודעה שבראש SideStore לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚上一个请求的结果。重试前请在 SideStore 顶部的提示中检查。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚上一個請求的結果。重試前請在 SideStore 頂部的提示中檢查。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока неясно, чем закончился предыдущий запрос. Проверьте его в уведомлении в верхней части SideStore, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "SideStore cannot read how a previous action ended. Check this device first. Then confirm that in the notice at the top of SideStore, before you start something new.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore cannot read how a previous action ended. Check this device first. Then confirm that in the notice at the top of SideStore, before you start something new."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא מצליח לקרוא איך הסתיימה פעולה קודמת. קודם יש לבדוק את המכשיר הזה. אחר כך יש לאשר זאת בהודעה שבראש SideStore, לפני שמתחילים פעולה חדשה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法读取上一次操作的结果。请先检查此设备，然后在 SideStore 顶部的提示中确认，再开始新的操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法讀取上一次操作的結果。請先檢查此裝置，然後在 SideStore 頂部的提示中確認，再開始新的操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не может прочитать, чем закончилось предыдущее действие. Сначала проверьте это устройство. Затем подтвердите это в уведомлении в верхней части SideStore, прежде чем начинать новое действие."
+          }
+        }
+      }
+    },
+    "SideStore reports that this action is complete. Do not run it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reports that this action is complete. Do not run it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore מדווח שהפעולה הושלמה. אין להפעיל אותה שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 报告此操作已完成。请勿再次执行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 回報此操作已完成。請勿再次執行。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore сообщает, что это действие выполнено. Не запускайте его снова."
+          }
+        }
+      }
+    },
+    "SideStore reports that this action has ended. Check the app, then start again if needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reports that this action has ended. Check the app, then start again if needed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore מדווח שהפעולה הסתיימה. יש לבדוק את האפליקציה, ולהתחיל שוב אם צריך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 报告此操作已结束。请检查应用，如有需要再重新开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 回報此操作已結束。請檢查 App，如有需要再重新開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore сообщает, что это действие завершилось. Проверьте приложение и при необходимости начните снова."
+          }
+        }
+      }
+    },
+    "SideStore could not confirm that this action has ended. It may still be running, so you cannot try again yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm that this action has ended. It may still be running, so you cannot try again yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר שהפעולה הסתיימה. ייתכן שהיא עדיין פועלת, ולכן עדיין אי אפשר לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认此操作已结束。它可能仍在进行，因此暂时无法重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認此操作已結束。它可能仍在進行，因此暫時無法重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подтвердить, что это действие завершилось. Возможно, оно ещё выполняется, поэтому повторить попытку пока нельзя."
+          }
+        }
+      }
+    },
+    "There is no reliable record of the result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no reliable record of the result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין רישום אמין של התוצאה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可靠的结果记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可靠的結果記錄。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надёжной записи о результате нет."
+          }
+        }
+      }
+    },
+    "SideStore had prepared this, but did not confirm that it started. Check this device before you go on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore had prepared this, but did not confirm that it started. Check this device before you go on."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הכין את הפעולה, אך לא אישר שהיא התחילה. יש לבדוק את המכשיר הזה לפני שממשיכים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已准备好此操作，但未确认其已开始。继续之前请检查此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已準備好此操作，但未確認其已開始。繼續之前請檢查此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore подготовил операцию, но не подтвердил её начало. Проверьте это устройство, прежде чем продолжать."
+          }
+        }
+      }
+    },
+    "SideStore did not accept this confirmation. The notice may already be closed. Reload the status before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not accept this confirmation. The notice may already be closed. Reload the status before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא קיבל את האישור. ייתכן שההודעה כבר נסגרה. יש לטעון מחדש את המצב לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未接受此确认。该提示可能已经关闭。重试前请重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未接受此確認。該提示可能已經關閉。重試前請重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не принял подтверждение. Возможно, уведомление уже закрыто. Обновите состояние, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The previous request is closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous request is closed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה הקודמת נסגרה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个请求已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一個請求已關閉。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущий запрос закрыт."
+          }
+        }
+      }
+    },
+    "Apple may already have created this certificate, but it may not be saved on this device. Check this before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple may already have created this certificate, but it may not be saved on this device. Check this before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייתכן ש-Apple כבר יצרה את תעודת החתימה, אך ייתכן שהיא לא נשמרה במכשיר הזה. יש לבדוק זאת לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 可能已经创建了此证书，但它可能未保存在此设备上。重试前请先检查。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 可能已經建立了此憑證，但它可能未儲存在此裝置上。重試前請先檢查。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, Apple уже создала этот сертификат, но он мог не сохраниться на этом устройстве. Проверьте это, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "SideStore confirmed that this request was successful.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore confirmed that this request was successful."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore אישר שהבקשה הצליחה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已确认此请求成功。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已確認此請求成功。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore подтвердил, что запрос выполнен успешно."
+          }
+        }
+      }
+    },
+    "SideStore did not find the expected result. Check your account or this device before you close this notice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not find the expected result. Check your account or this device before you close this notice."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא מצא את התוצאה הצפויה. יש לבדוק את החשבון או את המכשיר הזה לפני סגירת ההודעה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未找到预期结果。关闭此提示前，请检查你的账户或此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未找到預期結果。關閉此提示前，請檢查你的帳號或此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не нашёл ожидаемого результата. Проверьте аккаунт или это устройство, прежде чем закрывать это уведомление."
+          }
+        }
+      }
+    },
+    "SideStore could not check the result. Check your account or this device before you close this notice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not check the result. Check your account or this device before you close this notice."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לבדוק את התוצאה. יש לבדוק את החשבון או את המכשיר הזה לפני סגירת ההודעה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法检查结果。关闭此提示前，请检查你的账户或此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法檢查結果。關閉此提示前，請檢查你的帳號或此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось проверить результат. Проверьте аккаунт или это устройство, прежде чем закрывать это уведомление."
+          }
+        }
+      }
+    },
+    "SideStore cannot check this result itself. Check your account or this device before you close this notice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore cannot check this result itself. Check your account or this device before you close this notice."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא יכול לבדוק את התוצאה הזו בעצמו. יש לבדוק את החשבון או את המכשיר הזה לפני סגירת ההודעה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法自行检查此结果。关闭此提示前，请检查你的账户或此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法自行檢查此結果。關閉此提示前，請檢查你的帳號或此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не может сам проверить этот результат. Проверьте аккаунт или это устройство, прежде чем закрывать это уведомление."
+          }
+        }
+      }
+    },
+    "SideStore confirmed that this request was never sent. Check that this is right before you close this notice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore confirmed that this request was never sent. Check that this is right before you close this notice."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore אישר שהבקשה מעולם לא נשלחה. יש לוודא שזה נכון לפני סגירת ההודעה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已确认此请求从未发送。关闭此提示前，请确认情况属实。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已確認此請求從未傳送。關閉此提示前，請確認情況屬實。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore подтвердил, что этот запрос не был отправлен. Убедитесь, что это так, прежде чем закрывать это уведомление."
+          }
+        }
+      }
+    },
+    "SideStore had prepared this request, but did not confirm that it was sent. Check the result before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore had prepared this request, but did not confirm that it was sent. Check the result before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore הכין את הבקשה, אך לא אישר שהיא נשלחה. יש לבדוק את התוצאה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已准备好此请求，但未确认其已发送。重试前请检查结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已準備好此請求，但未確認其已傳送。重試前請檢查結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore подготовил запрос, но не подтвердил его отправку. Проверьте результат, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The answer to this request was lost. Check the result before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answer to this request was lost. Check the result before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התשובה לבקשה הזו אבדה. יש לבדוק את התוצאה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此请求的回应已丢失。重试前请检查结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此請求的回應已遺失。重試前請檢查結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ на этот запрос потерян. Проверьте результат, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The refresh could not start because the VPN was off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh could not start because the VPN was off."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון לא התחיל כי ה-VPN היה כבוי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于 VPN 未打开，刷新未能开始。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由於 VPN 未開啟，重新整理未能開始。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи не началось, потому что VPN был выключен."
+          }
+        }
+      }
+    },
+    "Turn on your VPN app (LocalDevVPN or WireGuard), then start a new refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on your VPN app (LocalDevVPN or WireGuard), then start a new refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להפעיל את אפליקציית ה-VPN ‏(LocalDevVPN או WireGuard), ואז להתחיל רענון חדש."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开 VPN 应用（LocalDevVPN 或 WireGuard），然后开始新的刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開啟 VPN App（LocalDevVPN 或 WireGuard），然後開始新的重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите приложение VPN (LocalDevVPN или WireGuard) и начните новое обновление подписи."
+          }
+        }
+      }
+    },
+    "This refresh request was too old, so it was not started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This refresh request was too old, so it was not started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בקשת הרענון הזו הייתה ישנה מדי, ולכן היא לא התחילה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此刷新请求已过期，因此未启动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此重新整理請求已過期，因此未啟動。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот запрос на обновление подписи устарел, поэтому он не был запущен."
+          }
+        }
+      }
+    },
+    "This refresh request was too old, so it was not started. Start a new refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This refresh request was too old, so it was not started. Start a new refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בקשת הרענון הזו הייתה ישנה מדי, ולכן היא לא התחילה. יש להתחיל רענון חדש."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此刷新请求已过期，因此未启动。请开始新的刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此重新整理請求已過期，因此未啟動。請開始新的重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот запрос на обновление подписи устарел, поэтому он не был запущен. Начните новое обновление."
+          }
+        }
+      }
+    },
+    "Start a new refresh. The old request changed nothing on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new refresh. The old request changed nothing on this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להתחיל רענון חדש. הבקשה הישנה לא שינתה דבר במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请开始新的刷新。旧请求未更改此设备上的任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開始新的重新整理。舊請求未變更此裝置上的任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начните новое обновление подписи. Старый запрос ничего не изменил на этом устройстве."
+          }
+        }
+      }
+    },
+    "Another refresh started first. Wait until it has finished, then start Test Refresh again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another refresh started first. Wait until it has finished, then start Test Refresh again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון אחר התחיל קודם. יש לחכות עד שיסתיים, ואז להפעיל שוב את 'רענון בדיקה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次刷新已先开始。请等待其完成，然后再次启动“测试刷新”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次重新整理已先開始。請等待其完成，然後再次啟動「測試重新整理」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое обновление подписи началось раньше. Дождитесь его завершения и снова запустите «Пробное обновление подписи»."
+          }
+        }
+      }
+    },
+    "Open Refresh Manager and check this refresh, then start Test Refresh again. If the result is still missing, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Refresh Manager and check this refresh, then start Test Refresh again. If the result is still missing, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את מנהל הרענון ולבדוק את הרענון הזה, ואז להפעיל שוב את 'רענון בדיקה'. אם התוצאה עדיין חסרה, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开“刷新管理器”并检查此次刷新，然后再次启动“测试刷新”。如果仍然没有结果，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開啟「重新整理管理器」並檢查此次重新整理，然後再次啟動「測試重新整理」。如果仍然沒有結果，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте менеджер обновления подписей и проверьте это обновление, затем снова запустите «Пробное обновление подписи». Если результата всё ещё нет, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "SideStore did not say how the refresh ended, so it is not confirmed. Check the expiration dates, the refresh history and your account before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not say how the refresh ended, so it is not confirmed. Check the expiration dates, the refresh history and your account before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא דיווח איך הרענון הסתיים, ולכן הוא לא אושר. לפני ניסיון נוסף יש לבדוק את תאריכי התפוגה, את היסטוריית הרענונים ואת החשבון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未说明刷新的结果，因此尚未确认。重试前请检查到期日期、刷新历史记录和你的账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未說明重新整理的結果，因此尚未確認。重試前請檢查到期日、重新整理歷史記錄和你的帳號。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не сообщил, чем закончилось обновление подписи, поэтому оно не подтверждено. Прежде чем повторять попытку, проверьте даты окончания, историю обновлений подписи и аккаунт."
+          }
+        }
+      }
+    },
+    "SideStore reported the result of a different refresh, so this one is not confirmed. Check the refresh history and the expiration dates. Try again only after the previous refresh has finished.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore reported the result of a different refresh, so this one is not confirmed. Check the refresh history and the expiration dates. Try again only after the previous refresh has finished."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore דיווח על תוצאה של רענון אחר, ולכן הרענון הזה לא אושר. יש לבדוק את היסטוריית הרענונים ואת תאריכי התפוגה. ניסיון נוסף רק אחרי שהרענון הקודם יסתיים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 报告的是另一次刷新的结果，因此本次刷新尚未确认。请检查刷新历史记录和到期日期。仅在上一次刷新结束后再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 回報的是另一次重新整理的結果，因此本次重新整理尚未確認。請檢查重新整理歷史記錄和到期日。僅在上一次重新整理結束後再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore сообщил результат другого обновления подписи, поэтому это обновление не подтверждено. Проверьте историю обновлений подписи и даты окончания. Повторяйте попытку только после завершения предыдущего обновления."
+          }
+        }
+      }
+    },
+    "SideStore did not report a result for any app, so no refresh is confirmed. Check your apps, your account and the refresh history before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not report a result for any app, so no refresh is confirmed. Check your apps, your account and the refresh history before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא דיווח על תוצאה עבור אף אפליקציה, ולכן אף רענון לא אושר. לפני ניסיון נוסף יש לבדוק את האפליקציות, את החשבון ואת היסטוריית הרענונים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未报告任何应用的结果，因此没有刷新得到确认。重试前请检查你的应用、账户和刷新历史记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 未回報任何 App 的結果，因此沒有重新整理得到確認。重試前請檢查你的 App、帳號和重新整理歷史記錄。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не сообщил результат ни для одного приложения, поэтому обновление подписи не подтверждено. Прежде чем повторять попытку, проверьте приложения, аккаунт и историю обновлений подписи."
+          }
+        }
+      }
+    },
+    "The refresh of LiveContainer itself could not be confirmed, because its record is incomplete. Check the refresh history and the expiration dates before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh of LiveContainer itself could not be confirmed, because its record is incomplete. Check the refresh history and the expiration dates before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לאשר את הרענון של LiveContainer עצמו, כי הרישום שלו אינו מלא. יש לבדוק את היסטוריית הרענונים ואת תאריכי התפוגה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认 LiveContainer 自身的刷新，因为其记录不完整。重试前请检查刷新历史记录和到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認 LiveContainer 自身的重新整理，因為其記錄不完整。重試前請檢查重新整理歷史記錄和到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи самого LiveContainer не удалось подтвердить: запись о нём неполная. Проверьте историю обновлений подписи и даты окончания, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "The refresh was interrupted before its result was saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh was interrupted before its result was saved."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון הופסק לפני שהתוצאה שלו נשמרה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新在保存结果之前中断。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理在儲存結果之前中斷。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи прервалось до сохранения результата."
+          }
+        }
+      }
+    },
+    "Check your apps on this device before you start another refresh. If the notice “A previous refresh may still be running” appears, confirm there that you checked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your apps on this device before you start another refresh. If the notice “A previous refresh may still be running” appears, confirm there that you checked."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את האפליקציות במכשיר הזה לפני התחלת רענון נוסף. אם מופיעה ההודעה 'ייתכן שרענון קודם עדיין פועל', יש לאשר בה שהבדיקה נעשתה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始下一次刷新前，请检查此设备上的应用。如果出现“上一次刷新可能仍在进行”提示，请在其中确认你已检查。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始下一次重新整理前，請檢查此裝置上的 App。如果出現「上一次重新整理可能仍在進行」提示，請在其中確認你已檢查。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прежде чем снова запускать обновление подписи, проверьте приложения на этом устройстве. Если появится уведомление «Предыдущее обновление подписи, возможно, ещё выполняется», подтвердите в нём, что вы всё проверили."
+          }
+        }
+      }
+    },
+    "This took too long, so this screen stopped watching. The refresh may still be running. Nothing is confirmed yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This took too long, so this screen stopped watching. The refresh may still be running. Nothing is confirmed yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה נמשך זמן רב מדי, ולכן המסך הזה הפסיק לעקוב. ייתכן שהרענון עדיין פועל. דבר עדיין לא אושר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗时过长，此屏幕已停止跟踪。刷新可能仍在进行。目前尚未确认任何结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗時過長，此畫面已停止追蹤。重新整理可能仍在進行。目前尚未確認任何結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это заняло слишком много времени, и экран перестал следить за процессом. Обновление подписи может ещё выполняться. Пока ничего не подтверждено."
+          }
+        }
+      }
+    },
+    "If something was already sent to this device, the result stays unclear. Check your apps before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If something was already sent to this device, the result stays unclear. Check your apps before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם משהו כבר נשלח למכשיר הזה, התוצאה תישאר לא ברורה. יש לבדוק את האפליקציות לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果已有内容发送到此设备，结果将不明确。重试前请检查你的应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果已有內容傳送到此裝置，結果將不明確。重試前請檢查你的 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если что-то уже отправлено на это устройство, результат останется неясным. Проверьте приложения, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "SideStore lost track of this refresh. Check your apps on this device before you go on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore lost track of this refresh. Check your apps on this device before you go on."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore איבד את המעקב אחר הרענון הזה. יש לבדוק את האפליקציות במכשיר הזה לפני שממשיכים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已无法跟踪此次刷新。继续之前请检查此设备上的应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 已無法追蹤此次重新整理。繼續之前請檢查此裝置上的 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore потерял связь с этим обновлением подписи. Проверьте приложения на этом устройстве, прежде чем продолжать."
+          }
+        }
+      }
+    },
+    "Your check was saved. Nothing was installed again, and this does not count as a renewal. Automatic refresh stays paused until a new refresh that you start is confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your check was saved. Nothing was installed again, and this does not count as a renewal. Automatic refresh stays paused until a new refresh that you start is confirmed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבדיקה נשמרה. דבר לא הותקן שוב, וזה לא נחשב לחידוש. הרענון האוטומטי נשאר מושהה עד שיאושר רענון חדש שהופעל ידנית."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的检查已保存。未重新安装任何内容，这也不算续期。在你手动启动的新刷新得到确认之前，自动刷新会保持暂停。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的檢查已儲存。未重新安裝任何內容，這也不算續期。在你手動啟動的新重新整理得到確認之前，自動重新整理會保持暫停。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша проверка сохранена. Ничего не устанавливалось повторно, и это не считается продлением. Автоматическое обновление подписи приостановлено, пока не будет подтверждено новое обновление, запущенное вами."
+          }
+        }
+      }
+    },
+    "Expiration date may be outdated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiration date may be outdated"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייתכן שתאריך התפוגה אינו מעודכן"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期日期可能已过时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期日可能已過時"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата окончания может быть устаревшей"
+          }
+        }
+      }
+    },
+    "Open Account & Signing and sign in again. SideStore checks the current account first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Account & Signing and sign in again. SideStore checks the current account first."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את 'חשבון וחתימה' ולהתחבר שוב. SideStore יבדוק קודם את החשבון הנוכחי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开“账户与签名”并重新登录。SideStore 会先检查当前账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開啟「帳號與簽署」並重新登入。SideStore 會先檢查目前的帳號。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте раздел «Аккаунт и подпись» и войдите снова. Сначала SideStore проверит текущий аккаунт."
+          }
+        }
+      }
+    },
+    "Reload Account & Signing before you sign in again. Do not delete any data. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload Account & Signing before you sign in again. Do not delete any data. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לטעון מחדש את 'חשבון וחתימה' לפני התחברות נוספת. אין למחוק נתונים. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次登录前，请重新加载“账户与签名”。请勿删除数据。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次登入前，請重新載入「帳號與簽署」。請勿刪除資料。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите раздел «Аккаунт и подпись», прежде чем входить снова. Не удаляйте данные. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "Reload Account & Signing to see which Apple account is active. You may still be signed in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload Account & Signing to see which Apple account is active. You may still be signed in."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לטעון מחדש את 'חשבון וחתימה' כדי לראות איזה חשבון Apple פעיל. ייתכן שעדיין יש חשבון מחובר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载“账户与签名”，查看哪个 Apple 账户处于活动状态。你可能仍处于登录状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入「帳號與簽署」，查看哪個 Apple 帳號正在使用。你可能仍處於登入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите раздел «Аккаунт и подпись», чтобы увидеть, какой аккаунт Apple активен. Возможно, выход ещё не выполнен."
+          }
+        }
+      }
+    },
+    "SideStore could not confirm that you are signed out. Reload Account & Signing to see which Apple account is active.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm that you are signed out. Reload Account & Signing to see which Apple account is active."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר שהיציאה מהחשבון הושלמה. יש לטעון מחדש את 'חשבון וחתימה' כדי לראות איזה חשבון Apple פעיל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认你已退出登录。请重新加载“账户与签名”，查看哪个 Apple 账户处于活动状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認你已登出。請重新載入「帳號與簽署」，查看哪個 Apple 帳號正在使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подтвердить выход из аккаунта. Обновите раздел «Аккаунт и подпись», чтобы увидеть, какой аккаунт Apple активен."
+          }
+        }
+      }
+    },
+    "Try Again (may not help)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again (may not help)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניסיון נוסף (ייתכן שלא יעזור)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次（可能没有帮助）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試一次（可能沒有幫助）"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробовать снова (может не помочь)"
+          }
+        }
+      }
+    },
+    "Load Again (may not help)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load Again (may not help)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "טעינה נוספת (ייתכן שלא תעזור)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新加载（可能没有帮助）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新載入（可能沒有幫助）"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить снова (может не помочь)"
+          }
+        }
+      }
+    },
+    "Add the Source Again (may not help)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the Source Again (may not help)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת המקור שוב (ייתכן שלא תעזור)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次添加源（可能没有帮助）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次新增來源（可能沒有幫助）"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить источник снова (может не помочь)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

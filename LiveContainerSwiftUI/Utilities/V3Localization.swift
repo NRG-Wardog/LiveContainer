@@ -72,8 +72,32 @@ enum V3OnScreenText {
         let whole = text.replacingOccurrences(of: "Wi-Fi", with: "Wi\u{2011}Fi")
         guard language.isRightToLeft else { return whole }
         return whole.components(separatedBy: "\n").map { line in
-            line.unicodeScalars.contains { ("\u{05D0}"..."\u{05EA}").contains($0) } ? "\u{200F}" + line : line
+            line.unicodeScalars.contains(where: isHebrew) ? "\u{200F}" + directed(line) : line
         }.joined(separator: "\n")
+    }
+
+    private static func isHebrew(_ scalar: Unicode.Scalar) -> Bool { ("\u{05D0}"..."\u{05EA}").contains(scalar) }
+
+    /// iOS puts every inserted value between two invisible marks. It takes the direction of such a part
+    /// from its first letters, but not from the parts inside it, so the commas of an inserted list were
+    /// on the wrong side. A part with Hebrew letters runs like the line; an English name stays as it is.
+    private static func directed(_ line: String) -> String {
+        var scalars = Array(line.unicodeScalars), open: [(place: Int, hebrew: Bool)] = []
+        func close() {
+            let part = open.removeLast()
+            guard part.hebrew else { return }
+            if scalars[part.place] == "\u{2068}" { scalars[part.place] = "\u{2067}" }
+            if !open.isEmpty { open[open.count - 1].hebrew = true }
+        }
+        for (place, scalar) in line.unicodeScalars.enumerated() {
+            if ("\u{2066}"..."\u{2068}").contains(scalar) { open.append((place, false)) }
+            else if scalar == "\u{2069}" { if !open.isEmpty { close() } }
+            else if isHebrew(scalar), !open.isEmpty { open[open.count - 1].hebrew = true }
+        }
+        while !open.isEmpty { close() }
+        var result = String.UnicodeScalarView()
+        result.append(contentsOf: scalars)
+        return String(result)
     }
 }
 
@@ -227,6 +251,219 @@ enum V3Localization {
             "Installed, but not confirmed. Check the app before you try again.",
         "Change may have been applied - verify before retrying":
             "It may already be changed. Check the app before you try again.",
+        // The way to this device, the signing files, a stopped action and a refresh, in the words people use.
+        "The CoreDevice tunnel could not be established.":
+            "SideStore could not connect to this device.",
+        "Could not connect to the device through CoreDevice.":
+            "SideStore could not connect to this device.",
+        "No usable device transport endpoint was selected.":
+            "SideStore could not connect to this device.",
+        "The device transport heartbeat is inactive.":
+            "SideStore has no working connection to this device.",
+        "The device transport opened, but the lockdownd connection failed.":
+            "SideStore reached this device, but the connection to iOS failed.",
+        "Device service discovery through RSD failed.":
+            "SideStore reached this device, but could not find the iOS services it needs.",
+        "The requested RSD device service could not be connected.":
+            "SideStore reached this device, but could not open an iOS service it needs.",
+        "The device connection opened, but the UniqueDeviceID request failed.":
+            "SideStore reached this device, but could not read its device ID.",
+        "Pairing parsing, validation, or a concrete device trust check failed.":
+            "The pairing file could not be read, or this device does not accept it.",
+        "SideStore could not start because the authoritative host container is unavailable.":
+            "SideStore could not start because the data folder of this app is not available.",
+        "Reopen LiveContainer and check that it can access its shared App Group container. Keep existing data intact and copy diagnostics if the host container is still unavailable.":
+            "Close this app completely and open it again. Do not delete any data. If this continues, tap Copy Diagnostics.",
+        "The embedded LiveProcess extension is missing or unavailable.":
+            "The part of this app that runs SideStore is missing or not available.",
+        "The combined app could not find its embedded LiveProcess extension. Confirm that the installed app is the combined LiveContainer + SideStore package; do not reset SideStore or guest data. Copy diagnostics if it continues.":
+            "Check that the installed app is the one with LiveContainer and SideStore together, and that it was installed with its extensions. Do not reset SideStore or delete any data. If this continues, tap Copy Diagnostics.",
+        "The embedded SideStore process could not be launched.":
+            "SideStore could not be started inside this app.",
+        "starting the LiveProcess extension":
+            "starting SideStore",
+        "Host container is unavailable":
+            "The data folder of this app is not available",
+        "Service storage preparation failed":
+            "SideStore could not prepare its storage",
+        "Embedded service discovery failed":
+            "The part of this app that runs SideStore was not found",
+        "Embedded service launch did not complete":
+            "SideStore did not finish starting",
+        "Service startup did not complete":
+            "SideStore did not finish starting",
+        "Service communication failed":
+            "LiveContainer could not reach SideStore inside this app",
+        "This startup request was cancelled. No underlying startup cause was confirmed.":
+            "The start of SideStore was cancelled. The cause is not known.",
+        "The expected startup response did not arrive in time. The exact cause is unknown; this does not prove a database, VPN, or account fault.":
+            "SideStore did not answer in time. The exact cause is not known. This does not mean that your database, VPN or account has a problem.",
+        "The startup response could not be validated. Its contents were not used to guess a cause.":
+            "SideStore answered, but LiveContainer could not read the answer. The cause is not known.",
+        "The startup connection was interrupted before readiness could be confirmed.":
+            "The connection was interrupted before SideStore was ready.",
+        "The service reported that startup is still pending. No terminal cause was reported.":
+            "SideStore reported that it is still starting. It gave no reason.",
+        "Startup failed at the indicated stage. No more specific safe cause was reported.":
+            "SideStore could not start. The exact cause is not known.",
+        "Copy Diagnostics to identify the failed stage. Keep existing data; do not reset or reinstall the app based on this result alone.":
+            "Close this app completely and open it again. If this continues, tap Copy Diagnostics. Do not reset or reinstall the app, and do not delete any data.",
+        "while preparing the app's provisioning data":
+            "while preparing the signing files of the app",
+        "preparing provisioning data":
+            "preparing the signing files",
+        "SideStore could not prepare provisioning data for signing.":
+            "SideStore could not prepare the signing files for this app.",
+        "SideStore could not prepare provisioning data for signing. The exact failed request could not be safely identified.":
+            "SideStore could not prepare the signing files for this app. The exact cause is not known.",
+        "SideStore could not sign the app locally.":
+            "SideStore could not sign the app on this device.",
+        "Select the app again so SideStore can rebuild its signed package.":
+            "Choose the app again, so that SideStore can prepare it from the start.",
+        "The provisioning service returned an invalid response during signing.":
+            "SideStore could not read the answer of Apple's developer service.",
+        "Copy Diagnostics, including the failed request step and server code. The correct recovery action is not yet known.":
+            "It is not known yet what helps here. Tap Copy Diagnostics and report it.",
+        "The connection to the provisioning service was interrupted during signing.":
+            "The connection to Apple's developer service was interrupted.",
+        "The provisioning service did not respond during signing.":
+            "Apple's developer service did not answer.",
+        "The signing flow could not reach the provisioning service.":
+            "SideStore could not reach Apple's developer service.",
+        "The provisioning service timed out for this request. Retry once. If it happens again, open Connection Settings.":
+            "Check your internet connection and try again once. If it happens again, open Connection Settings.",
+        "The provisioning service could not be reached for this request. Retry once. If it happens again, open Connection Settings.":
+            "Check your internet connection and try again once. If it happens again, open Connection Settings.",
+        "Copy Diagnostics and review the app's signing identity before retrying.":
+            "Tap Copy Diagnostics, then check your certificate in Account & Signing before you try again.",
+        "Copy Diagnostics and review the selected certificate and provisioning profiles before retrying.":
+            "Tap Copy Diagnostics, then check your certificate and profiles in Account & Signing before you try again.",
+        "The operation could not start, so the app pipeline did not run.":
+            "The action could not start, so nothing was done.",
+        "Check the device connection and LocalDevVPN, then start a new attempt. This step did not install anything.":
+            "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Nothing was installed.",
+        "Reload the installed app and its expiration. Nothing was installed, so review a new attempt only after that reload.":
+            "Nothing was installed. Reload the app list and check the expiration date before you try again.",
+        "Reload the installed app and its expiration. Do not repeat the installation unless a new attempt is actually needed.":
+            "Reload the app list and check the app and its expiration date. Install it again only if that is needed.",
+        "SideStore did not start the installation, so no installation result exists to confirm.":
+            "SideStore did not start the installation, so nothing was installed.",
+        "Reload installed app status and verify the device before starting another mutation. Do not repeat this operation until its state is known.":
+            "First reload the app list and check the app on this device. Do not repeat this action before you know what happened.",
+        "The staged IPA reference is invalid. Select the file again.":
+            "The chosen IPA is no longer available. Choose it again.",
+        "The staged IPA is no longer available. Select it again.":
+            "The chosen IPA is no longer available. Choose it again.",
+        "Choose the IPA again so SideStore can stage a fresh copy.":
+            "Choose the IPA again. SideStore makes a fresh copy of it before the installation starts.",
+        "Choose the IPA again. SideStore will copy it into private shared staging before starting installation.":
+            "Choose the IPA again. SideStore makes a fresh copy of it before the installation starts.",
+        "Secure file staging is full or unavailable. Finish the pending import and try again.":
+            "This file could not be copied. Finish the import that is still open, then try again.",
+        "Review the observed profile validity and signing setup before another action. No automatic retry will occur.":
+            "Before you go on, check the expiration date of the app, and Account & Signing. Nothing is tried again automatically.",
+        "The backend confirmed it stopped. Retry when you are ready to run this action again.":
+            "SideStore has stopped this. Tap Retry when you want to start it again.",
+        "The backend confirmed it stopped. Retry if you still need to complete this action.":
+            "SideStore has stopped this. Tap Retry if you still need it.",
+        "The operation session is no longer available, so its device result cannot be confirmed.":
+            "SideStore no longer has a record of this action, so its result on this device cannot be confirmed.",
+        "SideStore has not confirmed that the device operation stopped. The IPA and operation session were kept; retry cancellation or check device state before another install.":
+            "SideStore has not confirmed that the installation stopped. The IPA was kept. Cancel again, or check the app on this device before you install again.",
+        "No install session is available to cancel. Keep this screen open and reload operation status.":
+            "There is no installation to cancel right now. Keep this screen open and reload the status.",
+        "The operation was not confirmed as stopped, so its staged IPA was kept safely. Reconnect before cleanup.":
+            "SideStore has not confirmed that the installation stopped, so the IPA was kept. Reload the status before you try again.",
+        "SideStore could not confirm that the previous operation stopped. The staged IPA was kept safely.":
+            "SideStore could not confirm that the previous action stopped. The IPA was kept.",
+        "A previous operation is unresolved. Use the recovery banner at the top of SideStore to resume its status check or reconcile after checking the device.":
+            "It is not clear yet how a previous action ended. In the notice at the top of SideStore, check it again or confirm that you checked this device.",
+        "A previous request has an unresolved result. Inspect it in the recovery banner before repeating the action.":
+            "It is not clear yet how a previous request ended. Check it in the notice at the top of SideStore before you try again.",
+        "The recovery record cannot be read. Use the recovery banner after checking the device before starting another operation.":
+            "SideStore cannot read how a previous action ended. Check this device first. Then confirm that in the notice at the top of SideStore, before you start something new.",
+        "The readback shows this operation completed. Do not run it again.":
+            "SideStore reports that this action is complete. Do not run it again.",
+        "The readback shows this operation ended and the backend is settled. Verify the app, then start a new attempt if needed.":
+            "SideStore reports that this action has ended. Check the app, then start again if needed.",
+        "The readback could not prove the operation ended. It may still be running, so Retry remains closed.":
+            "SideStore could not confirm that this action has ended. It may still be running, so you cannot try again yet.",
+        "No authoritative result was retained.":
+            "There is no reliable record of the result.",
+        "The service prepared an operation but did not confirm dispatch. Check the device before clearing this hold.":
+            "SideStore had prepared this, but did not confirm that it started. Check this device before you go on.",
+        "SideStore rejected the reconciliation request. The hold may already be cleared; reload status before trying again.":
+            "SideStore did not accept this confirmation. The notice may already be closed. Reload the status before you try again.",
+        "SideStore rejected the refresh reconciliation. The hold may already be cleared; reload status before trying again.":
+            "SideStore did not accept this confirmation. The notice may already be closed. Reload the status before you try again.",
+        "The previous request was reconciled.":
+            "The previous request is closed.",
+        "The remote certificate may exist, but local storage was not verified. Check before trying again.":
+            "Apple may already have created this certificate, but it may not be saved on this device. Check this before you try again.",
+        "The service verified the requested result. The matching terminal record can be acknowledged.":
+            "SideStore confirmed that this request was successful.",
+        "The service did not observe the requested result. Check the account or device before clearing this hold.":
+            "SideStore did not find the expected result. Check your account or this device before you close this notice.",
+        "The service could not verify the result. Check the account or device before clearing this hold.":
+            "SideStore could not check the result. Check your account or this device before you close this notice.",
+        "The result needs a manual account or device check before the recovery hold can be cleared.":
+            "SideStore cannot check this result itself. Check your account or this device before you close this notice.",
+        "The service confirms this request was not dispatched. Clear the reservation only after reviewing it.":
+            "SideStore confirmed that this request was never sent. Check that this is right before you close this notice.",
+        "SideStore prepared the request but did not confirm dispatch. Inspect the result before retrying.":
+            "SideStore had prepared this request, but did not confirm that it was sent. Check the result before you try again.",
+        "The original reply is unavailable. Inspect the exact request before retrying.":
+            "The answer to this request was lost. Check the result before you try again.",
+        "LocalDevVPN was unavailable before refresh started.":
+            "The refresh could not start because the VPN was off.",
+        "Restore LocalDevVPN, then start a new refresh.":
+            "Turn on your VPN app (LocalDevVPN or WireGuard), then start a new refresh.",
+        "This refresh request belonged to an expired scheduler run and was not started.":
+            "This refresh request was too old, so it was not started.",
+        "This stale refresh request was not started. Return to Refresh and start a new refresh.":
+            "This refresh request was too old, so it was not started. Start a new refresh.",
+        "Return to Refresh and start a new refresh. This stale request did not reach SideStore or the device.":
+            "Start a new refresh. The old request changed nothing on this device.",
+        "Another refresh took the scheduler first. Wait for it to finish, then start Test Refresh again.":
+            "Another refresh started first. Wait until it has finished, then start Test Refresh again.",
+        "Open Refresh Manager to reconcile the run, then run Test Refresh again. Copy Diagnostics if the result remains missing.":
+            "Open Refresh Manager and check this refresh, then start Test Refresh again. If the result is still missing, tap Copy Diagnostics.",
+        "SideStore returned without sharing installation results with LiveContainer. Refresh is unconfirmed. Review Refresh history, app expiration, and account status before an explicit retry.":
+            "SideStore did not say how the refresh ended, so it is not confirmed. Check the expiration dates, the refresh history and your account before you try again.",
+        "LiveContainer received results for a different refresh attempt. This attempt could not be verified. Review Refresh history and app expiration; explicitly retry only after the previous attempt finishes.":
+            "SideStore reported the result of a different refresh, so this one is not confirmed. Check the refresh history and the expiration dates. Try again only after the previous refresh has finished.",
+        "SideStore returned no app installation results. No successful refresh was confirmed. Review eligible apps, account status, and Refresh history before an explicit retry.":
+            "SideStore did not report a result for any app, so no refresh is confirmed. Check your apps, your account and the refresh history before you try again.",
+        "The refresh could not verify the installed host profile because its handoff record or baseline is incomplete. Review Refresh history and app expiration before retrying.":
+            "The refresh of LiveContainer itself could not be confirmed, because its record is incomplete. Check the refresh history and the expiration dates before you try again.",
+        "Refresh was interrupted before its terminal result was recorded.":
+            "The refresh was interrupted before its result was saved.",
+        "Check the device before starting another refresh. If SideStore reports an unresolved refresh, reconcile it from the recovery banner.":
+            "Check your apps on this device before you start another refresh. If the notice “A previous refresh may still be running” appears, confirm there that you checked.",
+        "The monitoring window ended before a confirmed result. The refresh may still be running; nothing is confirmed.":
+            "This took too long, so this screen stopped watching. The refresh may still be running. Nothing is confirmed yet.",
+        "If a change was already dispatched, the result will be unconfirmed and must be verified before retrying.":
+            "If something was already sent to this device, the result stays unclear. Check your apps before you try again.",
+        "The service lost its refresh owner after the wait limit. Check the device before clearing the hold.":
+            "SideStore lost track of this refresh. Check your apps on this device before you go on.",
+        "Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.":
+            "Your check was saved. Nothing was installed again, and this does not count as a renewal. Automatic refresh stays paused until a new refresh that you start is confirmed.",
+        "Expiration observation is stale":
+            "Expiration date may be outdated",
+        "Open Account & Signing and start a new sign-in. SideStore will reconcile the current account before proceeding.":
+            "Open Account & Signing and sign in again. SideStore checks the current account first.",
+        "Reload Account & Signing to reconcile local storage before starting another sign-in. Keep existing account data and copy Diagnostics if this continues.":
+            "Reload Account & Signing before you sign in again. Do not delete any data. If this continues, tap Copy Diagnostics.",
+        "Reload Account & Signing to reconcile which Apple account is active before continuing. Do not assume Sign Out completed.":
+            "Reload Account & Signing to see which Apple account is active. You may still be signed in.",
+        "SideStore could not confirm the Sign Out outcome. Reload Account & Signing to reconcile which Apple account is active before continuing.":
+            "SideStore could not confirm that you are signed out. Reload Account & Signing to see which Apple account is active.",
+        "Retry (retryability unknown)":
+            "Try Again (may not help)",
+        "Try Catalog Again (retryability unknown)":
+            "Load Again (may not help)",
+        "Try Source Add Again (retryability unknown)":
+            "Add the Source Again (may not help)",
     ]
     private static func translatedProse(_ value: String, language: V3AppLanguage, bundle: Bundle, depth: Int) -> String? {
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return value }
