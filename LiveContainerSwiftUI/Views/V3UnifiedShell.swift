@@ -16078,7 +16078,7 @@ struct V3SignInSteps: View {
                     String(search.refused), String(report.seconds)))
         }
         if !working, search.serverFailures > 0 {
-            V3LocalizedText(V3DisplayMessage.localized("Problems with the server that prepares the sign-in: %@.",
+            V3LocalizedText(V3DisplayMessage.localized("Connection or server problems: %@.",
                 String(search.serverFailures)))
         }
     }

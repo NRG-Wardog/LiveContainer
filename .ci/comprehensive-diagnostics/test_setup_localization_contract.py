@@ -580,7 +580,7 @@ def check(root, baseline, output):
         'The sign-in data from your computer was not accepted.',
         'Try %@ of up to %@. Apple turned away %@ so far; the app keeps trying by itself.',
         'Tries Apple turned away: %@ (in %@ seconds).',
-        'Problems with the server that prepares the sign-in: %@.',
+        'Connection or server problems: %@.',
         'Sign-in data from your computer is ready. This sign-in uses it first.',
         'The sign-in data from your computer cannot be used. Copy it again. You can still sign in without it.',
     }

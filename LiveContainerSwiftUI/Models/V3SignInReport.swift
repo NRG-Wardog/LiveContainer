@@ -78,7 +78,7 @@ struct V3SignInReport: Equatable {
         lines.append("Reason: \(reason)")
         if let advice { lines.append("What to do: \(advice)") }
         if let search {
-            lines.append("Tries: \(search.tries) of up to \(search.limit), turned away by Apple: \(search.refused), server problems: \(search.serverFailures)")
+            lines.append("Tries: \(search.tries) of up to \(search.limit), turned away by Apple: \(search.refused), connection or server problems: \(search.serverFailures)")
             lines.append("Data used: first \(search.first.title), last \(search.current.title)")
         }
         lines.append("Time: \(seconds) seconds")

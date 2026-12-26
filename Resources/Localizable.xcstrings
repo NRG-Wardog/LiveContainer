@@ -6910,37 +6910,37 @@
         }
       }
     },
-    "Problems with the server that prepares the sign-in: %@.": {
+    "Connection or server problems: %@.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Problems with the server that prepares the sign-in: %@."
+            "value": "Connection or server problems: %@."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "תקלות בשרת שמכין את הכניסה: %@."
+            "value": "תקלות בחיבור או בשרת: %@."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "准备登录的服务器出现问题的次数：%@。"
+            "value": "连接或服务器出现问题的次数：%@。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "準備登入的伺服器出現問題的次數：%@。"
+            "value": "連線或伺服器出現問題的次數：%@。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбои сервера, который готовит вход: %@."
+            "value": "Сбои соединения или сервера: %@."
           }
         }
       }
