@@ -350,3 +350,22 @@ struct V3OperationSteps: Equatable {
         current = step
     }
 }
+
+// V3_DEVICE_CHECK_V1: SideStore cannot tell how an operation ended, so the person looks at the app.
+enum V3DeviceCheck {
+    static let first = "Check on the Home Screen whether the app is there and opens. Then tap Reconcile and confirm that you checked."
+    static let waiting = "SideStore has not finished this yet. Keep this screen open and wait a moment. If nothing changes, check on the Home Screen whether the app is there and opens, then tap Reconcile."
+    static let closed = "You checked this device, so this attempt is closed. SideStore could not confirm the result itself."
+    static let next = "Tap Done. If the app is missing or does not open, start again."
+    static let running = "SideStore is still working on this. Keep this screen open, wait a moment and tap Reconcile again. If nothing changes for several minutes, close this app completely and open it again."
+    static let notClosed = "SideStore could not close this attempt yet. Wait a moment and tap Reconcile again. If that does not help, close this app completely and open it again."
+
+    /// SideStore accepted the check and nothing says that the work still goes on. This ends the
+    /// attempt, as the start page does. It is neither a success nor a reason to repeat anything.
+    static func closes(accepted: Bool, answered: Bool, settled: Bool?) -> Bool {
+        accepted && (!answered || settled == true)
+    }
+    static func stillLocked(answered: Bool, settled: Bool?) -> String {
+        answered && settled != true ? running : notClosed
+    }
+}

@@ -8239,7 +8239,7 @@ struct V3UnifiedTabs: View {
             }
             Button("Later", role: .cancel) {}
         } message: {
-            Text("LiveContainer can notify you when a refresh starts, completes, or needs attention. Nothing runs differently if you skip this.")
+            V3LocalizedText("LiveContainer can notify you when a refresh starts, completes, or needs attention. Nothing runs differently if you skip this.")
         }
     }
     private func routePendingSetup() {
@@ -8344,6 +8344,7 @@ struct V3UnifiedTabs: View {
 // made UIKit dismiss Setup to show the alert, so the deep-link route was lost
 // even though `[V3_SETUP] OPEN source=deep-link` had been dispatched.
 private struct V3IssueAlert: ViewModifier {
+    @Environment(\.locale) private var displayLocale
     @ObservedObject var status: V3SideStoreStatusStore
     let isEnabled: Bool
 
@@ -8375,14 +8376,22 @@ private struct V3IssueAlert: ViewModifier {
             }
             Button("OK", role: .cancel) { status.clearIssue() }
         } message: {
-            VStack(alignment: .leading, spacing: 6) {
-                V3LocalizedText(status.issue?.whatHappened ?? status.error ?? "")
-                if let whatToDo = status.issue?.whatToDo, !whatToDo.isEmpty {
-                    Text("What you can do").font(.caption.weight(.semibold))
-                    V3LocalizedText(whatToDo).font(.caption)
-                }
-            }
+            Text(verbatim: V3IssueAlertText.message(status.issue?.whatHappened ?? status.error ?? "",
+                                                    advice: status.issue?.whatToDo ?? "",
+                                                    language: .resolve(displayLocale.identifier)))
         }
+    }
+}
+
+// V3_ISSUE_ALERT_TEXT_V1: iOS shows only the first text of an alert, so what happened and what the
+// person can do about it are one text.
+enum V3IssueAlertText {
+    static func message(_ happened: String, advice: String, language: V3AppLanguage) -> String {
+        func shown(_ text: String) -> String {
+            V3OnScreenText.of(V3Localization.prose(text, language: language), language: language)
+        }
+        return advice.isEmpty ? shown(happened)
+            : shown(happened) + "\n\n" + shown("What you can do") + "\n" + shown(advice)
     }
 }
 
@@ -8611,7 +8620,7 @@ struct V3InstallPickerPresenter: UIViewControllerRepresentable {
 // DIAGNOSTIC_PREVIEW: read-before-share for copied diagnostics. It renders the
 // exact bounded text and offers copy plus a system share sheet where supported.
 struct V3DiagnosticPreviewSheet: View {
-    let title: String
+    let title: LocalizedStringKey
     let text: String
     @Environment(\.dismiss) private var dismiss
 
@@ -8643,7 +8652,45 @@ struct V3DiagnosticPreviewSheet: View {
     }
 }
 
+// V3_REFRESH_RESULT_TEXT_V1: the result of a refresh, app by app, in the language of the screen.
+enum V3RefreshResultText {
+    static func counts(_ counts: V3RefreshAllOutcomeCounts, language: V3AppLanguage) -> String {
+        let others = [("%@ failed", counts.failed), ("%@ unconfirmed", counts.unconfirmed), ("%@ skipped", counts.skipped)]
+        let verified = V3Localization.format("%@ of %@ verified", "\(counts.verified)", "\(counts.expected)", language: language)
+        return ([verified] + others.filter { $0.1 > 0 }.map {
+            V3Localization.format($0.0, "\($0.1)", language: language)
+        }).joined(separator: " · ")
+    }
+    static func spokenCounts(_ value: V3RefreshAllOutcomeCounts, language: V3AppLanguage) -> String {
+        V3Localization.format("Refresh result: %@", counts(value, language: language), language: language)
+    }
+    static func outcome(_ row: V3RefreshAllTargetRow, language: V3AppLanguage) -> String {
+        V3Localization.prose(row.outcome.capitalized, language: language)
+    }
+    static func reason(_ row: V3RefreshAllTargetRow, language: V3AppLanguage) -> String {
+        let failed = "Failed: " // What follows is the fixed name of a failure, not a sentence.
+        guard !row.reason.isEmpty else { return "" }
+        return V3OnScreenText.of(row.reason.hasPrefix(failed)
+            ? V3Localization.format("Failed: %@", String(row.reason.dropFirst(failed.count)), language: language)
+            : V3Localization.prose(row.reason, language: language), language: language)
+    }
+    static func expired(_ date: Date, language: V3AppLanguage) -> String { dated("Expired %@", [date], language) }
+    static func expires(_ date: Date, before: Date?, language: V3AppLanguage) -> String {
+        before.map { dated("Expires %@ (was %@)", [date, $0], language) } ?? dated("Expires %@", [date], language)
+    }
+    static func onlyReported(_ date: Date, language: V3AppLanguage) -> String {
+        dated("Reported expiration %@ (not verified)", [date], language)
+    }
+    static func onlyBefore(_ date: Date, language: V3AppLanguage) -> String { dated("Previous expiration %@", [date], language) }
+    private static func dated(_ key: String, _ dates: [Date], _ language: V3AppLanguage) -> String {
+        let shown = dates.map { V3Localization.date($0, date: .abbreviated, time: .shortened, language: language) }
+        return shown.count == 1 ? V3Localization.format(key, shown[0], language: language)
+            : V3Localization.format(key, shown[0], shown[1], language: language)
+    }
+}
+
 struct V3RefreshAllButton: View {
+    @Environment(\.locale) private var displayLocale
     @EnvironmentObject private var status: V3SideStoreStatusStore
     // V3_RUNTIME_SHARED_REFRESH_STORE_V1: the active run and health state are
     // written by the embedded service, so these bind to the one runtime App
@@ -8707,10 +8754,10 @@ struct V3RefreshAllButton: View {
                         .foregroundColor(statusColor)
                         .textSelection(.enabled)
                     if let counts = attempt.counts {
-                        Text(counts.summary)
+                        Text(verbatim: V3RefreshResultText.counts(counts, language: language))
                             .font(.caption.weight(.medium))
                             .foregroundColor(counts.isFullyVerified ? .green : .orange)
-                            .accessibilityLabel("Refresh result: \(counts.summary)")
+                            .accessibilityLabel(Text(verbatim: V3RefreshResultText.spokenCounts(counts, language: language)))
                     }
                     if !attempt.targets.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
@@ -8866,9 +8913,10 @@ struct V3RefreshAllButton: View {
     }
 
     private var accessibilityValue: String {
-        if let counts = attempt.counts { return counts.summary }
-        if attempt.monitorExpired { return "Still running, result not confirmed" }
-        return "\(buttonTitle), \(health.replacingOccurrences(of: "_", with: " ").lowercased())"
+        if let counts = attempt.counts { return V3RefreshResultText.counts(counts, language: language) }
+        if attempt.monitorExpired { return V3Localization.prose("Still running, result not confirmed", language: language) }
+        return [buttonTitle, health.replacingOccurrences(of: "_", with: " ").capitalized]
+            .map { V3Localization.prose($0, language: language) }.joined(separator: ", ")
     }
 
     private var statusColor: Color {
@@ -8876,8 +8924,13 @@ struct V3RefreshAllButton: View {
         return attempt.counts?.isFullyVerified == false ? .orange : .green
     }
 
+    private var language: V3AppLanguage { .resolve(displayLocale.identifier) }
+
     @ViewBuilder
     private func targetRow(_ row: V3RefreshAllTargetRow) -> some View {
+        let outcome = V3RefreshResultText.outcome(row, language: language)
+        let reason = V3RefreshResultText.reason(row, language: language)
+        let expiration = expirationPresentation(row)
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: targetSymbol(row))
                 .font(.caption)
@@ -8886,20 +8939,20 @@ struct V3RefreshAllButton: View {
                 Text(row.name.isEmpty ? row.bundleID : "\(row.name) · \(row.bundleID)")
                     .font(.caption.weight(.medium))
                     .lineLimit(3)
-                Text(row.outcome.capitalized).font(.caption2.weight(.medium))
+                Text(verbatim: outcome).font(.caption2.weight(.medium))
                     .foregroundColor(targetColor(row))
-                if !row.reason.isEmpty {
-                    Text(row.reason).font(.caption2).foregroundColor(.secondary).lineLimit(3)
+                if !reason.isEmpty {
+                    Text(verbatim: reason).font(.caption2).foregroundColor(.secondary).lineLimit(3)
                 }
-                let expiration = expirationPresentation(row)
                 if let expiration {
-                    Text(expiration.text).font(.caption2).foregroundColor(expiration.color).lineLimit(2)
+                    Text(verbatim: expiration.text).font(.caption2).foregroundColor(expiration.color).lineLimit(2)
                 }
             }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.bundleID): \(row.outcome). \(row.reason)")
+        .accessibilityLabel(Text(verbatim: ["\(row.name.isEmpty ? row.bundleID : row.name): \(outcome)", reason, expiration?.text ?? ""]
+            .filter { !$0.isEmpty }.joined(separator: ". ")))
     }
 
     private func targetSymbol(_ row: V3RefreshAllTargetRow) -> String {
@@ -8928,24 +8981,22 @@ struct V3RefreshAllButton: View {
     private func expirationPresentation(_ row: V3RefreshAllTargetRow) -> (text: String, color: Color)? {
         let formatter = ISO8601DateFormatter()
         func date(_ raw: String) -> Date? { raw.isEmpty ? nil : formatter.date(from: raw) }
-        func display(_ value: Date) -> String { value.formatted(date: .abbreviated, time: .shortened) }
         let expires = date(row.expiration)
         let previous = date(row.previousExpiration)
         switch V3ExpirationReconciliation.rowState(expiration: expires,
             outcomeVerified: row.outcome == "verified", now: Date()) {
         case .expired:
             guard let expires else { return nil }
-            return ("Expired \(display(expires))", .red)
+            return (V3RefreshResultText.expired(expires, language: language), .red)
         case .verified:
             guard let expires else { return nil }
-            if let previous { return ("Expires \(display(expires)) (was \(display(previous)))", .secondary) }
-            return ("Expires \(display(expires))", .secondary)
+            return (V3RefreshResultText.expires(expires, before: previous, language: language), .secondary)
         case .unverified:
             guard let expires else { return nil }
-            return ("Reported expiration \(display(expires)) (not verified)", .orange)
+            return (V3RefreshResultText.onlyReported(expires, language: language), .orange)
         case .unavailable:
             guard let previous else { return nil }
-            return ("Previous expiration \(display(previous))", .secondary)
+            return (V3RefreshResultText.onlyBefore(previous, language: language), .secondary)
         }
     }
 
@@ -9538,7 +9589,7 @@ final class V3SideStoreStatusStore: ObservableObject {
                 guard V3RecoveryCompletionPolicy.owns(current: unresolvedOperationRecovery?.sessionID,
                                                       captured: record.sessionID) else { return }
                 unresolvedOperationRecovery = nil
-                notice = "The recovery hold was cleared after your device check. " +
+                notice = "The recovery hold was cleared after your device check.\n" +
                     V3OperationReconciliationPolicy.recoveredTitle(readback)
                 reload()
             } catch let failure as CombinedFailure {
@@ -9604,7 +9655,8 @@ final class V3SideStoreStatusStore: ObservableObject {
                 // renewed app: the release is a device check, not verification.
                 let record = V3SharedRefreshStore.defaults
                     .dictionary(forKey: "liveContainerAutoRefreshRunLedger")?[runID] as? [String: Any]
-                let recoveredState = record?["state"] as? String ?? "unavailable"
+                let recoveredState = ["completed": "Completed", "failed": "Failed", "cancelled": "Cancelled"][
+                    record?["state"] as? String ?? ""] ?? "Unknown"
                 notice = "The refresh hold was cleared after your device check. Recovered run state: \(recoveredState). No installation was repeated."
                 reload()
             } catch let failure as CombinedFailure {
@@ -12359,6 +12411,8 @@ struct V3OperationSheet: View {
     @State private var directRenewalOutcome: V3RefreshRenewalOutcome?
     // V3_OPERATION_RESULT_V1: this device showed the result of the finished operation.
     @State private var resultConfirmed = false
+    // V3_DEVICE_CHECK_V1: SideStore accepted the check of this attempt, and the check closed it.
+    @State private var deviceCheckAccepted = false
     @State private var deviceCheckConfirmedForCompletion = false
     @State private var operationPhase = V3OperationPhase.working
     @State private var prompt: [String: Any]?
@@ -12440,11 +12494,14 @@ struct V3OperationSheet: View {
     private var unconfirmedResult: String? {
         let installs = V3DirectProfileVerificationPolicy.installs.contains(request.operation)
         if let outcome = directRenewalOutcome, !outcome.isVerified { return installs ? "Result not confirmed" : outcome.title }
-        return installs && state == "completed" && !resultConfirmed ? "Result not confirmed" : nil
+        // As long as only the person can tell, neither "Failed" nor "Cancelled" is certain.
+        let onlyThePersonKnows = ["failed", "cancelled"].contains(state) && (needsDeviceConfirmation || deviceCheckConfirmedForCompletion)
+        return onlyThePersonKnows || (installs && state == "completed" && !resultConfirmed) ? "Result not confirmed" : nil
     }
     private var reconciliationSessionID: String? { uncertainSessionID ?? attempt.sessionID }
     private var showsReconciliationAction: Bool {
-        guard state == "failed", !reconciling, reconciliationSessionID != nil else { return false }
+        guard state == "failed", !reconciling, !deviceCheckConfirmedForCompletion,
+              reconciliationSessionID != nil else { return false }
         if let reconciliationReadback,
            [.completed, .settledFailure].contains(reconciliationReadback) { return false }
         return needsDeviceConfirmation || failureContext.currentFailure?.requiresReconciliation == true
@@ -12493,7 +12550,9 @@ struct V3OperationSheet: View {
                     HStack {
                         Text("Status")
                         Spacer()
-                        if let unconfirmedResult {
+                        if reconciling {
+                            V3LocalizedText("Checking result...").foregroundColor(.secondary)
+                        } else if let unconfirmedResult {
                             V3LocalizedLabel(unconfirmedResult, systemImage: "exclamationmark.circle")
                                 .foregroundColor(.orange)
                         } else if state == "completed" {
@@ -12556,11 +12615,6 @@ struct V3OperationSheet: View {
                                 Button("Reconcile After Checking Device") {
                                     confirmUncertainRetirement = true
                                 }
-                            }
-                            if let reconciliationReadback {
-                                V3LocalizedText(V3OperationReconciliationPolicy.explanation(reconciliationReadback))
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
                             }
                             if let destination = recoveryDestination,
                                let action = recoveryActionTitle(for: destination) {
@@ -12731,6 +12785,8 @@ struct V3OperationSheet: View {
         operationPhase = .working
         steps = V3OperationSteps(operation: request.operation)
         connectionProblem = nil
+        deviceCheckAccepted = false
+        deviceCheckConfirmedForCompletion = false
         task = Task { await run(generation: generation) }
     }
     private func run(generation: UUID) async {
@@ -12819,7 +12875,7 @@ struct V3OperationSheet: View {
                     (backendSessionStarted ? generation.uuidString : nil)
                 retryBlocked = true
                 message = "SideStore could not confirm the current operation result." + "\nError ID: SS-CMD-D021"
-                whatToDo = "Check the device before starting another mutation. If no operation is running, use Reconcile After Checking Device."
+                whatToDo = V3DeviceCheck.first
                 technicalDetails += uncertainSession
                     ? " backend_settled=no outcome=unknown"
                     : " backend_settled=unknown outcome=unknown"
@@ -12872,8 +12928,11 @@ struct V3OperationSheet: View {
     private func confirmUncertainOperationAfterDeviceCheck() {
         guard let sessionID = reconciliationSessionID, !reconciling else {
             if reconciliationSessionID == nil {
-                message = "No operation session was retained to reconcile." + "\nError ID: SS-CMD-D024"
-                whatToDo = "Check the app on the device, then dismiss and start a new operation."
+                // Nothing is known that could still run, so the check alone closes this attempt.
+                needsDeviceConfirmation = false
+                deviceCheckConfirmedForCompletion = true
+                message = V3DeviceCheck.closed + "\nError ID: SS-CMD-D024"
+                whatToDo = V3DeviceCheck.next
             }
             return
         }
@@ -12899,9 +12958,11 @@ struct V3OperationSheet: View {
             var readback: V3OperationReconciliationReadback = .unavailable
             var readbackSettled: Bool?
             var readbackDetails = ""
+            var answer: [String: Any] = [:]
             do {
                 let reply = try await V3ServiceBridge.shared.request(operation: "opPoll", target: sessionID)
                 if reply["session"] as? String == sessionID, let polled = reply["state"] as? String {
+                    answer = reply
                     let settled = V3ServiceBridge.strictBool(reply["backendSettled"])
                     let unknown = V3OperationReplyFieldPolicy.outcomeUnknown(reply["outcomeUnknown"])
                     readback = V3OperationReconciliationPolicy.readback(state: polled,
@@ -12920,7 +12981,9 @@ struct V3OperationSheet: View {
             reconciliationReadbackGeneration = generation
             // Only a proven terminal readback releases uncertainty ownership.
             // An unavailable or uncertain result must keep the exact session
-            // marked so no other surface can admit a new mutation.
+            // marked so no other surface can admit a new mutation, until the
+            // service accepted the device check and nothing runs any more.
+            deviceCheckAccepted = deviceCheckAccepted || releaseConfirmed
             switch readback {
             case .completed, .settledFailure:
                 V3ServiceBridge.shared.retireReconciledOperationService(sessionID: sessionID)
@@ -12929,13 +12992,38 @@ struct V3OperationSheet: View {
                 deviceCheckConfirmedForCompletion = false
                 finishReconciliationAfterRetirement()
             case .uncertain, .unavailable:
-                break
+                // Otherwise there would be no way to leave this screen.
+                guard V3DeviceCheck.closes(accepted: deviceCheckAccepted, answered: readback != .unavailable,
+                                           settled: readbackSettled) else { break }
+                V3ServiceBridge.shared.retireReconciledOperationService(sessionID: sessionID)
+                uncertainSessionID = nil
+                needsDeviceConfirmation = false
+                deviceCheckConfirmedForCompletion = true
+                finishReconciliationAfterRetirement()
             }
             retryBlocked = !V3OperationReconciliationPolicy.mayStartNewAttempt(readback)
             steps = nil // The readback tells how it ended, not how far it got.
             status.reload()
-            message = V3OperationReconciliationPolicy.recoveredTitle(readback) + "\nError ID: SS-CMD-D023"
-            whatToDo = V3OperationReconciliationPolicy.explanation(readback)
+            if deviceCheckConfirmedForCompletion {
+                // The reason of a failure that SideStore reported stays readable.
+                message = V3DeviceCheck.closed + (failureContext.currentFailure == nil ? "" : "\n" + failureContext.whatHappened)
+                whatToDo = V3DeviceCheck.next
+            } else if readback == .completed {
+                // It is finished after all, and that is told like every other finished operation.
+                noteEvidence(answer)
+                state = "completed"
+                progress = 1
+                hasProgress = true
+                showFinishedText(answer)
+                recoveryDestination = nil
+                failureContext.reset()
+                recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)
+            } else {
+                let ended = readback == .settledFailure
+                message = V3OperationReconciliationPolicy.recoveredTitle(ended ? readback : .uncertain) + "\nError ID: SS-CMD-D023"
+                whatToDo = ended ? V3OperationReconciliationPolicy.explanation(readback)
+                    : V3DeviceCheck.stillLocked(answered: readback != .unavailable, settled: readbackSettled)
+            }
             technicalDetails += " recovery_release=\(releaseConfirmed ? "confirmed" : "unavailable")"
         }
     }
@@ -12991,7 +13079,7 @@ struct V3OperationSheet: View {
         }
     }
     private func apply(_ reply: [String: Any], generation: UUID, sessionID: String) {
-        guard let nextState = reply["state"] as? String else { return }
+        guard !deviceCheckConfirmedForCompletion, let nextState = reply["state"] as? String else { return }
         guard V3OperationCancellationReplyPolicy.shouldApplyPollState(
             userRequestedCancellation: userRequestedCancellation, nextState: nextState) else { return }
         if nextState == "completed", state == "completed",
@@ -13057,9 +13145,8 @@ struct V3OperationSheet: View {
                 message = request.operation == "delete"
                     ? "SideStore has not confirmed that the app was removed or that deletion stopped." + "\nError ID: SS-CMD-D050"
                     : "SideStore has not confirmed that the device operation stopped." + "\nError ID: SS-CMD-D051"
-                whatToDo = terminalBackendSettled == true
-                    ? "The backend finished, but the installation result or renewed validity remains unconfirmed. Check device status, then reconcile this attempt before another action."
-                    : "Keep this screen open while SideStore reconciles the result. Do not start another operation yet."
+                whatToDo = terminalBackendSettled == true ? V3DeviceCheck.first
+                    : V3DeviceCheck.waiting
                 technicalDetails = "backend_settled=\(terminalBackendSettled == true ? "yes" : "no") outcome=unknown"
             } else {
                 let cancellation = V3OperationCancellationPresentationPolicy.resolve(
@@ -13125,8 +13212,8 @@ struct V3OperationSheet: View {
                 backendSettled: backendSettled,
                 outcomeUnknown: outcomeUnknown)
             message = (directRenewalOutcome.map { $0.message + "\n" } ?? "") + failureContext.whatHappened
-            whatToDo = profileMutationObserved ? "Review the observed profile validity and signing setup before another action. No automatic retry will occur." : outcomeUnknown
-                ? "The backend has not confirmed that the operation stopped. Do not retry yet; wait for status reconciliation and reload before starting another mutation."
+            whatToDo = outcomeUnknown ? (backendSettled == true ? V3DeviceCheck.first : V3DeviceCheck.waiting)
+                : profileMutationObserved ? "Review the observed profile validity and signing setup before another action. No automatic retry will occur."
                 : failureContext.whatToDo
             technicalDetails = failureContext.technicalDetails +
                 (outcomeUnknown ? " backend_settled=\(backendSettled == true ? "yes" : "no") outcome=unknown" : "")
@@ -13166,14 +13253,13 @@ struct V3OperationSheet: View {
             needsDeviceConfirmation = true
             uncertainSessionID = sessionID
             retryBlocked = true
-            let noAnswer = terminalBackendSettled == true && V3DirectProfileVerificationPolicy.installs.contains(request.operation)
-            message = directRenewalOutcome?.message ?? (request.operation == "delete"
+            let installed = terminalBackendSettled == true && V3DirectProfileVerificationPolicy.installs.contains(request.operation)
+            message = installed ? V3DirectProfileVerificationPolicy.unconfirmedInstall(reply)
+                : directRenewalOutcome?.message ?? (request.operation == "delete"
                 ? "The app was removed from the device, but SideStore is still waiting for the delete callback to settle."
-                : noAnswer ? V3RefreshRenewalOutcome.mutationUnconfirmed.message
                 : request.title + " completed, but SideStore has not confirmed that its backend session settled.")
-            whatToDo = terminalBackendSettled == true
-                ? "The backend finished, but the installation result or renewed validity remains unconfirmed. Check device status, then reconcile this attempt before another action."
-                : "Keep this screen open while SideStore finishes cleanup. If it remains here, check the device, then use Reconcile After Checking Device before starting another mutation."
+            whatToDo = terminalBackendSettled == true ? V3DeviceCheck.first
+                : V3DeviceCheck.waiting
             technicalDetails = (terminalBackendSettled == true
                 ? "backend_settled=yes outcome=renewal_unconfirmed "
                 : "backend_settled=no outcome=completion_pending_callback ") + V3DirectProfileVerificationPolicy.diagnostics(reply)
@@ -13183,7 +13269,7 @@ struct V3OperationSheet: View {
             uncertainSessionID = nil
             deviceCheckConfirmedForCompletion = false
             retryBlocked = profileMutationObserved
-            showFinishedText()
+            showFinishedText(reply)
             technicalDetails = unconfirmedResult == nil ? "" : V3DirectProfileVerificationPolicy.diagnostics(reply)
             recoveryDestination = nil
             failureContext.reset()
@@ -13192,13 +13278,13 @@ struct V3OperationSheet: View {
         }
     }
     /// V3_OPERATION_RESULT_V1: a confirmed result in plain words, any other one as not confirmed.
-    private func showFinishedText() {
+    private func showFinishedText(_ reply: [String: Any]) {
         whatToDo = "Reload app status to confirm the installed app and signing state."
         message = directRenewalOutcome?.message ?? (request.title + " completed successfully.")
         switch request.operation {
         case "install", "installURL", "installSharedIPA", "update":
             guard resultConfirmed else {
-                message = "The installation finished, but SideStore could not confirm the app's signature and expiration date."
+                message = V3DirectProfileVerificationPolicy.unconfirmedInstall(reply)
                 whatToDo = "Open the app from the Home Screen. If it does not open, install it again."
                 return
             }
@@ -13380,7 +13466,7 @@ struct V3OperationSheet: View {
                         state = "completed"
                         progress = 1
                         hasProgress = true
-                        showFinishedText()
+                        showFinishedText(reply)
                         technicalDetails = unconfirmedResult == nil ? "" : V3DirectProfileVerificationPolicy.diagnostics(reply)
                         failureContext.reset()
                         status.installTerminal(attemptID: request.installAttemptID,
@@ -13402,7 +13488,7 @@ struct V3OperationSheet: View {
                         uncertainSessionID = oldSession
                         state = "failed"
                         message = failureContext.whatHappened
-                        whatToDo = "The previous operation has not settled. Check the device; do not start another mutation until the result is reconciled."
+                        whatToDo = V3DeviceCheck.waiting
                         technicalDetails = failureContext.technicalDetails + " backend_settled=no outcome=unknown"
                         return
                     }
@@ -13488,7 +13574,7 @@ struct V3OperationSheet: View {
                     uncertainSessionID = oldSession
                     retryBlocked = true
                     message = "SideStore could not confirm that this operation stopped." + "\nError ID: SS-CMD-D026"
-                    whatToDo = "Reload operation status before starting another mutation."
+                    whatToDo = V3DeviceCheck.first
                     technicalDetails = "operation_session_response_mismatch=yes backend_settled=no"
                 }
                 if keepDeletePoller && state == "cancelling" {
@@ -13502,7 +13588,7 @@ struct V3OperationSheet: View {
                     uncertainSessionID = oldSession
                     retryBlocked = true
                     message = "SideStore has not confirmed that the operation stopped." + "\nError ID: SS-CMD-D027"
-                    whatToDo = "Reload operation status before starting another mutation."
+                    whatToDo = V3DeviceCheck.waiting
                     technicalDetails = "backend_settled=no outcome=unknown"
                 }
             } catch {
@@ -13517,7 +13603,7 @@ struct V3OperationSheet: View {
                 needsDeviceConfirmation = true
                 uncertainSessionID = oldSession
                 message = "SideStore could not confirm that the operation stopped. It may still be running." + "\nError ID: SS-XPC-D028"
-                whatToDo = "Reconnect and reload operation status before trying another mutation."
+                whatToDo = V3DeviceCheck.first
                 technicalDetails = failure.technicalDetails
             }
             attempt.endTransition()
@@ -13537,8 +13623,9 @@ struct V3OperationSheet: View {
         oldTask?.cancel()
         Task { @MainActor in
             await oldTask?.value
-            let cancellationTarget = uncertainSessionID ?? oldSession
-            var confirmedOutcome = "cancelled"
+            // The device check closed this attempt, so nothing of it is left to cancel.
+            let cancellationTarget = deviceCheckConfirmedForCompletion ? nil : uncertainSessionID ?? oldSession
+            var confirmedOutcome = deviceCheckConfirmedForCompletion ? "unknown" : "cancelled"
             if let cancellationTarget {
                 do {
                     let reply = try await V3ServiceBridge.shared.request(operation: "opCancel", target: cancellationTarget)
@@ -13554,7 +13641,7 @@ struct V3OperationSheet: View {
                         uncertainSessionID = cancellationTarget
                         retryBlocked = true
                         message = "SideStore has not confirmed that the operation stopped." + "\nError ID: SS-CMD-D027"
-                        whatToDo = "Check the device. If no operation is still running, use Reconcile After Checking Device."
+                        whatToDo = V3DeviceCheck.first
                         return
                     }
                     uncertainSessionID = nil
@@ -13569,7 +13656,7 @@ struct V3OperationSheet: View {
                             state = "completed"
                             progress = 1
                             hasProgress = true
-                            showFinishedText()
+                            showFinishedText(reply)
                             recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)
                         }
                     } else if reply["state"] as? String == "failed" {
@@ -13581,7 +13668,7 @@ struct V3OperationSheet: View {
                         attempt.endTransition()
                         retryBlocked = true
                         message = "SideStore could not confirm that the previous operation stopped. The staged IPA was kept safely." + "\nError ID: SS-CMD-D029"
-                        whatToDo = "Reconnect before retrying or cleaning up the selected IPA."
+                        whatToDo = V3DeviceCheck.first
                         return
                     }
                 }
@@ -14056,7 +14143,7 @@ struct V3PromptSection: View {
                     V3LocalizedText(option["label"] ?? "")
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                Image(systemName: "chevron.forward").font(.caption).foregroundColor(.secondary)
             }
         }
         .buttonStyle(.bordered)
@@ -16560,8 +16647,10 @@ struct V3DeveloperServicesView: View {
             }
             Section {
                 if let capacity {
-                    capacityRow("Account Type", capacity.accountType.capitalized)
-                    capacityRow("App ID Limit", capacity.applicableLimit.map { "\($0) per 7-day window" } ?? "Not published by Apple")
+                    capacityRow("Account Type", V3Localization.text(capacity.accountType.capitalized, language: language))
+                    capacityRow("App ID Limit", capacity.applicableLimit.map {
+                        V3Localization.format("%@ per 7-day window", "\($0)", language: language)
+                    } ?? V3Localization.string("Not published by Apple", language: language))
                     capacityRow("Registered App IDs", capacityRegisteredText(capacity))
                     capacityRow("Available App IDs", capacityAvailabilityText(capacity))
                     capacityRow("Active Sideloaded Apps", capacityActiveText(capacity))
@@ -16645,18 +16734,19 @@ struct V3DeveloperServicesView: View {
             reloadTicket &+= 1
         }
     }
+    private var language: V3AppLanguage { .resolve(displayLocale.identifier) }
     private func capacityRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label)
+            V3LocalizedText(label)
             Spacer(minLength: 12)
-            Text(value).foregroundColor(.secondary).multilineTextAlignment(.trailing)
+            Text(verbatim: value).foregroundColor(.secondary).multilineTextAlignment(.trailing)
         }
     }
 
     private func capacityRegisteredText(_ capacity: V3DeveloperCapacity) -> String {
-        guard let registered = capacity.registeredAppIDs else { return "Unavailable" }
+        guard let registered = capacity.registeredAppIDs else { return V3Localization.string("Unavailable", language: language) }
         if let expired = capacity.expiredAppIDs, expired > 0 {
-            return "\(registered) (\(expired) expired)"
+            return V3Localization.format("%@ (%@ expired)", "\(registered)", "\(expired)", language: language)
         }
         return "\(registered)"
     }
@@ -16664,17 +16754,17 @@ struct V3DeveloperServicesView: View {
     private func capacityAvailabilityText(_ capacity: V3DeveloperCapacity) -> String {
         switch capacity.availability {
         case .exact(let value): return "\(value)"
-        case .upperBound(let value): return "Up to \(value)"
-        case .unknown: return "Unknown"
+        case .upperBound(let value): return V3Localization.format("Up to %@", "\(value)", language: language)
+        case .unknown: return V3Localization.string("Unknown", language: language)
         }
     }
 
     private func capacityActiveText(_ capacity: V3DeveloperCapacity) -> String {
-        guard let usage = capacity.activeAppUsage else { return "Unknown" }
+        guard let usage = capacity.activeAppUsage else { return V3Localization.string("Unknown", language: language) }
         guard let limit = capacity.activeAppLimit else {
-            return "\(usage) active (no limit reported)"
+            return V3Localization.format("%@ active (no limit reported)", "\(usage)", language: language)
         }
-        return "\(usage) of \(limit)"
+        return V3Localization.format("%@ of %@", "\(usage)", "\(limit)", language: language)
     }
 
     private func capacityInventoryText(_ capacity: V3DeveloperCapacity) -> String {
@@ -16685,8 +16775,10 @@ struct V3DeveloperServicesView: View {
         case .stale: state = "Stale"
         case .unavailable: state = "Unavailable"
         }
-        guard let observedAt = capacity.observedAt else { return state }
-        return state + " · synced " + observedAt.formatted(date: .omitted, time: .shortened)
+        let shown = V3Localization.string(state, language: language)
+        guard let observedAt = capacity.observedAt else { return shown }
+        return V3Localization.format("%@ · synced %@", shown,
+            V3Localization.date(observedAt, date: .omitted, time: .shortened, language: language), language: language)
     }
 
     private func simpleSection(_ title: String, rows: [String]) -> some View {
@@ -17979,7 +18071,7 @@ struct V3HealthView: View {
                     }
                     .font(.subheadline)
                 }
-                Text("SideStore uses its active certificate for signing, refresh, and installation. LiveContainer keeps a separate JIT-Less certificate copy. JIT-Less certificate status does not by itself mean SideStore refresh used that copy.")
+                V3LocalizedText("SideStore uses its active certificate for signing, refresh, and installation. LiveContainer keeps a separate JIT-Less certificate copy. JIT-Less certificate status does not by itself mean SideStore refresh used that copy.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -19687,13 +19779,13 @@ struct V3SetupAssistantView: View {
                     await setup.reloadAndRecalculate(status: status)
                 }
             }) {
-                rowContent(icon: icon, title: title, state: state, linked: true)
+                rowContent(icon: icon, title: title, state: state)
             }
         } else {
-            rowContent(icon: icon, title: title, state: state, linked: false)
+            rowContent(icon: icon, title: title, state: state)
         }
     }
-    private func rowContent(icon: String, title: V3SetupTitle, state: V3SetupStepState, linked: Bool) -> some View {
+    private func rowContent(icon: String, title: V3SetupTitle, state: V3SetupStepState) -> some View {
         HStack(spacing: 12) {
             Image(systemName: stateIcon(state.state))
                 .foregroundColor(stateColor(state.state))
@@ -19703,18 +19795,14 @@ struct V3SetupAssistantView: View {
                 Group {
                     if state.detailIsOpaque { Text(state.detail) }
                     else if let owned = V3SetupConnectionCopy(rawValue: state.detail) {
-                        Text(verbatim: V3Localization.string(owned.rawValue, language: .resolve(dateLocale.identifier)))
+                        Text(verbatim: V3OnScreenText.of(V3Localization.string(owned.rawValue, language: .resolve(dateLocale.identifier)),
+                                                         language: .resolve(dateLocale.identifier)))
                     } else { V3LocalizedText(state.detail.isEmpty ? stateLabel(state.state) : state.detail) }
                 }
                 .font(.caption)
                 .foregroundColor(.secondary)
             }
             Spacer()
-            if linked {
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(V3Localization.format("%@, %@", title.localized(language: .resolve(dateLocale.identifier)), V3Localization.string(stateLabel(state.state), language: .resolve(dateLocale.identifier)), language: .resolve(dateLocale.identifier)))
@@ -20090,7 +20178,7 @@ private struct V3HomeView: View {
                             HStack {
                                 Label("Finish Setup", systemImage: "list.clipboard.fill")
                                 Spacer()
-                                Image(systemName: "chevron.right")
+                                Image(systemName: "chevron.forward")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }

@@ -133,24 +133,37 @@ struct V3OperationStepList: View {
 // One step of a sign-in, install or refresh.
 struct V3StepRow: View {
     @Environment(\.locale) private var displayLocale
+    @Environment(\.dynamicTypeSize) private var textSize
     let title: String
     let mark: V3SignInReport.Mark
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             icon
-            V3LocalizedText(title).foregroundColor(mark == .waiting ? .secondary : .primary)
-            Spacer()
-            if mark == .stopped { V3LocalizedText(mark.title).foregroundColor(.orange) }
+            if textSize.isAccessibilitySize {
+                // Side by side, very large text would break inside a word.
+                VStack(alignment: .leading, spacing: 2) { name; stopped }
+                Spacer(minLength: 0)
+            } else {
+                name
+                Spacer()
+                stopped
+            }
         }
         .font(.footnote.weight(mark == .current || mark == .stopped ? .semibold : .regular))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: V3Localization.prose(title, language: .resolve(displayLocale.identifier))))
         .accessibilityValue(Text(verbatim: V3Localization.prose(mark.title, language: .resolve(displayLocale.identifier))))
     }
+    private var name: some View {
+        V3LocalizedText(title).foregroundColor(mark == .waiting ? .secondary : .primary)
+    }
+    @ViewBuilder private var stopped: some View {
+        if mark == .stopped { V3LocalizedText(mark.title).foregroundColor(.orange) }
+    }
     @ViewBuilder private var icon: some View {
         switch mark {
         case .done: Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-        case .current: Image(systemName: "arrow.right.circle.fill").foregroundColor(.accentColor)
+        case .current: Image(systemName: "arrow.forward.circle.fill").foregroundColor(.accentColor)
         case .stopped: Image(systemName: "exclamationmark.circle.fill").foregroundColor(.orange)
         case .waiting: Image(systemName: "circle").foregroundColor(.secondary)
         }

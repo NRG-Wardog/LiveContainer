@@ -57,11 +57,45 @@ LOCAL_VPN_SETUP_KEYS = {
     'Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.',
 }
 
+# V3_ON_SCREEN_TEXT_V1: both text views hand the finished translation to this one helper. It only
+# keeps "Wi-Fi" on one line and sets the direction of a line with Hebrew letters.
+ON_SCREEN_TEXT = '''enum V3OnScreenText {
+    /// "Wi-Fi" is never split at its hyphen. A line with Hebrew letters runs from right to left, also
+    /// when it starts with an English name; iOS would take the direction of the line from that name.
+    static func of(_ text: String, language: V3AppLanguage) -> String {
+        let whole = text.replacingOccurrences(of: "Wi-Fi", with: "Wi\\u{2011}Fi")
+        guard language.isRightToLeft else { return whole }
+        return whole.components(separatedBy: "\\n").map { line in
+            line.unicodeScalars.contains { ("\\u{05D0}"..."\\u{05EA}").contains($0) } ? "\\u{200F}" + line : line
+        }.joined(separator: "\\n")
+    }
+}'''
+ON_SCREEN_RENDERERS = {
+    'struct V3LocalizedText: View {': (
+        '''        Text(verbatim: V3OnScreenText.of(value.rendered(language: .resolve(locale.identifier)),
+                                         language: .resolve(locale.identifier)))
+''', '''        Text(verbatim: value.rendered(language: .resolve(locale.identifier)))
+'''),
+    'struct V3LocalizedLabel: View {': (
+        '''        Label { Text(verbatim: V3OnScreenText.of(V3Localization.prose(title, language: .resolve(locale.identifier)),
+                                                 language: .resolve(locale.identifier))) }
+''', '''        Label { Text(verbatim: V3Localization.prose(title, language: .resolve(locale.identifier))) }
+'''),
+}
+
+def project_on_screen_text(source):
+    for anchor, (current, before) in ON_SCREEN_RENDERERS.items():
+        owner = g.block(source, anchor)
+        assert owner.count(current) == 1, anchor
+        source = source.replace(owner, owner.replace(current, before, 1), 1)
+    return source
+
 def project_reviewed_live_language_display(source, baseline):
     """Project only the exact reviewed live-state/bridge and picker wiring.
 
     The display renderer suffix remains byte-identical, including opaque-data
-    and locale routing. The helper has separate live simulator/source controls;
+    and locale routing, except for the on-screen helper in the two text views.
+    The language helper has separate live simulator/source controls;
     its exact digest here prevents this historical gate hiding arbitrary edits.
     """
     begin = '// V3_LIVE_HOST_LANGUAGE_BEGIN\n'
@@ -69,7 +103,7 @@ def project_reviewed_live_language_display(source, baseline):
     assert source.count(begin) == source.count(end) == 1
     helper = begin + source.split(begin, 1)[1].split(end, 1)[0] + end
     assert hashlib.sha256(helper.encode()).hexdigest() == '64512146a7d8e06e751f5b04a7f13f6e7abe605c92533f28e3be563782d969c4'
-    source = source.replace(helper, '', 1)
+    source = project_on_screen_text(source.replace(helper, '', 1))
     assert source.startswith('import SwiftUI\nimport UIKit\n\n')
     source = source.replace('import SwiftUI\nimport UIKit\n\n', 'import SwiftUI\n\n', 1)
     anchor = 'struct V3LanguageSettingsSection: View {'
@@ -135,9 +169,23 @@ def check(root, baseline, output):
         expected_core = 'private func coredeviceState() -> V3SetupStepState { setup.coreDevice }'
         assert g.block(source, 'private func coredeviceState()') == expected_core
         replace_once(expected_core, g.block(old_view, 'private func coredeviceState()'))
-        replace_once('                    else if let owned = V3SetupConnectionCopy(rawValue: state.detail) {\n                        Text(verbatim: V3Localization.string(owned.rawValue, language: .resolve(dateLocale.identifier)))\n                    } else { V3LocalizedText(state.detail.isEmpty ? stateLabel(state.state) : state.detail) }', '                    else { V3LocalizedText(state.detail.isEmpty ? stateLabel(state.state) : state.detail) }')
+        replace_once('                    else if let owned = V3SetupConnectionCopy(rawValue: state.detail) {\n                        Text(verbatim: V3OnScreenText.of(V3Localization.string(owned.rawValue, language: .resolve(dateLocale.identifier)),\n                                                         language: .resolve(dateLocale.identifier)))\n                    } else { V3LocalizedText(state.detail.isEmpty ? stateLabel(state.state) : state.detail) }', '                    else { V3LocalizedText(state.detail.isEmpty ? stateLabel(state.state) : state.detail) }')
         replace_once('V3Localization.string(stateLabel(state.state), language: .resolve(dateLocale.identifier))',
                      'V3Localization.prose(stateLabel(state.state), language: .resolve(dateLocale.identifier))')
+        # The list draws an arrow for a row that opens a screen, so the row has none of its own.
+        row = 'rowContent(icon: icon, title: title, state: state'
+        replace_once(' ' * 16 + row + ')\n', ' ' * 16 + row + ', linked: true)\n')
+        replace_once(' ' * 12 + row + ')\n', ' ' * 12 + row + ', linked: false)\n')
+        replace_once('title: V3SetupTitle, state: V3SetupStepState) -> some View {',
+                     'title: V3SetupTitle, state: V3SetupStepState, linked: Bool) -> some View {')
+        end = '        }\n        .accessibilityElement(children: .combine)\n'
+        arrow = '''            if linked {
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+'''
+        replace_once('            Spacer()\n' + end, '            Spacer()\n' + arrow + end)
         replace_once('case "complete", "verified": return "checkmark.circle.fill"',
                      'case "complete": return "checkmark.circle.fill"')
         replace_once('case "complete", "verified": return .green', 'case "complete": return .green')
@@ -261,14 +309,22 @@ def check(root, baseline, output):
         'if setup.testRunning { setup.cancelTest() }', 'if setup.testRunning { }', 1))) != normalize_owned_titles(old_view)
 
     assert project_reviewed_live_language_display(s['display'], old['display']) == old['display']
-    for anchor in ['struct V3LocalizedText: View {', 'struct V3LocalizedLabel: View {']:
-        assert g.block(s['display'], anchor) == g.block(old['display'], anchor)
+    for anchor in ON_SCREEN_RENDERERS:
+        assert g.block(project_on_screen_text(s['display']), anchor) == g.block(old['display'], anchor)
+    assert g.block(s['localization'], 'enum V3OnScreenText {') == ON_SCREEN_TEXT
     # A changed live renderer must not disappear behind the helper projection.
-    changed_renderer = s['display'].replace(
-        'Text(verbatim: value.rendered(language: .resolve(locale.identifier)))',
-        'Text(verbatim: value.original)', 1)
-    assert changed_renderer != s['display']
-    assert project_reviewed_live_language_display(changed_renderer, old['display']) != old['display']
+    for before, changed in (
+            ('value.rendered(language: .resolve(locale.identifier))', 'value.original'),
+            ('V3OnScreenText.of(V3Localization.prose(title, ', 'V3OnScreenText.of(String(title.prefix(9)), '),
+            ('icon: { Image(systemName: systemImage) }', 'icon: { Image(systemName: title) }')):
+        changed_renderer = s['display'].replace(before, changed, 1)
+        assert changed_renderer != s['display']
+        try:
+            assert project_reviewed_live_language_display(changed_renderer, old['display']) == old['display']
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('Changed renderer escaped the exact projection: ' + changed)
     # Helper changes also fail closed rather than being ignored wholesale.
     try:
         project_reviewed_live_language_display(s['display'].replace(
@@ -285,17 +341,34 @@ def check(root, baseline, output):
         pass
     else:
         raise AssertionError('Unknown display prefix escaped the exact projection')
-    # Russian adds exactly these two finite fail-closed messages. No other
-    # production renderer bytes may change relative to the historical baseline.
+    # Russian adds exactly these two finite fail-closed messages, and two sentences with
+    # a number or a state in them have their format. No other production renderer bytes
+    # may change relative to the historical baseline.
     def normalize_russian_renderer(source):
         additions = [
             '        case .russian: return "Некоторые сведения недоступны на выбранном языке."\n',
             '"ru": "ID ошибки:", ',
+            '''        // Two messages of a refresh name the step in the words of the code.
+        "Refresh failed during refreshVerification, but no safe underlying cause was available.":
+            "Refresh completion could not be verified from the installation results.",
+        "Refresh failed during refreshVerification because an installed guest signature did not verify.":
+            "The refresh is not complete: the signature of an installed guest app did not pass the check.",
+''',
+            r'''        DisplayFormat(key: "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+''',
+            r'''        DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
+''',
         ]
         for addition in additions:
             assert source.count(addition) == 1, addition
             source = source.replace(addition, '', 1)
-        return source
+        # One sentence moved, unchanged, behind the messages that may end with it: the first
+        # format that fits is used, and there it took "The retry could not start, ..." apart.
+        moved = re.search(r'        DisplayFormat\(key: "The %@ request was cancelled\. [^\n]*\n', source).group()
+        why = '        // After the messages above: they may end with this one, and the first pattern that fits is used.\n'
+        before = '        DisplayFormat(key: "The network connection was lost during %@.", '
+        assert source.count(why + moved) == source.count(moved) == source.count(before) == 1
+        return source.replace(why + moved, '', 1).replace(before, moved + before, 1)
     renderer = normalize_russian_renderer(s['localization'][s['localization'].index('enum V3Localization {'):])
     baseline_renderer = old['localization'][old['localization'].index('enum V3Localization {'):]
     assert renderer == baseline_renderer
@@ -675,7 +748,6 @@ def check(root, baseline, output):
         'Nothing was changed on this device.', 'Try Again', 'Install App', 'The app was installed.', 'The app was updated.',
         'You can open it from the Home Screen. Renew it with Refresh All before it expires.',
         'The app was renewed, and this device has its new expiration date.', 'Result not confirmed',
-        "The installation finished, but SideStore could not confirm the app's signature and expiration date.",
         'Open the app from the Home Screen. If it does not open, install it again.',
     }
     guide_model = (root / 'LiveContainerSwiftUI/Models/V3ConnectionGuide.swift').read_text(encoding='utf-8')
@@ -698,7 +770,7 @@ def check(root, baseline, output):
     actual_guide_keys.update(re.findall(r'connectionProblem != nil \? "([^"]+)"', sheet + refresh_button))
     actual_guide_keys.update(re.findall(r'title: "([^"]+)"', g.block(s['ui'], 'func stagePickerIPA(')))
     # What a finished operation may say. The general advice before the switch is older than this guide.
-    finished = g.block(sheet, 'private func showFinishedText() {')
+    finished = g.block(sheet, 'private func showFinishedText(')
     finished = finished[finished.index('switch request.operation {'):]
     actual_guide_keys.update(re.findall(r'(?:message|whatToDo) = "([^"\\]+)"', finished))
     actual_guide_keys.update(re.findall(r'"(The app was \w+\.)"', finished))
@@ -714,7 +786,133 @@ def check(root, baseline, output):
     for screen in (sheet, refresh_button):
         assert screen.count('V3LocalizedText(connectionProblem.title)') == 1
     assert not g.catalog_missing(connection_guide_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys
+    # V3_DEVICE_CHECK_V1: SideStore cannot tell how an operation ended, so the person looks at the app.
+    device_check_keys = {
+        'first': 'Check on the Home Screen whether the app is there and opens. Then tap Reconcile and confirm that you checked.',
+        'waiting': 'SideStore has not finished this yet. Keep this screen open and wait a moment. If nothing changes, check on the Home Screen whether the app is there and opens, then tap Reconcile.',
+        'closed': 'You checked this device, so this attempt is closed. SideStore could not confirm the result itself.',
+        'next': 'Tap Done. If the app is missing or does not open, start again.',
+        'running': 'SideStore is still working on this. Keep this screen open, wait a moment and tap Reconcile again. If nothing changes for several minutes, close this app completely and open it again.',
+        'notClosed': 'SideStore could not close this attempt yet. Wait a moment and tap Reconcile again. If that does not help, close this app completely and open it again.',
+    }
+    device_check = g.block(guide_model, 'enum V3DeviceCheck {')
+    assert dict(re.findall(r'static let (\w+) = "([^"]+)"', device_check)) == device_check_keys
+    for name in device_check_keys:
+        shown_by = device_check if name in ('running', 'notClosed') else sheet
+        assert re.search(r'V3DeviceCheck\.' + name + r'\b|\? running : notClosed', shown_by), name
+    assert 'V3DeviceCheck.stillLocked(answered: ' in sheet
+    # The buttons those texts name have exactly these words on the same screen.
+    for button in ('"Reconcile"', '"Done"'):
+        assert button in sheet, button
+    device_check_keys = set(device_check_keys.values())
+    unconfirmed_install_keys = {
+        'SideStore sent the app to this device, but got no answer about the result.',
+        'The installation finished, but the signature or expiration date on this device is not the expected one.',
+        "The installation finished, but SideStore could not confirm the app's signature and expiration date.",
+    }
+    unconfirmed_install = g.block(s['identity_diagnostics'], 'public static func unconfirmedInstall(')
+    assert set(re.findall(r'return "([^"]+)"', unconfirmed_install)) == unconfirmed_install_keys
+    # The same evidence gives the same words, however the installation was started.
+    assert sheet.count('V3DirectProfileVerificationPolicy.unconfirmedInstall(reply)') == 2
+    assert finished.count('message = V3DirectProfileVerificationPolicy.unconfirmedInstall(reply)') == 1
+    # V3_REFRESH_RESULT_TEXT_V1: the result of a refresh, app by app, was English in every language.
+    refresh_result_keys = {
+        '%@ of %@ verified', '%@ failed', '%@ unconfirmed', '%@ skipped',
+        'Verified', 'Installed', 'Unconfirmed', 'Completed', 'Failed', 'Skipped',
+        'LocalDevVPN is not connected', 'LocalDevVPN connection is not valid', 'Device connection is not ready',
+        'Expired %@', 'Expires %@', 'Expires %@ (was %@)', 'Reported expiration %@ (not verified)', 'Previous expiration %@',
+        'Refresh result: %@', 'Failed: %@', 'Still running, result not confirmed',
+    }
+    result_text = g.block(s['ui'], 'enum V3RefreshResultText {')
+    attempt = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
+    outcomes = re.findall(r'outcome(?: =|:) "(\w+)"', attempt)
+    either, = re.findall(r'outcome = dispatched == "yes" && acknowledged != "yes" \? "(\w+)" : "(\w+)"', attempt)
+    actual_result_keys = {word.capitalize() for word in [*outcomes, *either]}
+    actual_result_keys.update(re.findall(r'"([^"]*%@[^"]*)"', result_text))
+    actual_result_keys.update(re.findall(r'if failureKind == "\w+" \{ return "([^"]+)" \}', attempt))
+    actual_result_keys.update(re.findall(r'V3Localization\.prose\("([^"]+)"', g.block(refresh_button, 'private var accessibilityValue: String {')))
+    assert actual_result_keys == refresh_result_keys, actual_result_keys ^ refresh_result_keys
+    assert not re.search(r'Text\((?:row\.(?:outcome|reason)|counts\.summary|expiration\.text)', refresh_button)
+    assert not g.catalog_missing(refresh_result_keys, catalog['strings'])
+    # Older texts without a translation until now. Those of the prose lookup were shown as
+    # "Some details are unavailable", also in English. Each is bound to the code that shows it.
+    late_keys = {
+        'Text("{}")': [
+            'Check the device before starting another refresh. If SideStore reports an unresolved refresh, reconcile it from the recovery banner.',
+            'Updating a guest uses the existing replacement confirmation. Select the installed app to preserve its containers.',
+            'Update Guest', 'Guest Installed', 'Provider sign-in results', 'No expiration', 'Expires in', 'Expiration unavailable',
+            'Submit tries each selected provider at most once. It stops on success or an account error and pauses for verification. If cleanup is delayed, no next provider starts.',
+            'Expired. Reload Developer Data to check slot availability.',
+            'A pairing file is available. Use the placed file only if you intentionally placed it for this installation.',
+            'This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally.',
+            'The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh.'],
+        'V3LocalizedText("{}")': [
+            'Turning this off keeps all extensions. Existing upstream policies are preserved until you change this toggle.'],
+        'Label("{}", ': ['Refresh this app to renew its installation.', 'Use Placed Pairing File', 'Open LiveContainer',
+                         'SideStore is managed by your primary LiveContainer'],
+        'Button("{}")': ['Keep All (Experimental ReuseMain)', 'Close'],
+        'Toggle("{}", ': ['Try providers in order'],
+        'ProgressView("{}")': ['Checking placed pairing file...'],
+        'title: "{}", key: "customizeAppExtensions"': ['Ask About App Extensions'],
+        'V3Localization.format("{}", ': ['Installed guest version: %@'],
+        'V3Localization.string("{}"': ['Expiration not verified', 'Expiration observation is stale'],
+        '? "{}"': [
+            'SideStore rejected the reconciliation request. The hold may already be cleared; reload status before trying again.',
+            'SideStore rejected the refresh reconciliation. The hold may already be cleared; reload status before trying again.',
+            'Device setup pending', 'Sign-in is complete. Pairing is needed for refresh and installation.'],
+        'self.error = "{}" + "\\nError ID: ': [
+            'SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps.'],
+        # The page with the data of the developer account.
+        'capacityRow("{}", ': ['Account Type', 'App ID Limit', 'Registered App IDs', 'Available App IDs', 'Active Sideloaded Apps', 'Inventory'],
+        'Text(loading ? "{}" : "Capacity unavailable. ': ['Loading capacity...'],
+        ' : "{}")': ["Capacity unavailable. Reload Developer Data to read Apple's inventory."],
+        'footer: {\n                Text("{}")': [
+            'Available is an upper bound: expired or deleted App IDs may still occupy a slot. Apple does not publish a paid-account App ID limit.'],
+        'V3Localization.format("{}", "': ['%@ per 7-day window', '%@ (%@ expired)', 'Up to %@', '%@ active (no limit reported)', '%@ of %@'],
+        '?? V3Localization.string("{}", ': ['Not published by Apple'],
+        ': state = "{}"': ['Authoritative', 'Cached', 'Stale'],
+        'V3Localization.format("{}", shown,': ['%@ · synced %@'],
+        '"{}"\n    ]': [
+            'Choose Use Placed Pairing File to validate and activate the placed file. This explicitly re-enables pairing after a reset.'],
+    }
+    for code, keys in late_keys.items():
+        for key in keys:
+            assert code.replace('{}', key) in s['ui'], key
+    late_keys = set().union(*late_keys.values()) | {
+        'The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.'}
+    assert 'notice = "The refresh hold was cleared after your device check. Recovered run state: \\(recoveredState). No installation was repeated."' in s['ui']
+    # A failure names the action or the step at which it stopped. In the catalog the name of the code has
+    # readable words, in English too; without them "Some details are unavailable" replaced the sentence.
+    failures = s['identity_diagnostics']
+    failure_name_keys = set()
+    for names in (re.search(r'private static let operations: Set<String> = \[("connect", [^\]]+)\]', failures).group(1),
+                  re.search(r'static let allowedKinds: Set<String> = \[([^\]]+)\]', failures).group(1)):
+        failure_name_keys |= set(re.findall(r'"(\w+)"', names))
+    for names in re.findall(r'^ +case ([^\n]+)$', g.block(failures, 'public enum Stage: String, CaseIterable {'), re.M):
+        failure_name_keys |= set(names.split(', '))
+    # The two sentences of this step are shown in other words.
+    failure_name_keys.remove('refreshVerification')
+    scheduler = (root / 'LiveContainerSwiftUI/App/AppDelegate.swift').read_text(encoding='utf-8')
+    aliases = re.search(r'displayAliases: \[String: String\] = \[\n(.*?)\n    \]\n', s['localization'], re.S).group(1)
+    step_sentences = dict(re.findall(r'"(Refresh failed during [^"]+)":\s+"([^"]+)"', aliases))
+    assert len(step_sentences) == 2
+    assert not g.catalog_missing(set(step_sentences.values()), catalog['strings'])
+    for sentence in step_sentences:
+        assert '"' + sentence + '"' in scheduler, sentence
+    assert len(failure_name_keys) == 54, len(failure_name_keys)
+    assert not g.catalog_missing(failure_name_keys, catalog['strings'])
+    for name in failure_name_keys:
+        words = catalog['strings'][name]['localizations']['en']['stringUnit']['value']
+        assert not re.search('[a-z][A-Z]', words.replace('SideStore', '')), (name, words)
+    # A sentence with a number or a name in it is found by its format. Each one has its translations.
+    sentences = [json.loads(key) for key in re.findall(r'DisplayFormat\(key: ("(?:\\.|[^"\\])*")', s['localization'])]
+    assert len(sentences) == len(set(sentences)) == 87, len(sentences)
+    for key in sentences:
+        for language in g.LANGUAGES:
+            entry = catalog['strings'].get(key, {}).get('localizations', {}).get(language, {})
+            assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
+    assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | failure_name_keys | set(step_sentences.values())
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
@@ -752,6 +950,8 @@ def check(root, baseline, output):
                 continue
             unit = catalog['strings'][key]['localizations'][language]['stringUnit']
             assert unit['state'] == 'translated' and unit['value']
+            if key in failure_name_keys and language == 'en':
+                continue # Checked above: words instead of the name in the code.
             if (key in BRAND_KEYS and language in g.BASELINE_LANGUAGES) or language == 'en':
                 assert unit['value'] == key
             elif key not in BRAND_KEYS:
@@ -838,8 +1038,8 @@ def check(root, baseline, output):
         'missing_translation_mutation_cases': len(mutation_checks),
         'native_renderer_cases': 'generated_not_executed', 'swift_build': 'not_run',
         'expected_native_case_count': manifest['expected_native_case_count'],
-        'strict_prose_and_original_copy': 'unchanged_except_exact_russian_fallback_additions',
-        'display_renderer_bytes': 'unchanged',
+        'strict_prose_and_original_copy': 'unchanged_except_exact_russian_fallback_and_two_format_additions',
+        'display_renderer_bytes': 'unchanged_except_exact_on_screen_text',
         'live_language_helper_projection_sha256': '64512146a7d8e06e751f5b04a7f13f6e7abe605c92533f28e3be563782d969c4',
         'live_language_negative_mutations': 3,
         'source_sha256': manifest['source_sha256'], 'baseline_sha256': manifest['baseline_sha256']}

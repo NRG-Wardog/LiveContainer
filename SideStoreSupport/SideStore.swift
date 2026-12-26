@@ -905,6 +905,17 @@ public enum V3DirectProfileVerificationPolicy {
         return evidence.installAcknowledged && evidence.profileStore == "matched" &&
             evidence.certificate == "valid" && evidence.renewal != "shortened"
     }
+    /// Why an installation that finished does not count as confirmed, in plain words.
+    public static func unconfirmedInstall(_ reply: [String: Any]) -> String {
+        let evidence = V3RefreshProfileEvidence(reply["verification"])
+        if let evidence, evidence.mutationDispatched, !evidence.installAcknowledged {
+            return "SideStore sent the app to this device, but got no answer about the result."
+        }
+        if let evidence, evidence.profileStore == "mismatch" || evidence.renewal == "shortened" || evidence.certificate == "invalid" {
+            return "The installation finished, but the signature or expiration date on this device is not the expected one."
+        }
+        return "The installation finished, but SideStore could not confirm the app's signature and expiration date."
+    }
     /// For the technical details: what the evidence of this result says, in fixed words.
     public static func diagnostics(_ reply: [String: Any]) -> String {
         guard let evidence = V3RefreshProfileEvidence(reply["verification"]) else { return "result_evidence=missing" }

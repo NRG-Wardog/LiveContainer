@@ -998,8 +998,8 @@ enum LiveContainerAutoRefreshScheduler {
             let content = UNMutableNotificationContent()
             // Render only the outgoing display. Stored history/protocol messages remain unchanged.
             let language = V3AppLanguage.selected
-            content.title = V3Localization.prose(title, language: language)
-            content.body = V3Localization.prose(body, language: language)
+            content.title = V3OnScreenText.of(V3Localization.prose(title, language: language), language: language)
+            content.body = V3OnScreenText.of(V3Localization.prose(body, language: language), language: language)
             content.sound = .default
             var identity: [String: String] = ["kind": kind]
             if let runID { identity["run_id"] = runID }

@@ -64,6 +64,19 @@ enum V3SetupTitle: String, CaseIterable {
     }
 }
 
+// V3_ON_SCREEN_TEXT_V1: a translated text, ready for the screen. The stored text stays as it is.
+enum V3OnScreenText {
+    /// "Wi-Fi" is never split at its hyphen. A line with Hebrew letters runs from right to left, also
+    /// when it starts with an English name; iOS would take the direction of the line from that name.
+    static func of(_ text: String, language: V3AppLanguage) -> String {
+        let whole = text.replacingOccurrences(of: "Wi-Fi", with: "Wi\u{2011}Fi")
+        guard language.isRightToLeft else { return whole }
+        return whole.components(separatedBy: "\n").map { line in
+            line.unicodeScalars.contains { ("\u{05D0}"..."\u{05EA}").contains($0) } ? "\u{200F}" + line : line
+        }.joined(separator: "\n")
+    }
+}
+
 enum V3Localization {
     // LiveContainerMain captures these objects before any guest swaps Foundation
     // defaults/bundle. Standalone fixtures have no selectors and use their own domain.
@@ -171,6 +184,11 @@ enum V3Localization {
         "externalSigner": "Different external signing certificate",
         "missingProfile": "Missing or invalid provisioning profile",
         "missingCertificate": "Signing certificate unavailable",
+        // Two messages of a refresh name the step in the words of the code.
+        "Refresh failed during refreshVerification, but no safe underlying cause was available.":
+            "Refresh completion could not be verified from the installation results.",
+        "Refresh failed during refreshVerification because an installed guest signature did not verify.":
+            "The refresh is not complete: the signature of an installed guest app did not pass the check.",
     ]
     private static func translatedProse(_ value: String, language: V3AppLanguage, bundle: Bundle, depth: Int) -> String? {
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return value }
@@ -273,6 +291,8 @@ extension V3Localization {
         DisplayFormat(key: "Recover %@", regex: try? NSRegularExpression(pattern: "^Recover\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Refresh completed for the verified app targets; %lld running app(s) were skipped.", regex: try? NSRegularExpression(pattern: "^Refresh\\ completed\\ for\\ the\\ verified\\ app\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "Refresh completed. Results for this run were verified; %lld running app(s) were skipped.", regex: try? NSRegularExpression(pattern: "^Refresh\\ completed\\.\\ Results\\ for\\ this\\ run\\ were\\ verified;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Refresh failed during %@, but no safe underlying cause was available.", regex: try? NSRegularExpression(pattern: "^Refresh\\ failed\\ during\\ (.+?),\\ but\\ no\\ safe\\ underlying\\ cause\\ was\\ available\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Refresh: %@", regex: try? NSRegularExpression(pattern: "^Refresh:\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Scheduled refresh enabled (%@)", regex: try? NSRegularExpression(pattern: "^Scheduled\\ refresh\\ enabled\\ \\((.+?)\\)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
@@ -288,7 +308,6 @@ extension V3Localization {
         DisplayFormat(key: "Source is not reachable: %@. %@", regex: try? NSRegularExpression(pattern: "^Source\\ is\\ not\\ reachable:\\ (.+?)\\.\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, true], integerArguments: [false, false]),
         DisplayFormat(key: "Source parent is not writable: : %@", regex: try? NSRegularExpression(pattern: "^Source\\ parent\\ is\\ not\\ writable:\\ :\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
         DisplayFormat(key: "Sources (%@)", regex: try? NSRegularExpression(pattern: "^Sources\\ \\((\\d+)\\)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
-        DisplayFormat(key: "The %@ request was cancelled. Its result may need reconciliation.", regex: try? NSRegularExpression(pattern: "^The\\ (.+?)\\ request\\ was\\ cancelled\\.\\ Its\\ result\\ may\\ need\\ reconciliation\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "The network connection was lost during %@.", regex: try? NSRegularExpression(pattern: "^The\\ network\\ connection\\ was\\ lost\\ during\\ (.+?)\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "The network request timed out during %@.", regex: try? NSRegularExpression(pattern: "^The\\ network\\ request\\ timed\\ out\\ during\\ (.+?)\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "The operation could not start. %@", regex: try? NSRegularExpression(pattern: "^The\\ operation\\ could\\ not\\ start\\.\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
@@ -299,6 +318,8 @@ extension V3Localization {
         DisplayFormat(key: "The sign-in attempt could not be confirmed. SideStore confirms no account is currently signed in. %@", regex: try? NSRegularExpression(pattern: "^The\\ sign\\-in\\ attempt\\ could\\ not\\ be\\ confirmed\\.\\ SideStore\\ confirms\\ no\\ account\\ is\\ currently\\ signed\\ in\\.\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "The sign-in attempt could not be confirmed. SideStore could not confirm whether sign-in completed. %@", regex: try? NSRegularExpression(pattern: "^The\\ sign\\-in\\ attempt\\ could\\ not\\ be\\ confirmed\\.\\ SideStore\\ could\\ not\\ confirm\\ whether\\ sign\\-in\\ completed\\.\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "The sign-in attempt could not be confirmed. SideStore currently reports an account as signed in. %@", regex: try? NSRegularExpression(pattern: "^The\\ sign\\-in\\ attempt\\ could\\ not\\ be\\ confirmed\\.\\ SideStore\\ currently\\ reports\\ an\\ account\\ as\\ signed\\ in\\.\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
+        // After the messages above: they may end with this one, and the first pattern that fits is used.
+        DisplayFormat(key: "The %@ request was cancelled. Its result may need reconciliation.", regex: try? NSRegularExpression(pattern: "^The\\ (.+?)\\ request\\ was\\ cancelled\\.\\ Its\\ result\\ may\\ need\\ reconciliation\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Unknown (last known: %@)", regex: try? NSRegularExpression(pattern: "^Unknown\\ \\(last\\ known:\\ (.+?)\\)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "What happened: SideStore could not reach the configured Anisette server.\nWhat you can do: Check its address and your network, then try again. This does not show that LocalDevVPN is unavailable.\n%@", regex: try? NSRegularExpression(pattern: "^What\\ happened:\\ SideStore\\ could\\ not\\ reach\\ the\\ configured\\ Anisette\\ server\\.\\\nWhat\\ you\\ can\\ do:\\ Check\\ its\\ address\\ and\\ your\\ network,\\ then\\ try\\ again\\.\\ This\\ does\\ not\\ show\\ that\\ LocalDevVPN\\ is\\ unavailable\\.\\\n(.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "What happened: The Anisette Servers request was cancelled.\nWhat you can do: Reopen Anisette Servers to check the current state before trying again.\n%@", regex: try? NSRegularExpression(pattern: "^What\\ happened:\\ The\\ Anisette\\ Servers\\ request\\ was\\ cancelled\\.\\\nWhat\\ you\\ can\\ do:\\ Reopen\\ Anisette\\ Servers\\ to\\ check\\ the\\ current\\ state\\ before\\ trying\\ again\\.\\\n(.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),

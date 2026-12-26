@@ -130,7 +130,8 @@ struct V3LocalizedText: View {
     init(_ value: String) { self.value = .raw(value) }
     init(_ value: V3DisplayMessage) { self.value = value }
     var body: some View {
-        Text(verbatim: value.rendered(language: .resolve(locale.identifier)))
+        Text(verbatim: V3OnScreenText.of(value.rendered(language: .resolve(locale.identifier)),
+                                         language: .resolve(locale.identifier)))
     }
 }
 
@@ -140,7 +141,8 @@ struct V3LocalizedLabel: View {
     let systemImage: String
     init(_ title: String, systemImage: String) { self.title = title; self.systemImage = systemImage }
     var body: some View {
-        Label { Text(verbatim: V3Localization.prose(title, language: .resolve(locale.identifier))) }
+        Label { Text(verbatim: V3OnScreenText.of(V3Localization.prose(title, language: .resolve(locale.identifier)),
+                                                 language: .resolve(locale.identifier))) }
         icon: { Image(systemName: systemImage) }
     }
 }
