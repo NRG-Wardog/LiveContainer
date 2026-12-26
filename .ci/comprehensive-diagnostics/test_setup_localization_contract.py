@@ -569,17 +569,39 @@ def check(root, baseline, output):
     shown.update(re.findall(r'whatToDo = "([^"\\]+)"', handoff))
     assert vpn_install_keys <= shown, vpn_install_keys - shown
     assert not g.catalog_missing(shown, catalog['strings'])
-    # Shown only while the service itself keeps trying after such a refusal.
-    identity_retry_key = 'Apple turned the first try away. The app keeps trying by itself. This can take a few minutes; keep the app open.'
-    assert s['ui'].count(f'V3LocalizedText("{identity_retry_key}")') == 1
-    assert not g.catalog_missing({identity_retry_key}, catalog['strings'])
+    # The steps of a sign-in, their marks and counts, and the note about data
+    # copied from the computer. All of it goes through the prose lookup.
+    sign_in_report_keys = {
+        'Prepare the sign-in', 'Apple lets the app in', 'Apple checks your Apple ID and password',
+        'Verification code, if Apple asks for one', 'Save and finish setup',
+        'Done', 'In progress', 'Stopped here', 'Not reached',
+        'Keep the app open until the sign-in finishes.',
+        'This sign-in uses the data from your computer.',
+        'The sign-in data from your computer was not accepted.',
+        'Try %@ of up to %@. Apple turned away %@ so far; the app keeps trying by itself.',
+        'Tries Apple turned away: %@ (in %@ seconds).',
+        'Problems with the server that prepares the sign-in: %@.',
+        'Sign-in data from your computer is ready. This sign-in uses it first.',
+        'The sign-in data from your computer cannot be used. Copy it again. You can still sign in without it.',
+    }
+    report_model = (root / 'LiveContainerSwiftUI/Models/V3SignInReport.swift').read_text()
+    report_titles = g.block(report_model, 'enum Step: Int, CaseIterable {') + g.block(report_model, 'enum Mark {')
+    report_views = ''.join(g.block(s['ui'], anchor) for anchor in (
+        'struct V3SignInSteps: View {', 'struct V3SignInKeepOpenNotice: View {', 'private var computerSignInNotice: String? {'))
+    actual_report_keys = set(re.findall(r'case \.\w+: return "([^"]+)"', report_titles))
+    actual_report_keys.update(re.findall(r'"([^"\n]+\.)"', report_views))
+    assert actual_report_keys == sign_in_report_keys, actual_report_keys ^ sign_in_report_keys
+    for shown in ('V3LocalizedText(title)', 'V3LocalizedText(mark.title)'):
+        assert shown in report_views, shown
+    assert 'V3LocalizedText(notice)' in g.block(s['ui'], 'struct V3PromptSection: View {')
+    assert not g.catalog_missing(sign_in_report_keys, catalog['strings'])
     # Apple's two refusals that arrive before a password is checked. Each has a
     # message and its own advice; neither may fall back to the generic text.
     early_refusal_keys = {
         'Apple refused this sign-in before checking your password.',
         'Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account.',
         'Apple turned this sign-in away before checking your account or password.',
-        'Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself.',
+        'Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page.',
     }
     sign_in_policy = g.block(s['ui'], 'enum V3AuthTerminalFailureActionPolicy {')
     sign_in_message = g.block(s['ui'], 'static func failureMessage(from failure: [String: Any]) -> String {')
@@ -587,7 +609,7 @@ def check(root, baseline, output):
     actual_refusal_keys = set(re.findall(refusal, sign_in_policy + sign_in_message))
     assert actual_refusal_keys == early_refusal_keys, actual_refusal_keys ^ early_refusal_keys
     assert not g.catalog_missing(early_refusal_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | {identity_retry_key}
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

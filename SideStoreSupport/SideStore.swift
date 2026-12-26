@@ -13152,7 +13152,7 @@ enum V3AuthTerminalFailureActionPolicy {
         case .beginNewSignIn(_) where kind == "signInRefusedBeforePassword":
             return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
         case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
-            return "Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself."
+            return "Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":

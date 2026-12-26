@@ -5916,7 +5916,7 @@ enum V3AuthTerminalFailureActionPolicy {
         case .beginNewSignIn(_) where kind == "signInRefusedBeforePassword":
             return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
         case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
-            return "Your password is not the problem and nothing needs to be reset. Wait a few minutes, then start a new sign-in with Remote Mac. The app then tries several times by itself."
+            return "Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":
@@ -13508,6 +13508,14 @@ struct V3PromptSection: View {
         }
         return nil
     }
+    // V3_REMOTE_IDENTITY_FROM_COMPUTER_V1: the service found the file, or could not read it.
+    private var computerSignInNotice: String? {
+        switch prompt["computerSignInData"] as? String {
+        case "ready": return "Sign-in data from your computer is ready. This sign-in uses it first."
+        case "unusable": return "The sign-in data from your computer cannot be used. Copy it again. You can still sign in without it."
+        default: return nil
+        }
+    }
     private var title: String { prompt["title"] as? String ?? "Input Needed" }
     private var message: String { prompt["message"] as? String ?? "" }
     private var fieldDefs: [[String: String]] {
@@ -13654,6 +13662,11 @@ struct V3PromptSection: View {
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                 }
+            }
+            if let notice = computerSignInNotice {
+                V3LocalizedText(notice)
+                    .font(.footnote)
+                    .accessibilityIdentifier("signin.computer-data")
             }
             if let summary = providerSelectionSummary {
                 V3LocalizedText(summary)
@@ -13945,8 +13958,7 @@ final class V3AuthStore: ObservableObject {
     @Published private(set) var timeoutDiagnosticFailure: [String: Any]?
     @Published var attempts = 0
     @Published private(set) var diagnosticProviderResults: [V3DiagnosticProviderResult] = []
-    // V3_REMOTE_IDENTITY_RETRY_V1: progress only. The service owns the attempts and their limits.
-    @Published private(set) var tryingNewIdentity = false
+    @Published private(set) var signInReport: V3SignInReport?
     @Published private(set) var revision = 0
     @Published var message = ""
     @Published private(set) var currentAttemptFailure = V3AuthAttemptFailureNotice()
@@ -14115,7 +14127,7 @@ final class V3AuthStore: ObservableObject {
         pendingAuthenticationReadinessAttemptSequence = V3AuthReadinessRefreshEvent.nextAttemptSequence()
         attempts = 0
         diagnosticProviderResults = []
-        tryingNewIdentity = false
+        signInReport = nil
         revision = 0
         state = "working"
         message = ""
@@ -14174,7 +14186,7 @@ final class V3AuthStore: ObservableObject {
         session = requestedSession
         attempts = 0
         diagnosticProviderResults = []
-        tryingNewIdentity = false
+        signInReport = nil
         revision = 0
         state = "working"
         message = ""
@@ -15127,7 +15139,7 @@ final class V3AuthStore: ObservableObject {
         if replyBelongsToCurrentSession {
             diagnosticProviderResults = V3DiagnosticProviderResult.parse(reply["diagnosticProviderResults"],
                 terminal: ["completed", "authenticatedProvisioningIncomplete", "failed", "timedOut", "promptExpired", "cancelled"].contains(replyState))
-            tryingNewIdentity = replyState == "working" && V3ServiceBridge.strictBool(reply["tryingNewIdentity"]) == true
+            signInReport = V3SignInReport(reply["signInReport"]) ?? signInReport
         }
         let isTerminal = ["completed", "authenticatedProvisioningIncomplete", "failed",
                           "timedOut", "promptExpired", "cancelled"].contains(replyState)
@@ -15314,6 +15326,16 @@ final class V3AuthStore: ObservableObject {
         V3AuthFailureDiagnosticsPolicy.render(failure,
             underlyingCode: V3ServiceBridge.strictInt(failure["underlyingCode"]),
             retryableValue: V3ServiceBridge.strictBool(failure["retryable"]))
+    }
+    // V3_SIGN_IN_REPORT_V1: what a person copies. First what happened, then the technical details.
+    func diagnostics(for failure: [String: Any]) -> String {
+        let details = Self.failureDetails(from: failure)
+        guard let signInReport else { return details }
+        let advice = V3AuthTerminalFailureActionPolicy.guidance(kind: failure["kind"] as? String,
+            retryable: V3ServiceBridge.strictBool(failure["retryable"]))
+        return signInReport.text(state: state, reason: Self.failureMessage(from: failure), advice: advice,
+            build: V3DiagnosticBuild.commit, system: UIDevice.current.systemVersion) +
+            "\n\nTECHNICAL DETAILS\n" + details
     }
 
     func answer(promptID: String, answer: [String: String]) {
@@ -15599,8 +15621,9 @@ struct V3SignInView: View {
                 V3LocalizedText(statusText).foregroundColor(.secondary)
             }
         }
-        if auth.tryingNewIdentity && auth.state == "working" && !auth.isCancelling {
-            V3SignInKeepsTryingNotice()
+        if let report = auth.signInReport, !auth.isCancelling,
+           ["working", "failed", "timedOut", "promptExpired", "cancelled"].contains(auth.state) {
+            V3SignInSteps(report: report, state: auth.state)
         }
         if auth.isSignedIn {
             HStack {
@@ -15682,7 +15705,7 @@ struct V3SignInView: View {
                         .textSelection(.enabled)
                 }
                 Button("Copy Diagnostics", systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = V3AuthStore.failureDetails(from: failure)
+                    UIPasteboard.general.string = auth.diagnostics(for: failure)
                 }
                 .font(.caption)
             }
@@ -15965,7 +15988,7 @@ struct V3SignInView: View {
         visiblePromptFailure.map { V3AuthStore.failureMessage(from: $0) } ?? ""
     }
     private var promptFailureDetails: String {
-        visiblePromptFailure.map { V3AuthStore.failureDetails(from: $0) } ?? ""
+        visiblePromptFailure.map { auth.diagnostics(for: $0) } ?? ""
     }
     private var statusText: String {
         if auth.deviceSetupDeferred && !auth.isCancelling { return "Signed in, device setup pending" }
@@ -16001,14 +16024,72 @@ struct V3SignInView: View {
     }
 }
 
-// V3_REMOTE_IDENTITY_RETRY_V1: shown only while the service keeps trying. Nobody touches
-// the screen meanwhile, and a locked phone ends the sign-in, so the screen stays on.
-struct V3SignInKeepsTryingNotice: View {
+// V3_SIGN_IN_REPORT_V1: the steps of a sign-in while it runs, and where it stopped.
+struct V3SignInSteps: View {
+    @Environment(\.locale) private var displayLocale
+    let report: V3SignInReport
+    let state: String
+    private var working: Bool { state == "working" }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(V3SignInReport.Step.allCases, id: \.rawValue) { step in
+                row(step.title, report.mark(step, state: state))
+            }
+            Group {
+                if let search = report.search { progress(search) }
+                if working { V3SignInKeepOpenNotice() }
+            }
+            .font(.footnote).foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+        .accessibilityIdentifier("signin.steps")
+    }
+    private func row(_ title: String, _ mark: V3SignInReport.Mark) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            icon(mark)
+            V3LocalizedText(title).foregroundColor(mark == .waiting ? .secondary : .primary)
+            Spacer()
+            if mark == .stopped { V3LocalizedText(mark.title).foregroundColor(.orange) }
+        }
+        .font(.footnote.weight(mark == .current || mark == .stopped ? .semibold : .regular))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: V3Localization.prose(title, language: .resolve(displayLocale.identifier))))
+        .accessibilityValue(Text(verbatim: V3Localization.prose(mark.title, language: .resolve(displayLocale.identifier))))
+    }
+    @ViewBuilder private func icon(_ mark: V3SignInReport.Mark) -> some View {
+        switch mark {
+        case .done: Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+        case .current: Image(systemName: "arrow.right.circle.fill").foregroundColor(.accentColor)
+        case .stopped: Image(systemName: "exclamationmark.circle.fill").foregroundColor(.orange)
+        case .waiting: Image(systemName: "circle").foregroundColor(.secondary)
+        }
+    }
+    @ViewBuilder private func progress(_ search: V3SignInReport.Search) -> some View {
+        if search.first == .computer {
+            V3LocalizedText(search.current == .computer ? "This sign-in uses the data from your computer."
+                : "The sign-in data from your computer was not accepted.")
+        }
+        if search.refused > 0 {
+            V3LocalizedText(working
+                ? V3DisplayMessage.localized("Try %@ of up to %@. Apple turned away %@ so far; the app keeps trying by itself.",
+                    String(search.tries), String(search.limit), String(search.refused))
+                : V3DisplayMessage.localized("Tries Apple turned away: %@ (in %@ seconds).",
+                    String(search.refused), String(report.seconds)))
+        }
+        if !working, search.serverFailures > 0 {
+            V3LocalizedText(V3DisplayMessage.localized("Problems with the server that prepares the sign-in: %@.",
+                String(search.serverFailures)))
+        }
+    }
+}
+
+// Shown only while a sign-in runs. Nobody touches the screen meanwhile, and a locked phone
+// ends the sign-in, so the screen stays on.
+struct V3SignInKeepOpenNotice: View {
     @State private var idleTimerWasDisabled = false
     var body: some View {
-        V3LocalizedText("Apple turned the first try away. The app keeps trying by itself. This can take a few minutes; keep the app open.")
-            .font(.footnote).foregroundColor(.secondary)
-            .accessibilityIdentifier("signin.trying-new-identity")
+        V3LocalizedText("Keep the app open until the sign-in finishes.")
             .onAppear {
                 idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
                 UIApplication.shared.isIdleTimerDisabled = true

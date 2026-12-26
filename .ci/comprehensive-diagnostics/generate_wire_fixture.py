@@ -92,7 +92,11 @@ def main():
     assert 'V3AuthDiagnosticExport.previousFailure(' in previous and 'authenticationDiagnosticTrace.snapshot()' in previous
     assert 'AuthenticationDiagnosticTrace.current ?? AuthenticationDiagnosticTrace()' in s['operation']
     assert 'AuthenticationDiagnosticTrace.$current.withValue' in s['operation']
-    assert 'UIPasteboard.general.string = V3AuthStore.failureDetails(from: failure)' in s['ui']
+    assert 'UIPasteboard.general.string = auth.diagnostics(for: failure)' in s['ui']
+    # The plain-words report goes on top; the complete technical text always follows it.
+    copied=block(s['ui'],'func diagnostics(for failure: [String: Any]) -> String {')
+    assert 'let details = Self.failureDetails(from: failure)\n        guard let signInReport else { return details }' in copied
+    assert copied.rstrip('}').rstrip().endswith('+\n            "\\n\\nTECHNICAL DETAILS\\n" + details')
     for anchor in ['public struct V3ProvisioningCauseDiagnostic {','struct V3ProvisioningCauseError:',
                    'extension V3ProvisioningCauseDiagnostic {','public struct V3AuthenticationRequestSnapshot {','public struct V3AuthenticationHeaderProvenance {',
                    'public struct V3AuthenticationProviderObservation {','public enum V3AuthenticationDiagnostics {',
