@@ -33,6 +33,8 @@ def validate_retry_admission(shell):
     if len(conditions) != len(expected) or set(conditions) != expected:
         raise AssertionError('Retry admission must retain replacement, uncertainty and mutation exclusions')
     readback = retry.index('if let reconciliationReadback')
+    if 'guard request.recoverySessionID == nil else { return false }' not in retry[:readback]:
+        raise AssertionError('Reconciliation retry admission must require a screen that knows its target')
     if 'guard !reconciling else { return false }' not in retry[:readback]:
         raise AssertionError('Reconciliation retry admission must require no active reconciliation')
     override = block(retry, 'if let reconciliationReadback')
@@ -85,7 +87,8 @@ class RefreshTruthTests(unittest.TestCase):
                     validate_retry_admission(changed)
         with self.assertRaisesRegex(AssertionError, 'fail-closed guard'):
             validate_retry_admission(retry.replace('else { return false }', 'else { return true }', 1))
-        for condition in ['!reconciling', 'readbackSessionID == reconciliationSessionID',
+        for condition in ['request.recoverySessionID == nil', '!reconciling',
+                          'readbackSessionID == reconciliationSessionID',
                           'reconciliationReadbackGeneration == reconciliationGeneration',
                           'V3OperationReconciliationPolicy.mayStartNewAttempt(reconciliationReadback)']:
             with self.subTest(missing_reconciliation_condition=condition):
@@ -114,7 +117,7 @@ class RefreshTruthTests(unittest.TestCase):
         self.assertIn('guard let wire = value["failure"] as? [String: Any]', shell)
         self.assertIn('[.allowed, .unknown].contains(terminalFailure.retryDisposition)', shell)
         refresh_retry = block(block(shell, 'struct V3RefreshAllButton: View'), 'private func mayRetry(')
-        self.assertIn('(terminalFailure.retryDisposition == .prerequisite && connectionProblem != nil)', refresh_retry)
+        self.assertIn('(terminalFailure.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)', refresh_retry)
         self.assertIn('verification = V3SetupStepState(state: "failed", detail: outcome.message)', shell)
         for text in [shell, source]:
             self.assertIn('"renewal_outcome=\\(V3RefreshEvidencePolicy.recordedOutcome', text)
@@ -161,7 +164,8 @@ class RefreshTruthTests(unittest.TestCase):
             block(source, 'enum V3OperationReconciliationPolicy'),
             block(source, 'enum V3RetryDisposition'),
         ]) + '''
-struct RetryRequest { let operation: String }
+struct RetryRequest { let operation: String; var recoverySessionID: String? = nil }
+struct RetryProblem { var canTryAgain = true }
 struct RetryAttempt { var sessionID: String? }
 struct RetryFailureContext { var retryDisposition: V3RetryDisposition }
 struct RetrySheet {
@@ -179,7 +183,7 @@ struct RetrySheet {
     var attempt = RetryAttempt(sessionID: "SESSION-A")
     var sourceOffer: [String: String]?
     var failureContext = RetryFailureContext(retryDisposition: .allowed)
-    var connectionProblem: String?
+    var connectionProblem: RetryProblem?
 ''' + '\n'.join([
             block(shell, 'private var reconciliationSessionID: String?'),
             block(shell, 'private var retryAllowed: Bool'),
@@ -251,7 +255,25 @@ for (name, disposition, explained, expected) in [
     ("unknown_without_steps", .unknown, false, true)] {
     checkAdmission(name, expected) {
         $0.failureContext.retryDisposition = disposition
-        $0.connectionProblem = explained ? "vpnOff" : nil
+        $0.connectionProblem = explained ? RetryProblem() : nil
+    }
+}
+checkAdmission("steps_that_lead_to_another_page", false) {
+    $0.failureContext.retryDisposition = .prerequisite
+    $0.connectionProblem = RetryProblem(canTryAgain: false)
+}
+// A screen reconnected to an earlier operation has lost its target, so it never starts another one.
+for (name, configure) in [
+    ("reconnected_after_a_failure", { (sheet: inout RetrySheet) in sheet.failureContext.retryDisposition = .allowed }),
+    ("reconnected_after_a_cancellation", { sheet in sheet.state = "cancelled" }),
+    ("reconnected_after_a_settled_readback", { sheet in
+        sheet.reconciliationReadback = .settledFailure
+        sheet.reconciliationReadbackSessionID = "SESSION-A"
+    })] {
+    checkAdmission(name + "_control", true, configure)
+    checkAdmission(name, false) {
+        configure(&$0)
+        $0.request.recoverySessionID = "SESSION-A"
     }
 }
 for (name, exclude) in [
@@ -261,7 +283,7 @@ for (name, exclude) in [
     ("steps_do_not_open_during_a_transition", { sheet in sheet.isTransitioning = true })] {
     checkAdmission(name, false) {
         $0.failureContext.retryDisposition = .prerequisite
-        $0.connectionProblem = "vpnOff"
+        $0.connectionProblem = RetryProblem()
         exclude(&$0)
     }
 }

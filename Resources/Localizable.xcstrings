@@ -107690,37 +107690,37 @@
         }
       }
     },
-    "Pairing file missing": {
+    "Pairing file not loaded": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pairing file missing"
+            "value": "Pairing file not loaded"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "קובץ הצימוד חסר"
+            "value": "קובץ הצימוד לא נטען"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "缺少配对文件"
+            "value": "配对文件未加载"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "缺少配對檔案"
+            "value": "配對檔案未載入"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет файла сопряжения"
+            "value": "Файл сопряжения не загружен"
           }
         }
       }
@@ -107935,37 +107935,37 @@
         }
       }
     },
-    "SideStore needs the pairing file of this device, and none is loaded.": {
+    "SideStore needs the pairing file of this device, and none is loaded. It may be missing or damaged.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore needs the pairing file of this device, and none is loaded."
+            "value": "SideStore needs the pairing file of this device, and none is loaded. It may be missing or damaged."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore צריך את קובץ הצימוד של המכשיר הזה, ואף קובץ לא נטען."
+            "value": "SideStore צריך את קובץ הצימוד של המכשיר הזה, ואף קובץ לא נטען. ייתכן שהוא חסר או פגום."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 需要此设备的配对文件，但尚未加载。"
+            "value": "SideStore 需要此设备的配对文件，但尚未加载。它可能缺失或已损坏。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 需要此裝置的配對檔案，但尚未載入。"
+            "value": "SideStore 需要此裝置的配對檔案，但尚未載入。它可能遺失或已損壞。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore нужен файл сопряжения этого устройства, но он не загружен."
+            "value": "SideStore нужен файл сопряжения этого устройства, но он не загружен. Возможно, он отсутствует или повреждён."
           }
         }
       }
@@ -108215,37 +108215,37 @@
         }
       }
     },
-    "Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now.": {
+    "Compare the VPN settings with the guide on GitHub, above all the two addresses.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now."
+            "value": "Compare the VPN settings with the guide on GitHub, above all the two addresses."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש להשוות את הגדרות ה-VPN למדריך ב-GitHub. שתי הכתובות צריכות להתאים לרשת ה-Wi-Fi הנוכחית."
+            "value": "יש להשוות את הגדרות ה-VPN למדריך ב-GitHub, ובעיקר את שתי הכתובות."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将 VPN 设置与 GitHub 上的指南进行比对。两个地址必须与当前使用的 Wi-Fi 相符。"
+            "value": "将 VPN 设置与 GitHub 上的指南进行比对，尤其是两个地址。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將 VPN 設定與 GitHub 上的指南進行比對。兩個位址必須與目前使用的 Wi-Fi 相符。"
+            "value": "將 VPN 設定與 GitHub 上的指南進行比對，尤其是兩個位址。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сравните настройки VPN с руководством на GitHub. Оба адреса должны подходить к текущей сети Wi-Fi."
+            "value": "Сравните настройки VPN с руководством на GitHub, прежде всего оба адреса."
           }
         }
       }
@@ -108320,37 +108320,37 @@
         }
       }
     },
-    "Close this app completely and open it again.": {
+    "Close this app completely, open it and start the install or refresh again.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close this app completely and open it again."
+            "value": "Close this app completely, open it and start the install or refresh again."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש לסגור את האפליקציה לגמרי ולפתוח אותה שוב."
+            "value": "יש לסגור את האפליקציה לגמרי, לפתוח אותה ולהתחיל שוב את ההתקנה או את הרענון."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "完全关闭此应用，然后重新打开。"
+            "value": "完全关闭此应用，重新打开，然后再次开始安装或刷新。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "完全關閉此 App，然後重新開啟。"
+            "value": "完全關閉此 App，重新開啟，然後再次開始安裝或重新整理。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полностью закройте это приложение и откройте его снова."
+            "value": "Полностью закройте это приложение, откройте его и снова запустите установку или обновление подписи."
           }
         }
       }
@@ -108740,37 +108740,37 @@
         }
       }
     },
-    "Renew the apps": {
+    "Connect to this device and renew the apps": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Renew the apps"
+            "value": "Connect to this device and renew the apps"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חידוש האפליקציות"
+            "value": "התחברות למכשיר הזה וחידוש האפליקציות"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "续期应用"
+            "value": "连接此设备并续期应用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "續期 App"
+            "value": "連接此裝置並續期 App"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Продление приложений"
+            "value": "Подключение к этому устройству и продление приложений"
           }
         }
       }
@@ -109032,7 +109032,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר לפתוח אותה ממסך הבית. יש לחדש אותה באמצעות 'רענון הכול' לפני שתוקפה פג."
+            "value": "אפשר לפתוח אותה ממסך הבית. יש לחדש אותה באמצעות 'רענון הכול' לפני שתוקפה יפוג."
           }
         },
         "zh-Hans": {
@@ -109051,6 +109051,356 @@
           "stringUnit": {
             "state": "translated",
             "value": "Его можно открыть с экрана «Домой». Продлите его кнопкой «Обновить все подписи», пока срок действия не истёк."
+          }
+        }
+      }
+    },
+    "Already set up WireGuard for this? Open it and turn on its tunnel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already set up WireGuard for this? Open it and turn on its tunnel."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבר הגדרת את WireGuard לצורך זה? יש לפתוח אותו ולהפעיל את המנהרה שלו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经为此设置过 WireGuard？打开它并开启其中的隧道。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已經為此設定過 WireGuard？開啟它並啟用其中的通道。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже настроили для этого WireGuard? Откройте его и включите туннель."
+          }
+        }
+      }
+    },
+    "Start the install or refresh again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the install or refresh again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להתחיל שוב את ההתקנה או את הרענון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次开始安装或刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次開始安裝或重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова запустите установку или обновление подписи."
+          }
+        }
+      }
+    },
+    "Download the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the app"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הורדת האפליקציה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載 App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка приложения"
+          }
+        }
+      }
+    },
+    "Prepare the app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare the app"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכנת האפליקציה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備 App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготовка приложения"
+          }
+        }
+      }
+    },
+    "Find Wi-Fi and the VPN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Wi-Fi and the VPN"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איתור ה-Wi-Fi וה-VPN"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找 Wi-Fi 和 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找 Wi-Fi 和 VPN"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск Wi-Fi и VPN"
+          }
+        }
+      }
+    },
+    "Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN אחר מחובר. אם ההתקנה או הרענון לא עובדים, יש להשוות את ההגדרות שלו למדריך ב-GitHub."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接其他 VPN。如果无法安装或刷新，请将其设置与 GitHub 上的指南进行比对。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連線其他 VPN。如果無法安裝或重新整理，請將其設定與 GitHub 上的指南進行比對。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключён другой VPN. Если установка или обновление подписи не работает, сравните его настройки с руководством на GitHub."
+          }
+        }
+      }
+    },
+    "The app was updated.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app was updated."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציה עודכנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 已更新。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение обновлено."
+          }
+        }
+      }
+    },
+    "The installation finished, but SideStore could not confirm the app's signature and expiration date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The installation finished, but SideStore could not confirm the app's signature and expiration date."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקנה הסתיימה, אבל SideStore לא הצליח לאמת את החתימה ואת תאריך התפוגה של האפליקציה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装已结束，但 SideStore 无法确认该应用的签名和到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝已結束，但 SideStore 無法確認該 App 的簽署和到期日期。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установка завершена, но SideStore не удалось подтвердить подпись и срок действия приложения."
+          }
+        }
+      }
+    },
+    "Open the app from the Home Screen. If it does not open, install it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app from the Home Screen. If it does not open, install it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את האפליקציה ממסך הבית. אם היא לא נפתחת, יש להתקין אותה שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从主屏幕打开该应用。如果无法打开，请重新安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從主畫面開啟該 App。如果無法開啟，請重新安裝。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте приложение с экрана «Домой». Если оно не открывается, установите его снова."
+          }
+        }
+      }
+    },
+    "The app was renewed, and this device has its new expiration date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app was renewed, and this device has its new expiration date."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציה חודשה, ותאריך התפוגה החדש שלה נמצא במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已续期，此设备上已有其新的到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 已續期，此裝置上已有其新的到期日期。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение продлено, и на этом устройстве записан его новый срок действия."
           }
         }
       }

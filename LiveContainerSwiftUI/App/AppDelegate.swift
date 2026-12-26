@@ -368,7 +368,15 @@ enum LiveContainerVPNRefreshRecoveryPolicy {
         catch {
             try Task.checkCancellation()
             guard mayRecover(error) else { throw error }
-            try await activate()
+            let stopped = error
+            do { try await activate() }
+            catch {
+                // LocalDevVPN did not open, so nothing was tried. The first failure still says what
+                // is wrong, also to a person who uses another VPN app.
+                let native = error as NSError
+                guard native.domain == "LiveContainerRefresh.Network", native.code == 3 else { throw error }
+                throw stopped
+            }
             try Task.checkCancellation()
             try await settle()
             try Task.checkCancellation()

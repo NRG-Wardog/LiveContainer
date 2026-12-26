@@ -117,6 +117,50 @@ expect(V3DirectProfileVerificationPolicy.requiresDeviceCheck(bookkeepingUnknown,
 expect(V3DirectProfileVerificationPolicy.blocksRetry(bookkeepingUnknown,operation:"refresh"), "bookkeeping_unknown_no_replay")
 expect(V3DirectProfileVerificationPolicy.stopTerminalPolling(["state":"failed","backendSettled":true,"outcomeUnknown":true,"verification":"malformed"],operation:"install"), "malformed_unknown_finite")
 expect(!V3DirectProfileVerificationPolicy.requiresDeviceCheck(["state":"completed","outcomeUnknown":1,"verification":evidence("extended")],operation:"refresh"), "numeric_unknown_not_boolean")
+
+// V3_OPERATION_RESULT_V1: finished is confirmed only when this device showed the result.
+func finished(_ value: [String: Any]?, _ more: [String: Any] = [:]) -> [String: Any] {
+    var reply: [String: Any] = ["state": "completed", "backendSettled": true]
+    reply["verification"] = value
+    return reply.merging(more) { _, new in new }
+}
+let installs = ["install", "installURL", "installSharedIPA", "update"], firstInstall = finished(evidence("unknown"))
+func confirmed(_ reply: [String: Any], _ operations: [String] = installs) -> Bool {
+    operations.allSatisfy { V3DirectProfileVerificationPolicy.confirms(reply, operation: $0) }
+}
+func neverConfirmed(_ reply: [String: Any], _ operations: [String] = installs + ["refreshApp"]) -> Bool {
+    operations.allSatisfy { !V3DirectProfileVerificationPolicy.confirms(reply, operation: $0) }
+}
+expect(confirmed(firstInstall), "first_install_without_an_earlier_expiration_confirmed")
+expect(confirmed(finished(evidence("extended"))) && confirmed(finished(evidence("unchanged"))), "reinstall_with_the_same_profile_confirmed")
+expect(installs.allSatisfy { V3DirectProfileVerificationPolicy.outcome(firstInstall, operation: $0) == nil }, "confirmed_install_has_no_renewal_verdict")
+expect(installs.allSatisfy { !V3DirectProfileVerificationPolicy.requiresDeviceCheck(firstInstall, operation: $0) }, "confirmed_install_needs_no_device_check")
+expect(V3DirectProfileVerificationPolicy.blocksRetry(firstInstall, operation: "install"), "confirmed_install_is_never_repeated")
+expect(neverConfirmed(finished(evidence("shortened"))), "shorter_validity_not_confirmed")
+expect(neverConfirmed(finished(evidence("unknown", certificate: "unknown"))), "unknown_certificate_not_confirmed")
+expect(neverConfirmed(finished(evidence("unknown", certificate: "invalid"))), "invalid_certificate_not_confirmed")
+expect(neverConfirmed(finished(evidence("unknown", store: "unavailable"))), "missing_readback_not_confirmed")
+expect(neverConfirmed(finished(evidence("unknown", store: "mismatch"))), "other_profile_not_confirmed")
+expect(neverConfirmed(finished(nil)), "completed_alone_not_confirmed")
+expect(neverConfirmed(finished(evidence(), ["outcomeUnknown": true])), "unknown_outcome_not_confirmed")
+expect(neverConfirmed(finished(evidence(), ["outcomeUnknown": 0])), "malformed_unknown_not_confirmed")
+expect(neverConfirmed(finished(evidence(), ["state": "failed"])), "failed_with_evidence_not_confirmed")
+expect(V3DirectProfileVerificationPolicy.requiresDeviceCheck(finished(evidence("unknown", certificate: "unknown")), operation: "install"), "unconfirmed_install_keeps_its_device_check")
+expect(!V3DirectProfileVerificationPolicy.requiresDeviceCheck(finished(evidence("unknown", certificate: "unknown")), operation: "installURL"), "unconfirmed_link_install_adds_no_hold")
+expect(confirmed(finished(evidence()), ["refreshApp"]), "renewed_app_confirmed")
+expect(V3DirectProfileVerificationPolicy.outcome(finished(evidence()), operation: "refreshApp") == .renewed, "renewed_app_outcome")
+expect(neverConfirmed(firstInstall, ["refreshApp"]) && neverConfirmed(finished(evidence("unchanged")), ["refreshApp"]), "same_expiration_is_no_renewal")
+expect(V3DirectProfileVerificationPolicy.outcome(finished(evidence("unchanged")), operation: "refreshApp") == .installedUnchanged, "unchanged_app_named")
+expect(V3DirectProfileVerificationPolicy.outcome(finished(nil), operation: "refreshApp") == .unconfirmed, "app_without_evidence_unconfirmed")
+expect(!V3DirectProfileVerificationPolicy.requiresDeviceCheck(finished(evidence("unknown", store: "unavailable")), operation: "refreshApp"), "unverified_app_adds_no_hold")
+expect(V3DirectProfileVerificationPolicy.requiresDeviceCheck(directLost, operation: "refreshApp"), "app_installation_without_an_answer_needs_a_check")
+expect(V3DirectProfileVerificationPolicy.blocksRetry(directLost, operation: "refreshApp"), "app_installation_without_an_answer_is_not_repeated")
+expect(!V3DirectProfileVerificationPolicy.blocksRetry(["state": "cancelled", "backendSettled": true], operation: "refreshApp"), "app_refresh_that_never_started_may_run_again")
+expect(!V3DirectProfileVerificationPolicy.blocksRetry(directBefore, operation: "refreshApp"), "app_refresh_before_dispatch_may_run_again")
+expect(V3DirectProfileVerificationPolicy.confirms(finished(evidence()), operation: "refresh") && neverConfirmed(finished(evidence()), ["delete"]), "other_operations_keep_their_rule")
+expect(V3DirectProfileVerificationPolicy.diagnostics(finished(evidence("unknown", certificate: "unknown"))) == "result_evidence=present acknowledged=yes profile_store=matched renewal=unknown certificate=unknown reason=none", "result_details_name_the_missing_part")
+expect(V3DirectProfileVerificationPolicy.diagnostics(finished(["version": 1, "note": "account@example.com"])) == "result_evidence=missing", "result_details_repeat_no_free_text")
+
 let ticket = V3RefreshUncertaintyTicket(runID: run, updatedAt: 1)
 let orphanTicket = V3RefreshUncertaintyTicket(runID: run, updatedAt: nil)
 let prior: [String: Any] = ["run_id":run,"state":"failed","updated_at":1.0]

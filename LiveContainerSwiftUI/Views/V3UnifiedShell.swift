@@ -8682,6 +8682,7 @@ struct V3RefreshAllButton: View {
             }
             .disabled(isBusy || isTerminal || !activeRun.isEmpty || status.presentation != nil || status.loading)
             .accessibilityValue(accessibilityValue)
+            .accessibilityHint("Starts one manual refresh and shows scheduler state through verified completion or failure.")
             if !uncertaintyNotice.isEmpty { V3LocalizedText(uncertaintyNotice).font(.footnote).foregroundColor(.orange) }
             if V3RefreshAllButtonPresentationPolicy.explainsConcurrentRun(
                 phase: attempt.phase, activeRunID: activeRun) {
@@ -8691,7 +8692,7 @@ struct V3RefreshAllButton: View {
             }
             if let steps, let stepState {
                 V3OperationStepList(steps: steps, state: stepState,
-                    note: steps.current == .connection && V3VPNApp.isInstalled
+                    note: steps.current == .network && V3VPNApp.isInstalled
                         ? "If LocalDevVPN is off, it opens by itself. Come back here when it is connected." : "")
             }
             if phase == "completed" || phase == "failed" {
@@ -8716,8 +8717,9 @@ struct V3RefreshAllButton: View {
                     }
                     if phase == "failed", let terminalFailure {
                         Text("What you can do").font(.caption.weight(.semibold)).padding(.top, 4)
-                        if let connectionProblem { V3ConnectionHelp(problem: connectionProblem, next: .tryAgain) }
-                        else { V3LocalizedText(terminalFailure.recommendedAction).font(.footnote) }
+                        if let connectionProblem {
+                            V3ConnectionHelp(problem: connectionProblem, next: mayRetry(terminalFailure) ? .tryAgain : .startAgain)
+                        } else { V3LocalizedText(terminalFailure.recommendedAction).font(.footnote) }
                         HStack {
                             if let connectionProblem {
                                 if let destination = connectionProblem.recoveryDestination {
@@ -8829,19 +8831,20 @@ struct V3RefreshAllButton: View {
             }
             if activeRun.isEmpty { status.reload(manual: false) }
         }
-        .accessibilityHint("Starts one manual refresh and shows scheduler state through verified completion or failure.")
     }
     private var isBusy: Bool { ["starting", "refreshing", "verifying"].contains(phase) }
     private var isTerminal: Bool { ["completed", "failed"].contains(phase) }
-    /// What the steps may claim; nil hides them when not every renewal is verified.
+    /// What the steps may claim; nil hides them when not every renewal is verified, or when nobody
+    /// watches the run any more.
     private var stepState: String? {
         if phase == "completed" { return attempt.counts?.isFullyVerified == true ? "completed" : nil }
+        if attempt.monitorExpired { return nil }
         return isBusy ? "working" : "stopped"
     }
     /// A prerequisite may be tried again when its steps are on the screen. Blocked stays blocked.
     private func mayRetry(_ terminalFailure: V3OperationFailureDetails) -> Bool {
         [.allowed, .unknown].contains(terminalFailure.retryDisposition) ||
-            (terminalFailure.retryDisposition == .prerequisite && connectionProblem != nil)
+            (terminalFailure.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)
     }
     private var buttonTitle: String {
         V3RefreshAllButtonPresentationPolicy.title(phase: attempt.phase, activeRunID: activeRun,
@@ -8968,7 +8971,9 @@ struct V3RefreshAllButton: View {
             .failure(correlationID: newRequestID) {
             attempt.failBeforeStart(message: failure.safeMessage)
             terminalFailure = V3OperationFailureDetails(failure)
-            message = failure.safeMessage
+            let problem = V3ConnectionProblem(failure, vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)
+            connectionProblem = problem
+            message = problem.map { $0.message + "\n" + failure.diagnosticLabel } ?? failure.safeMessage
             diagnostics = "schema=1\nrequest_id=\(newRequestID)\nrun_id=not_started\nstate=failed\n\(failure.technicalDetails)\nsafe_message=\(failure.safeMessage)"
             return
         }
@@ -8980,6 +8985,9 @@ struct V3RefreshAllButton: View {
     }
 
     private func monitorRun(requestID expectedRequest: String) async {
+        // A locked phone ends the run, also while another page covers this one.
+        V3ScreenAwake.hold()
+        defer { V3ScreenAwake.release() }
         let startDeadline = Date().addingTimeInterval(20)
         while !Task.isCancelled && Date() < startDeadline {
             if let record = runRecord(requestID: expectedRequest) {
@@ -9023,7 +9031,7 @@ struct V3RefreshAllButton: View {
     }
 
     private func renderAttempt(_ record: [String: Any]) {
-        steps?.advance(record: record)
+        steps?.advance(record: record, vpnConnected: V3VPNApp.isConnected)
         switch attempt.phase {
         case .starting:
             message = "Starting Refresh..."
@@ -9064,8 +9072,10 @@ struct V3RefreshAllButton: View {
         }
         terminalFailure = failure.map(V3OperationFailureDetails.init)
         if record == nil { steps = nil } // It never started.
-        if let failure { steps?.stop(at: failure) }
-        connectionProblem = failure.flatMap { V3ConnectionProblem($0, vpnAppInstalled: V3VPNApp.isInstalled) }
+        connectionProblem = failure.flatMap {
+            V3ConnectionProblem($0, vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)
+        }
+        if let failure { steps?.stop(at: failure, problem: connectionProblem) }
         if let connectionProblem, let failure { message = connectionProblem.message + "\n" + failure.diagnosticLabel }
         if let record, !runID.isEmpty,
            let currentRunDiagnostics = V3RefreshAllFailureDiagnostics.text(
@@ -9080,7 +9090,8 @@ struct V3RefreshAllButton: View {
             diagnostics += "\nrecovery_action=\(action)"
         }
         if let connectionProblem {
-            diagnostics += "\n" + connectionProblem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled)
+            diagnostics += "\n" + connectionProblem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled,
+                                                                vpnConnected: V3VPNApp.isConnected)
         }
     }
 
@@ -9112,7 +9123,9 @@ struct V3RefreshAllButton: View {
         case "ipa": status.beginInstallPicker()
         case "setup": status.setupPresented = true
         case "connection": status.connectionPresented = true
-        case "pairing": status.pairingPresented = true
+        case "pairing":
+            acknowledge() // Refresh All is free again as soon as the file is there.
+            status.pairingPresented = true
         default: break
         }
     }
@@ -12329,6 +12342,8 @@ struct V3OperationSheet: View {
     @State private var terminalBackendSettled: Bool?
     @State private var profileMutationObserved = false
     @State private var directRenewalOutcome: V3RefreshRenewalOutcome?
+    // V3_OPERATION_RESULT_V1: this device showed the result of the finished operation.
+    @State private var resultConfirmed = false
     @State private var deviceCheckConfirmedForCompletion = false
     @State private var operationPhase = V3OperationPhase.working
     @State private var prompt: [String: Any]?
@@ -12366,6 +12381,8 @@ struct V3OperationSheet: View {
     @State private var vpnTask: Task<Void, Never>?
     private var retryAllowed: Bool {
         guard request.operation != "legacyReplacement", !retryBlocked, !profileMutationObserved else { return false }
+        // A screen that was reconnected to an earlier operation does not know its target any more.
+        guard request.recoverySessionID == nil else { return false }
         // A readback is evidence about one session; it never authorizes a retry
         // while a reconciliation is still in flight.
         guard !reconciling else { return false }
@@ -12386,17 +12403,23 @@ struct V3OperationSheet: View {
         guard state == "failed", !isTransitioning else { return false }
         // A prerequisite may be tried again when its steps are on the screen. Blocked stays blocked.
         return [.allowed, .unknown].contains(failureContext.retryDisposition) ||
-            (failureContext.retryDisposition == .prerequisite && connectionProblem != nil)
+            (failureContext.retryDisposition == .prerequisite && connectionProblem?.canTryAgain == true)
     }
     /// What the steps may claim; nil hides them while the result is not known.
     private var stepState: String? {
         switch state {
         case "working", "awaitingPrompt", "cancelling": return "working"
-        case "completed": return completionAwaitingSettlement ? nil : "completed"
+        case "completed": return completionAwaitingSettlement || !resultConfirmed ? nil : "completed"
         case "failed", "cancelled":
             return connectingVPN ? "working" : needsDeviceConfirmation ? nil : "stopped"
         default: return nil
         }
+    }
+    /// Shown in place of "Completed" for as long as this device has not shown the result.
+    private var unconfirmedResult: String? {
+        let installs = V3DirectProfileVerificationPolicy.installs.contains(request.operation)
+        if let outcome = directRenewalOutcome, !outcome.isVerified { return installs ? "Result not confirmed" : outcome.title }
+        return installs && state == "completed" && !resultConfirmed ? "Result not confirmed" : nil
     }
     private var reconciliationSessionID: String? { uncertainSessionID ?? attempt.sessionID }
     private var showsReconciliationAction: Bool {
@@ -12449,8 +12472,8 @@ struct V3OperationSheet: View {
                     HStack {
                         Text("Status")
                         Spacer()
-                        if let outcome = directRenewalOutcome, !outcome.isVerified {
-                            V3LocalizedLabel(outcome.title, systemImage: "exclamationmark.circle")
+                        if let unconfirmedResult {
+                            V3LocalizedLabel(unconfirmedResult, systemImage: "exclamationmark.circle")
                                 .foregroundColor(.orange)
                         } else if state == "completed" {
                             Label("Completed", systemImage: "checkmark.circle.fill")
@@ -12504,8 +12527,9 @@ struct V3OperationSheet: View {
                     }
                     if !whatToDo.isEmpty {
                         Section("What you can do") {
-                            if let connectionProblem { V3ConnectionHelp(problem: connectionProblem, next: .tryAgain) }
-                            else { V3LocalizedText(whatToDo).font(.footnote) }
+                            if let connectionProblem {
+                                V3ConnectionHelp(problem: connectionProblem, next: retryAllowed ? .tryAgain : .startAgain)
+                            } else { V3LocalizedText(whatToDo).font(.footnote) }
                             if showsReconciliationAction {
                                 Button("Reconcile After Checking Device") {
                                     confirmUncertainRetirement = true
@@ -12812,7 +12836,7 @@ struct V3OperationSheet: View {
         message = problem.message + "\nNothing was changed on this device.\n" + failure.diagnosticLabel
         whatToDo = problem.steps.joined(separator: "\n")
         technicalDetails = failureContext.technicalDetails + " "
-            + problem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled)
+            + problem.diagnostics(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)
         recoveryDestination = problem.recoveryDestination
     }
     private func confirmUncertainOperationAfterDeviceCheck() {
@@ -12878,6 +12902,7 @@ struct V3OperationSheet: View {
                 break
             }
             retryBlocked = !V3OperationReconciliationPolicy.mayStartNewAttempt(readback)
+            steps = nil // The readback tells how it ended, not how far it got.
             status.reload()
             message = V3OperationReconciliationPolicy.recoveredTitle(readback) + "\nError ID: SS-CMD-D023"
             whatToDo = V3OperationReconciliationPolicy.explanation(readback)
@@ -12959,8 +12984,7 @@ struct V3OperationSheet: View {
         guard resolvesProvisionalUnknown ||
               attempt.accept(state: nextState, generation: generation, sessionID: sessionID) else { return }
         state = nextState
-        profileMutationObserved = profileMutationObserved || V3DirectProfileVerificationPolicy.blocksRetry(reply, operation: request.operation)
-        directRenewalOutcome = V3DirectProfileVerificationPolicy.outcome(reply, operation: request.operation) ?? directRenewalOutcome
+        noteEvidence(reply)
         if !["working", "awaitingPrompt", "cancelling", "reconciling"].contains(nextState) {
             status.installTerminal(attemptID: request.installAttemptID,
                 operationID: request.id, outcome: nextState)
@@ -12986,7 +13010,7 @@ struct V3OperationSheet: View {
             // Auto-dismissing here made successful fast operations look like
             // nothing happened.
             applyCompletionSettlement(reply, sessionID: sessionID)
-            recordRefresh("completed", "The operation completed. Reload the app list to confirm the result.")
+            recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)
             status.reload()
         case "cancelled":
             // Keep cancellation visible and distinguish the user's Cancel
@@ -13077,12 +13101,12 @@ struct V3OperationSheet: View {
             technicalDetails = failureContext.technicalDetails +
                 (outcomeUnknown ? " backend_settled=\(backendSettled == true ? "yes" : "no") outcome=unknown" : "")
             recoveryDestination = failureContext.currentFailure?.recoveryDestination
-            steps?.stop(at: failure)
-            if !retryBlocked, let problem = V3ConnectionProblem(failure, vpnAppInstalled: V3VPNApp.isInstalled) {
-                present(problem, for: failure)
-            }
+            let problem = retryBlocked ? nil : V3ConnectionProblem(failure,
+                vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected)
+            steps?.stop(at: failure, problem: problem)
+            if let problem { present(problem, for: failure) }
             if !outcomeUnknown { recordRefresh("failed", message) }
-            if !retryBlocked, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(
+            if retryAllowed, LiveContainerVPNInstallRecoveryPolicy.permitsRecovery(
                 failure: failure, requestOperation: request.operation, sessionID: sessionID,
                 backendSettled: backendSettled, outcomeUnknown: outcomeUnknown,
                 activationAlreadyAttempted: vpnActivationAttempted,
@@ -13094,9 +13118,16 @@ struct V3OperationSheet: View {
         default: break
         }
     }
-    private func applyCompletionSettlement(_ reply: [String: Any], sessionID: String) {
+    /// What a reply proves about this device. A confirmed result replaces an earlier doubt.
+    private func noteEvidence(_ reply: [String: Any]) {
         profileMutationObserved = profileMutationObserved || V3DirectProfileVerificationPolicy.blocksRetry(reply, operation: request.operation)
-        directRenewalOutcome = V3DirectProfileVerificationPolicy.outcome(reply, operation: request.operation) ?? directRenewalOutcome
+        let confirmed = V3DirectProfileVerificationPolicy.confirms(reply, operation: request.operation)
+        let outcome = V3DirectProfileVerificationPolicy.outcome(reply, operation: request.operation)
+        directRenewalOutcome = confirmed ? outcome : outcome ?? directRenewalOutcome
+        resultConfirmed = confirmed
+    }
+    private func applyCompletionSettlement(_ reply: [String: Any], sessionID: String) {
+        noteEvidence(reply)
         terminalBackendSettled = V3ServiceBridge.strictBool(reply["backendSettled"])
         let outcomeUnknown = V3OperationReplyFieldPolicy.outcomeUnknown(reply["outcomeUnknown"]) || V3DirectProfileVerificationPolicy.requiresDeviceCheck(reply, operation: request.operation)
         switch V3OperationCompletionPolicy.disposition(state: "completed",
@@ -13105,33 +13136,48 @@ struct V3OperationSheet: View {
             needsDeviceConfirmation = true
             uncertainSessionID = sessionID
             retryBlocked = true
+            let noAnswer = terminalBackendSettled == true && V3DirectProfileVerificationPolicy.installs.contains(request.operation)
             message = directRenewalOutcome?.message ?? (request.operation == "delete"
                 ? "The app was removed from the device, but SideStore is still waiting for the delete callback to settle."
+                : noAnswer ? V3RefreshRenewalOutcome.mutationUnconfirmed.message
                 : request.title + " completed, but SideStore has not confirmed that its backend session settled.")
             whatToDo = terminalBackendSettled == true
                 ? "The backend finished, but the installation result or renewed validity remains unconfirmed. Check device status, then reconcile this attempt before another action."
                 : "Keep this screen open while SideStore finishes cleanup. If it remains here, check the device, then use Reconcile After Checking Device before starting another mutation."
-            technicalDetails = terminalBackendSettled == true
-                ? "backend_settled=yes outcome=renewal_unconfirmed"
-                : "backend_settled=no outcome=completion_pending_callback"
+            technicalDetails = (terminalBackendSettled == true
+                ? "backend_settled=yes outcome=renewal_unconfirmed "
+                : "backend_settled=no outcome=completion_pending_callback ") + V3DirectProfileVerificationPolicy.diagnostics(reply)
             recoveryDestination = nil
         case .completed:
             needsDeviceConfirmation = false
             uncertainSessionID = nil
             deviceCheckConfirmedForCompletion = false
             retryBlocked = profileMutationObserved
-            if directRenewalOutcome == nil, ["install", "installURL", "installSharedIPA"].contains(request.operation) {
-                message = "The app was installed."
-                whatToDo = "You can open it from the Home Screen. Renew it with Refresh All before it expires."
-            } else {
-                message = directRenewalOutcome?.message ?? (request.title + " completed successfully.")
-                whatToDo = "Reload app status to confirm the installed app and signing state."
-            }
-            technicalDetails = ""
+            showFinishedText()
+            technicalDetails = unconfirmedResult == nil ? "" : V3DirectProfileVerificationPolicy.diagnostics(reply)
             recoveryDestination = nil
             failureContext.reset()
         case .notCompleted:
             break
+        }
+    }
+    /// V3_OPERATION_RESULT_V1: a confirmed result in plain words, any other one as not confirmed.
+    private func showFinishedText() {
+        whatToDo = "Reload app status to confirm the installed app and signing state."
+        message = directRenewalOutcome?.message ?? (request.title + " completed successfully.")
+        switch request.operation {
+        case "install", "installURL", "installSharedIPA", "update":
+            guard resultConfirmed else {
+                message = "The installation finished, but SideStore could not confirm the app's signature and expiration date."
+                whatToDo = "Open the app from the Home Screen. If it does not open, install it again."
+                return
+            }
+            message = request.operation == "update" ? "The app was updated." : "The app was installed."
+            whatToDo = "You can open it from the Home Screen. Renew it with Refresh All before it expires."
+        case "refreshApp" where resultConfirmed:
+            message = "The app was renewed, and this device has its new expiration date."
+            whatToDo = ""
+        default: break
         }
     }
     private func answerPrompt(id: String, answer: [String: String]) async {
@@ -13287,8 +13333,7 @@ struct V3OperationSheet: View {
                     let reply = try await V3ServiceBridge.shared.request(operation: "opCancel", target: oldSession)
                     guard attempt.transitionInFlight, attempt.generation == transitionGeneration,
                           reply["session"] as? String == oldSession else { return }
-                    profileMutationObserved = profileMutationObserved || V3DirectProfileVerificationPolicy.blocksRetry(reply, operation: request.operation)
-                    directRenewalOutcome = V3DirectProfileVerificationPolicy.outcome(reply, operation: request.operation) ?? directRenewalOutcome
+                    noteEvidence(reply)
                     let disposition = V3OperationRetrySafetyPolicy.disposition(
                         state: reply["state"] as? String,
                         backendSettled: V3ServiceBridge.strictBool(reply["backendSettled"])
@@ -13304,9 +13349,8 @@ struct V3OperationSheet: View {
                         state = "completed"
                         progress = 1
                         hasProgress = true
-                        message = request.title + " completed successfully."
-                        whatToDo = "Reload app status to confirm the installed app and signing state."
-                        technicalDetails = ""
+                        showFinishedText()
+                        technicalDetails = unconfirmedResult == nil ? "" : V3DirectProfileVerificationPolicy.diagnostics(reply)
                         failureContext.reset()
                         status.installTerminal(attemptID: request.installAttemptID,
                             operationID: request.id, outcome: "completed")
@@ -13489,12 +13533,14 @@ struct V3OperationSheet: View {
                     }
                     if reply["state"] as? String == "completed" {
                         confirmedOutcome = "completed"
-                        state = "completed"
-                        progress = 1
-                        hasProgress = true
-                        message = request.title + " completed successfully."
-                        whatToDo = "Reload app status to confirm the installed app and signing state."
-                        recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)
+                        if state != "completed" { // Otherwise this result is shown and recorded already.
+                            noteEvidence(reply)
+                            state = "completed"
+                            progress = 1
+                            hasProgress = true
+                            showFinishedText()
+                            recordRefresh(directRenewalOutcome?.rawValue ?? "completed", message)
+                        }
                     } else if reply["state"] as? String == "failed" {
                         confirmedOutcome = "failed"
                     }
@@ -17234,9 +17280,11 @@ struct V3TextRow: View {
 }
 
 struct V3ConnectionView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var store = V3SettingsStore()
     @State private var port = ""
     var body: some View {
+        let _ = scenePhase // Looks for the VPN app again after a visit to the App Store.
         List {
             if !store.message.isEmpty {
                 Section { V3LocalizedText(store.message).font(.footnote).foregroundColor(.red) }
@@ -19371,6 +19419,10 @@ struct V3SetupAssistantView: View {
                     } label: {
                         Label("Open LocalDevVPN", systemImage: "arrow.up.forward.app")
                     }
+                    V3ConnectionLinks(links: [.guide])
+                } else if V3VPNApp.isConnected {
+                    V3LocalizedText("Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.")
+                        .font(.footnote)
                     V3ConnectionLinks(links: [.guide])
                 } else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }
             }

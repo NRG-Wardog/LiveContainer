@@ -1,10 +1,38 @@
 import SwiftUI
 import UIKit
+import Darwin
 
 @MainActor
 enum V3VPNApp {
     /// Needs the localdevvpn entry in LSApplicationQueriesSchemes; without it iOS always says no.
     static var isInstalled: Bool { URL(string: "localdevvpn://").map { UIApplication.shared.canOpenURL($0) } ?? false }
+
+    /// Any VPN app, on right now.
+    static var isConnected: Bool {
+        var first: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&first) == 0 else { return false }
+        defer { freeifaddrs(first) }
+        var current = first
+        while let entry = current {
+            if let address = entry.pointee.ifa_addr,
+               V3VPNTunnel.isVPN(interface: String(cString: entry.pointee.ifa_name),
+                                 isUp: entry.pointee.ifa_flags & UInt32(IFF_UP) != 0,
+                                 family: Int32(address.pointee.sa_family)) { return true }
+            current = entry.pointee.ifa_next
+        }
+        return false
+    }
+}
+
+/// Keeps the screen on for every notice and run that asks for it.
+@MainActor
+enum V3ScreenAwake {
+    private static var awake = V3KeepAwake()
+    static func hold() {
+        let app = UIApplication.shared
+        app.isIdleTimerDisabled = awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)
+    }
+    static func release() { UIApplication.shared.isIdleTimerDisabled = awake.disappeared() }
 }
 
 // V3_CONNECTION_GUIDE_V1: what to do about a connection problem, in order, with its links.
@@ -12,7 +40,7 @@ struct V3ConnectionHelp: View {
     let problem: V3ConnectionProblem
     let next: V3ConnectionNextStep
     var body: some View {
-        let steps = problem.steps + [next.rawValue]
+        let steps = problem.steps(then: next)
         ForEach(steps.indices, id: \.self) { index in
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: "\(index + 1).").foregroundColor(.secondary)
@@ -93,7 +121,6 @@ struct V3StepRow: View {
 
 // Shown only while something runs that a locked phone would end, so the screen stays on.
 struct V3KeepOpenNotice: View {
-    @MainActor private static var awake = V3KeepAwake()
     let text: String
     @State private var counted = false
     var body: some View {
@@ -101,13 +128,12 @@ struct V3KeepOpenNotice: View {
             .onAppear {
                 guard !counted else { return }
                 counted = true
-                let app = UIApplication.shared
-                app.isIdleTimerDisabled = Self.awake.appeared(idleTimerDisabled: app.isIdleTimerDisabled)
+                V3ScreenAwake.hold()
             }
             .onDisappear {
                 guard counted else { return }
                 counted = false
-                UIApplication.shared.isIdleTimerDisabled = Self.awake.disappeared()
+                V3ScreenAwake.release()
             }
     }
 }

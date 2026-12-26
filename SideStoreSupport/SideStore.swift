@@ -886,11 +886,35 @@ public enum V3RefreshEvidencePolicy {
 }
 
 public enum V3DirectProfileVerificationPolicy {
+    /// A first install has no earlier expiration to compare with, so its profile and certificate decide.
+    public static let installs: Set<String> = ["install", "installURL", "installSharedIPA", "update"]
+
     public static func applies(_ operation: String) -> Bool {
-        ["refresh", "resign", "install", "update", "reinstall", "activate", "restore", "legacyReplacement"].contains(operation)
+        ["refresh", "refreshApp", "resign", "install", "update", "reinstall", "activate", "restore", "legacyReplacement"].contains(operation)
+    }
+    // V3_OPERATION_RESULT_V1: the operation finished, and this device showed its result. Finished
+    // without that evidence is "not confirmed", never a success.
+    public static func confirms(_ reply: [String: Any], operation: String) -> Bool {
+        guard reply["state"] as? String == "completed",
+              let evidence = V3RefreshProfileEvidence(reply["verification"]) else { return false }
+        if let unknown = reply["outcomeUnknown"] {
+            guard let flag = unknown as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID(),
+                  !flag.boolValue else { return false }
+        }
+        guard installs.contains(operation) else { return applies(operation) && evidence.isRenewed }
+        return evidence.installAcknowledged && evidence.profileStore == "matched" &&
+            evidence.certificate == "valid" && evidence.renewal != "shortened"
+    }
+    /// For the technical details: what the evidence of this result says, in fixed words.
+    public static func diagnostics(_ reply: [String: Any]) -> String {
+        guard let evidence = V3RefreshProfileEvidence(reply["verification"]) else { return "result_evidence=missing" }
+        return "result_evidence=present acknowledged=\(evidence.installAcknowledged ? "yes" : "no")" +
+            " profile_store=\(evidence.profileStore) renewal=\(evidence.renewal)" +
+            " certificate=\(evidence.certificate) reason=\(evidence.reason ?? "none")"
     }
     public static func outcome(_ reply: [String: Any], operation: String) -> V3RefreshRenewalOutcome? {
         guard applies(operation) else { return nil }
+        if installs.contains(operation), confirms(reply, operation: operation) { return nil }
         guard let evidence = V3RefreshProfileEvidence(reply["verification"]) else {
             return reply["state"] as? String == "completed" || reply["verification"] != nil ? .unconfirmed : nil
         }
@@ -905,6 +929,8 @@ public enum V3DirectProfileVerificationPolicy {
         guard applies(operation) else { return false }
         if let evidence = V3RefreshProfileEvidence(reply["verification"]) { return evidence.mutationDispatched }
         if reply["verification"] != nil { return true }
+        // The service sends evidence as soon as the refresh of one app has started.
+        if operation == "refreshApp" { return false }
         guard ["failed", "cancelled", "completed"].contains(reply["state"] as? String ?? "") else { return false }
         if let wire = reply["failure"] as? [String: Any], let session = reply["session"] as? String,
            let failure = CombinedFailure.decode(wire, expectedID: session) {
@@ -923,6 +949,8 @@ public enum V3DirectProfileVerificationPolicy {
         if let unknown = reply["outcomeUnknown"] as? NSNumber,
            CFGetTypeID(unknown) == CFBooleanGetTypeID(), unknown.boolValue { return true }
         guard let outcome = outcome(reply, operation: operation) else { return false }
+        // Refreshing one app again is safe; only an installation without an answer needs the check first.
+        if operation == "refreshApp" { return outcome == .mutationUnconfirmed }
         return !outcome.isVerified && outcome != .installedUnchanged
     }
 }

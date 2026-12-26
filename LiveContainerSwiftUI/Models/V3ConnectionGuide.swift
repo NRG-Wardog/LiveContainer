@@ -1,4 +1,5 @@
 import Foundation
+import SideStoreSupport
 
 // V3_CONNECTION_GUIDE_V1: what to tell a person when installing or refreshing cannot reach this
 // device: the problem in plain words, what to do in order, and the links for it. It reads a
@@ -6,24 +7,36 @@ import Foundation
 enum V3ConnectionProblem: String, CaseIterable {
     case wifi, vpnAppMissing, vpnOff, vpnSettings, pairingMissing, pairingRejected, notReady
 
-    /// nil when the connection is not the reason, or when another attempt is ruled out because
-    /// something on the device may already have changed. The failure then keeps its own message.
-    init?(_ failure: CombinedFailure, vpnAppInstalled: Bool) {
-        guard V3OperationFailureDetails(failure).retryDisposition != .blocked else { return nil }
+    /// nil when the connection is not the reason, or when something on the device may already have
+    /// changed. The failure then keeps its own message.
+    init?(_ failure: CombinedFailure, vpnAppInstalled: Bool, vpnConnected: Bool) {
+        let details = V3OperationFailureDetails(failure)
+        let beforeTheFirstStep = failure.sourceStep == .refreshReadiness
+        guard !details.requiresReconciliation else { return nil }
+        // A pairing file is replaced, not tried again, so these two arrive as "not retryable".
+        switch failure.safeCause {
+        case .pairingRequired: self = .pairingMissing; return
+        case .invalidPairingFile where beforeTheFirstStep: self = .pairingRejected; return
+        default: break
+        }
+        guard details.retryDisposition != .blocked else { return nil }
         let notConnected: Self = vpnAppInstalled ? .vpnOff : .vpnAppMissing
+        // iOS keeps tunnels of its own, and the service cannot tell them from a VPN. Only a VPN
+        // that is connected can have the wrong settings.
+        let notWorking: Self = vpnConnected ? .vpnSettings : notConnected
         switch failure.safeCause {
         case .wifiUnavailable: self = .wifi; return
-        case .localDevVPNUnavailable: self = notConnected; return
+        case .localDevVPNUnavailable where !vpnConnected: self = notConnected; return
         case nil: break
         default: return nil
         }
-        guard failure.sourceStep == .refreshReadiness else { return nil }
+        guard beforeTheFirstStep else { return nil }
         switch failure.signingContext["refresh_failure_kind"] {
         case "noConnection": self = .wifi
         case "noVPN": self = notConnected
-        case "invalidVPN": self = .vpnSettings
+        case "invalidVPN": self = notWorking
         case "noDevice": self = failure.signingContext["refresh_readiness_reason"] == "peerAddressUnavailable"
-            ? .vpnSettings : .notReady
+            ? notWorking : .notReady
         case "pairingNotComplete": self = .pairingMissing
         case "invalidPairingFile": self = .pairingRejected
         case "minimuxerNotStarted", "notReachable", "timedOut": self = .notReady
@@ -49,7 +62,7 @@ enum V3ConnectionProblem: String, CaseIterable {
         case .vpnAppMissing: return "VPN app needed"
         case .vpnOff: return "LocalDevVPN is off"
         case .vpnSettings: return "The VPN is on, but it does not work"
-        case .pairingMissing: return "Pairing file missing"
+        case .pairingMissing: return "Pairing file not loaded"
         case .pairingRejected: return "Pairing file not accepted"
         case .notReady: return "SideStore is not ready"
         }
@@ -61,7 +74,7 @@ enum V3ConnectionProblem: String, CaseIterable {
         case .vpnAppMissing: return "SideStore reaches this device through a small VPN app, LocalDevVPN. It is not installed, and no other VPN is connected."
         case .vpnOff: return "SideStore reaches this device through LocalDevVPN, and it is not connected."
         case .vpnSettings: return "SideStore cannot reach this device through the VPN. Most likely the VPN settings are wrong, or a different VPN is on."
-        case .pairingMissing: return "SideStore needs the pairing file of this device, and none is loaded."
+        case .pairingMissing: return "SideStore needs the pairing file of this device, and none is loaded. It may be missing or damaged."
         case .pairingRejected: return "SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device."
         case .notReady: return "SideStore could not start its connection to this device."
         }
@@ -71,19 +84,36 @@ enum V3ConnectionProblem: String, CaseIterable {
         switch self {
         case .wifi: return ["Connect this device to Wi-Fi."]
         case .vpnAppMissing: return [
+            "Already set up WireGuard for this? Open it and turn on its tunnel.",
             "Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.",
             "If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on."]
         case .vpnOff: return ["Open LocalDevVPN and tap Connect."]
         case .vpnSettings: return [
             "Turn off every other VPN.",
-            "Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now."]
+            "Compare the VPN settings with the guide on GitHub, above all the two addresses."]
         case .pairingMissing: return ["Tap Open Pairing File and add the file."]
         case .pairingRejected: return ["Tap Open Pairing File and replace the file."]
         case .notReady: return [
-            "Close this app completely and open it again.",
+            "Close this app completely, open it and start the install or refresh again.",
             "If this happens again, compare your setup with the guide on GitHub."]
         }
     }
+
+    /// The steps and how to go on after them. The pairing file has its own page, so the way there
+    /// leaves this screen; and a closed app has nothing to come back to.
+    func steps(then next: V3ConnectionNextStep) -> [String] {
+        switch self {
+        case .notReady: return steps
+        case .pairingMissing, .pairingRejected: return steps + [V3ConnectionNextStep.startAgain.rawValue]
+        default: return steps + [next.rawValue]
+        }
+    }
+
+    /// False when the steps lead away from the screen that shows them.
+    var canTryAgain: Bool { recoveryDestination == nil }
+
+    /// Wi-Fi and the VPN are there; the way from there to this device is not.
+    var isBeyondTheVPN: Bool { ![.wifi, .vpnAppMissing, .vpnOff].contains(self) }
 
     func links(vpnAppInstalled: Bool) -> [V3ConnectionLink] {
         switch self {
@@ -98,14 +128,24 @@ enum V3ConnectionProblem: String, CaseIterable {
     var recoveryDestination: String? { self == .pairingMissing || self == .pairingRejected ? "pairing" : nil }
 
     /// For the technical details only.
-    func diagnostics(vpnAppInstalled: Bool) -> String {
+    func diagnostics(vpnAppInstalled: Bool, vpnConnected: Bool) -> String {
         "connection_problem=\(rawValue) localdevvpn_installed=\(vpnAppInstalled ? "yes" : "no")"
+            + " vpn_connected=\(vpnConnected ? "yes" : "no")"
+    }
+}
+
+/// A VPN that can reach this device has an IPv4 address. The tunnels iOS keeps for itself do not.
+/// This says that a VPN is on, not whose it is or that its settings are right.
+enum V3VPNTunnel {
+    static func isVPN(interface: String, isUp: Bool, family: Int32) -> Bool {
+        interface.hasPrefix("utun") && isUp && family == AF_INET
     }
 }
 
 /// How the person continues after the steps; every screen has its own way.
 enum V3ConnectionNextStep: String, CaseIterable {
     case tryAgain = "Come back here and tap Try Again."
+    case startAgain = "Start the install or refresh again."
     case checksItself = "Come back here. This page checks again by itself."
 }
 
@@ -141,7 +181,7 @@ enum V3ConnectionLink: String, CaseIterable {
     }
 }
 
-/// Keeps the screen on while a notice asks for it. The last notice to go puts the setting back.
+/// Keeps the screen on while anything asks for it. The last one to go puts the setting back.
 struct V3KeepAwake {
     private var notices = 0, before = false
 
@@ -161,37 +201,44 @@ struct V3KeepAwake {
 // repeats what the service reported and never turns a start or a handoff into a success.
 struct V3OperationSteps: Equatable {
     enum Step: String {
-        case connection, app, signingFiles, signature, install, renewal, apps, expiration
+        case connection, app, download, preparation, signingFiles, signature, install, renewal, network, apps, expiration
         var title: String {
             switch self {
             case .connection: return "Check Wi-Fi and the VPN"
             case .app: return "Get the app"
+            case .download: return "Download the app"
+            case .preparation: return "Prepare the app"
             case .signingFiles: return "Get the signing files from Apple"
             case .signature: return "Sign the app"
             case .install: return "Install the app on this device"
             case .renewal: return "Renew the app on this device"
-            case .apps: return "Renew the apps"
+            case .network: return "Find Wi-Fi and the VPN"
+            case .apps: return "Connect to this device and renew the apps"
             case .expiration: return "Check the new expiration dates"
             }
         }
     }
     let steps: [Step]
-    private(set) var current = Step.connection
+    private(set) var current: Step
 
     init?(operation: String) {
         switch operation {
-        case "install", "installURL", "installSharedIPA", "update":
+        case "install", "installSharedIPA", "update":
             steps = [.connection, .app, .signingFiles, .signature, .install]
+        // The app is downloaded from its link before the connection is checked.
+        case "installURL": steps = [.download, .connection, .preparation, .signingFiles, .signature, .install]
         case "refreshApp": steps = [.connection, .signingFiles, .renewal]
-        case "refreshAll": steps = [.connection, .apps, .expiration]
+        case "refreshAll": steps = [.network, .apps, .expiration]
         default: return nil
         }
+        current = steps[0]
     }
 
     /// Phases that belong to more than one step move nothing.
     mutating func advance(to phase: V3OperationPhase) {
         switch phase {
-        case .preparing, .preparingIPA, .downloadingIPA: move(to: .app)
+        case .downloadingIPA: move(to: .app)
+        case .preparing, .preparingIPA: move(to: .app); move(to: .preparation)
         case .preparingSigning, .fetchingProvisioningProfile: move(to: .signingFiles)
         case .signing: move(to: .signature)
         case .transferringToDevice, .installing: move(to: .install)
@@ -200,16 +247,22 @@ struct V3OperationSteps: Equatable {
         }
     }
 
-    /// The run record of Refresh All.
-    mutating func advance(record: [String: Any]) {
-        if ["passed", "deferred_to_owned_probe"].contains(record["network_preflight"] as? String ?? "") { move(to: .apps) }
+    /// The run record of Refresh All. Its own look at the network passes with the tunnels of iOS too,
+    /// so finding the VPN also needs a connected one.
+    mutating func advance(record: [String: Any], vpnConnected: Bool) {
+        if vpnConnected, ["passed", "deferred_to_owned_probe"].contains(record["network_preflight"] as? String ?? "") { move(to: .apps) }
         if record["state"] as? String == "verifying" { move(to: .expiration) }
     }
 
     /// A short step can fail between two status checks, so the failure's own place counts too.
-    mutating func stop(at failure: CombinedFailure) {
+    mutating func stop(at failure: CombinedFailure, problem: V3ConnectionProblem?) {
+        if steps.contains(.network), let problem {
+            current = problem.isBeyondTheVPN ? .apps : .network
+            return
+        }
         switch failure.sourceStep {
-        case .refreshReadiness: current = .connection // Checked again before the first app is touched.
+        // Checked again before the first app is touched.
+        case .refreshReadiness: if steps.contains(.connection) { current = .connection }
         case .fetchTeams, .fetchCertificate, .activateCertificate, .registerDevice, .provisioningProfileFetch,
              .certificateValidation, .certificateSelection, .appIDLookup, .appIDRegistration,
              .appIDCapabilitiesUpdate, .appGroupLookup, .appGroupRegistration, .appGroupAssignment,

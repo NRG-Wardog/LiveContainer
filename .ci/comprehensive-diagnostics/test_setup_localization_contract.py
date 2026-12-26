@@ -53,6 +53,8 @@ LOCAL_VPN_SETUP_KEYS = {
     'On Demand',
     "LocalDevVPN installs its On Demand rule with the tunnel configuration. After one connection, confirm On Demand is on in iOS Settings > VPN & Device Management. The rule matches LocalDevVPN's Tunnel IP and Device IP, so SideStore's peer override must use the same Device IP. LiveContainer cannot read or change these provider-owned settings.",
     'Open LocalDevVPN',
+    # Shown to people who use another VPN app.
+    'Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.',
 }
 
 def project_reviewed_live_language_display(source, baseline):
@@ -203,8 +205,13 @@ def check(root, baseline, output):
         for token in ['Section("LocalDevVPN")', 'Label("Auto Connect"', 'Label("On Demand"',
                       'openLocalVPN(enable: false)', 'Label("Open LocalDevVPN"',
                       # Its settings are shown only while the app is there; otherwise, how to get one.
-                      'if V3VPNApp.isInstalled {', 'V3ConnectionLinks(links: [.guide])',
-                      '} else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }']:
+                      'if V3VPNApp.isInstalled {', '''                    V3ConnectionLinks(links: [.guide])
+                } else if V3VPNApp.isConnected {
+                    V3LocalizedText("Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.")
+                        .font(.footnote)
+                    V3ConnectionLinks(links: [.guide])
+                } else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }
+''']:
             assert removed.count(token) == 1, token
         source = source[:start] + source[stop:]
         replace_once(g.block(source, 'private func openLocalVPN'),
@@ -620,32 +627,39 @@ def check(root, baseline, output):
     # steps of the operation. All of it goes through the prose lookup.
     connection_guide_keys = {
         'No Wi-Fi', 'VPN app needed', 'LocalDevVPN is off', 'The VPN is on, but it does not work',
-        'Pairing file missing', 'Pairing file not accepted', 'SideStore is not ready',
+        'Pairing file not loaded', 'Pairing file not accepted', 'SideStore is not ready',
         'This device is not connected to Wi-Fi. Installing and refreshing apps does not work over mobile data.',
         'SideStore reaches this device through a small VPN app, LocalDevVPN. It is not installed, and no other VPN is connected.',
         'SideStore reaches this device through LocalDevVPN, and it is not connected.',
         'SideStore cannot reach this device through the VPN. Most likely the VPN settings are wrong, or a different VPN is on.',
-        'SideStore needs the pairing file of this device, and none is loaded.',
+        'SideStore needs the pairing file of this device, and none is loaded. It may be missing or damaged.',
         'SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device.',
         'SideStore could not start its connection to this device.',
         'Connect this device to Wi-Fi.',
+        'Already set up WireGuard for this? Open it and turn on its tunnel.',
         'Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.',
         'If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on.',
         'Open LocalDevVPN and tap Connect.',
         'Turn off every other VPN.',
-        'Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now.',
+        'Compare the VPN settings with the guide on GitHub, above all the two addresses.',
         'Tap Open Pairing File and add the file.', 'Tap Open Pairing File and replace the file.',
-        'Close this app completely and open it again.',
+        'Close this app completely, open it and start the install or refresh again.',
         'If this happens again, compare your setup with the guide on GitHub.',
-        'Come back here and tap Try Again.', 'Come back here. This page checks again by itself.',
+        'Come back here and tap Try Again.', 'Start the install or refresh again.',
+        'Come back here. This page checks again by itself.',
+        'Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.',
         'Open the Guide on GitHub', 'Get WireGuard on the App Store', 'Open LocalDevVPN',
         'Check Wi-Fi and the VPN', 'Get the app', 'Get the signing files from Apple', 'Sign the app',
-        'Install the app on this device', 'Renew the app on this device', 'Renew the apps',
+        'Download the app', 'Prepare the app', 'Find Wi-Fi and the VPN',
+        'Install the app on this device', 'Renew the app on this device', 'Connect to this device and renew the apps',
         'Check the new expiration dates',
         'Keep the app open until this is finished.',
         'If LocalDevVPN is off, it opens by itself. Come back here when it is connected.',
-        'Nothing was changed on this device.', 'Try Again', 'Install App', 'The app was installed.',
+        'Nothing was changed on this device.', 'Try Again', 'Install App', 'The app was installed.', 'The app was updated.',
         'You can open it from the Home Screen. Renew it with Refresh All before it expires.',
+        'The app was renewed, and this device has its new expiration date.', 'Result not confirmed',
+        "The installation finished, but SideStore could not confirm the app's signature and expiration date.",
+        'Open the app from the Home Screen. If it does not open, install it again.',
     }
     guide_model = (root / 'LiveContainerSwiftUI/Models/V3ConnectionGuide.swift').read_text(encoding='utf-8')
     problem = g.block(guide_model, 'enum V3ConnectionProblem: String, CaseIterable {')
@@ -658,13 +672,19 @@ def check(root, baseline, output):
     actual_guide_keys.update(re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', guide_views))
     sheet = g.block(s['ui'], 'struct V3OperationSheet: View {')
     refresh_button = g.block(s['ui'], 'struct V3RefreshAllButton: View {')
-    actual_guide_keys.update(re.findall(r'note: steps\.current == \.connection && V3VPNApp\.isInstalled\s+\? "([^"]+)" : ""\)', refresh_button))
+    actual_guide_keys.update(re.findall(r'note: steps\.current == \.network && V3VPNApp\.isInstalled\s+\? "([^"]+)" : ""\)', refresh_button))
     actual_guide_keys.update(re.findall(r'message = problem\.message \+ "\\n([^"\\]+)\\n" \+ failure\.diagnosticLabel', sheet))
     actual_guide_keys.update(re.findall(r'connectionProblem != nil \? "([^"]+)"', sheet + refresh_button))
     actual_guide_keys.update(re.findall(r'title: "([^"]+)"', g.block(s['ui'], 'func stagePickerIPA(')))
-    installed = re.search(r'if directRenewalOutcome == nil, \["install", "installURL", "installSharedIPA"\]\.contains\(request\.operation\) \{'
-                          r'\s+message = "([^"]+)"\s+whatToDo = "([^"]+)"\s+\} else \{', sheet)
-    actual_guide_keys.update(installed.groups())
+    # What a finished operation may say. The general advice before the switch is older than this guide.
+    finished = g.block(sheet, 'private func showFinishedText() {')
+    finished = finished[finished.index('switch request.operation {'):]
+    actual_guide_keys.update(re.findall(r'(?:message|whatToDo) = "([^"\\]+)"', finished))
+    actual_guide_keys.update(re.findall(r'"(The app was \w+\.)"', finished))
+    actual_guide_keys.update(re.findall(r'\? "([^"]+)" : outcome\.title', g.block(sheet, 'private var unconfirmedResult: String? {')))
+    setup = g.block(s['ui'], 'struct V3SetupAssistantView: View {')
+    actual_guide_keys.update(re.findall(r'\} else if V3VPNApp\.isConnected \{\s+V3LocalizedText\("([^"]+)"\)', setup))
+    assert 'V3LocalizedLabel(unconfirmedResult, systemImage: "exclamationmark.circle")' in sheet
     assert actual_guide_keys == connection_guide_keys, actual_guide_keys ^ connection_guide_keys
     for shown in ('V3LocalizedText(steps[index])', 'V3LocalizedLabel(link.title, systemImage: link.icon)',
                   'V3StepRow(title: step.title, mark: steps.mark(step, state: state))', 'else { V3LocalizedText(note) }'):
