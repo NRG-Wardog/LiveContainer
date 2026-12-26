@@ -109055,37 +109055,37 @@
         }
       }
     },
-    "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.": {
+    "Already set up WireGuard for this? Open it and turn on its tunnel.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself."
+            "value": "Already set up WireGuard for this? Open it and turn on its tunnel."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כבר הגדרת את WireGuard לצורך זה? יש לפתוח אותו ולהפעיל את המנהרה שלו. המדריך ב-GitHub מסביר איך לגרום לה להידלק מעצמה."
+            "value": "כבר הגדרת את WireGuard לצורך זה? יש לפתוח אותו ולהפעיל את המנהרה שלו."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已经为此设置过 WireGuard？打开它并开启其中的隧道。GitHub 上的指南说明了如何让它自动开启。"
+            "value": "已经为此设置过 WireGuard？打开它并开启其中的隧道。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已經為此設定過 WireGuard？開啟它並啟用其中的通道。GitHub 上的指南說明如何讓它自動開啟。"
+            "value": "已經為此設定過 WireGuard？開啟它並啟用其中的通道。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже настроили для этого WireGuard? Откройте его и включите туннель. Руководство на GitHub объясняет, как сделать, чтобы он включался сам."
+            "value": "Уже настроили для этого WireGuard? Откройте его и включите туннель."
           }
         }
       }
@@ -109471,6 +109471,111 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вернитесь сюда. Когда VPN включится, всё продолжится само."
+          }
+        }
+      }
+    },
+    "Let WireGuard turn on by itself": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let WireGuard turn on by itself"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלה אוטומטית של WireGuard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让 WireGuard 自动开启"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓 WireGuard 自動開啟"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматическое включение WireGuard"
+          }
+        }
+      }
+    },
+    "In WireGuard, open the tunnel, tap Edit, turn on Wi-Fi under On-Demand Activation, and save. The tunnel is then on whenever this device uses Wi-Fi, so you do not have to open WireGuard before an install or refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In WireGuard, open the tunnel, tap Edit, turn on Wi-Fi under On-Demand Activation, and save. The tunnel is then on whenever this device uses Wi-Fi, so you do not have to open WireGuard before an install or refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב-WireGuard יש לפתוח את המנהרה, להקיש על Edit, להפעיל את Wi-Fi תחת On-Demand Activation ולשמור. מאותו רגע המנהרה פועלת בכל פעם שהמכשיר מחובר ל-Wi-Fi, ואין צורך לפתוח את WireGuard לפני התקנה או רענון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 WireGuard 中打开该隧道，轻点“编辑”，在“按需启动”下开启 Wi-Fi，然后保存。之后，只要此设备使用 Wi-Fi，隧道就会开启，安装或刷新前无需再打开 WireGuard。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 WireGuard 中打開該通道，點一下「編輯（Edit）」，在 On-Demand Activation 下開啟 Wi-Fi，然後儲存。之後，只要此裝置使用 Wi-Fi，通道就會開啟，安裝或重新整理前不必再打開 WireGuard。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В WireGuard откройте туннель, нажмите кнопку правки (Edit), в разделе «Автоподключение» включите Wi-Fi и сохраните. После этого туннель включён всегда, когда устройство подключено к Wi-Fi, и открывать WireGuard перед установкой или обновлением подписи не нужно."
+          }
+        }
+      }
+    },
+    "After changing WireGuard EMP, close this app completely and open it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After changing WireGuard EMP, close this app completely and open it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לאחר שינוי של WireGuard EMP יש לסגור את האפליקציה הזו לגמרי ולפתוח אותה שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改 WireGuard EMP 后，请完全关闭此应用，然后重新打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更 WireGuard EMP 後，請完全關閉此 App，然後重新開啟。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После изменения WireGuard EMP полностью закройте это приложение и откройте его снова."
           }
         }
       }

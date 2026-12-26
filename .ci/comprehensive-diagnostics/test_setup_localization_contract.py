@@ -128,6 +128,10 @@ def check(root, baseline, output):
         replace_once('        .onReceive(NotificationCenter.default.publisher(for: Notification.Name(LiveContainerAutoRefreshScheduler.runStateChangedNotification))) { _ in\n            setup.refreshConnectionEvidence()\n        }\n', '')
         replace_once('if ["actionRequired", "detected", "failed"].contains(setup.tunnel.state), V3VPNApp.isInstalled {',
                      'if setup.tunnel.state == "actionRequired" {')
+        # Without LocalDevVPN on the device, two texts do not tell people to enable it.
+        vpn = '(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected),\n'
+        replace_once('state: setup.tunnel.forAnyVPN' + vpn + ' ' * 25 + 'destination: nil)', 'state: setup.tunnel, destination: nil)')
+        replace_once('V3LocalizedLabel(item.shownTitle' + vpn + ' ' * 41 + 'systemImage:', 'V3LocalizedLabel(item.title, systemImage:')
         expected_core = 'private func coredeviceState() -> V3SetupStepState { setup.coreDevice }'
         assert g.block(source, 'private func coredeviceState()') == expected_core
         replace_once(expected_core, g.block(old_view, 'private func coredeviceState()'))
@@ -202,18 +206,26 @@ def check(root, baseline, output):
         assert source.count(begin) == 1 and source.count(end) == 1
         start, stop = source.index(begin), source.index(end)
         removed = source[start:stop]
-        for token in ['Section("LocalDevVPN")', 'Label("Auto Connect"', 'Label("On Demand"',
+        for token in ['Section(LocalizedStringKey(V3VPNApp.isInstalled ? "LocalDevVPN" : "VPN Tunnel"))', 'Label("Auto Connect"', 'Label("On Demand"',
                       'openLocalVPN(enable: false)', 'Label("Open LocalDevVPN"',
                       # Its settings are shown only while the app is there; otherwise, how to get one.
                       'if V3VPNApp.isInstalled {', '''                    V3ConnectionLinks(links: [.guide])
+                    // Both apps can be here. Who has this switch on uses WireGuard.
+                    if settings.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }
                 } else if V3VPNApp.isConnected {
                     V3LocalizedText("Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.")
                         .font(.footnote)
+                    V3LocalizedText(V3WireGuardTip.helper).font(.footnote)
                     V3ConnectionLinks(links: [.guide])
+                    V3WireGuardTipView()
                 } else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }
 ''']:
             assert removed.count(token) == 1, token
         source = source[:start] + source[stop:]
+        # That section reads one setting, after the first answer of the service.
+        replace_once('    @StateObject private var settings = V3SettingsStore()\n')
+        replace_once('if await setup.reloadAndRecalculate(status: status) { await settings.load() }',
+                     'await setup.reloadAndRecalculate(status: status)')
         replace_once(g.block(source, 'private func openLocalVPN'),
                      g.block(old_view, 'private func openLocalVPN'))
         return source
@@ -636,13 +648,16 @@ def check(root, baseline, output):
         'SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device.',
         'SideStore could not start its connection to this device.',
         'Connect this device to Wi-Fi.',
-        'Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.',
+        'Already set up WireGuard for this? Open it and turn on its tunnel.',
         'Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.',
         'If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on.',
         'Open LocalDevVPN and tap Connect.',
         'Turn off every other VPN.',
         'Compare the VPN settings with the guide on GitHub, above all the two addresses.',
         'Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options.',
+        'After changing WireGuard EMP, close this app completely and open it again.',
+        'Let WireGuard turn on by itself',
+        'In WireGuard, open the tunnel, tap Edit, turn on Wi-Fi under On-Demand Activation, and save. The tunnel is then on whenever this device uses Wi-Fi, so you do not have to open WireGuard before an install or refresh.',
         'Tap Open Pairing File and add the file.', 'Tap Open Pairing File and replace the file.',
         'Close this app completely, open it and start the install or refresh again.',
         'If this happens again, compare your setup with the guide on GitHub.',
@@ -671,6 +686,10 @@ def check(root, baseline, output):
         [g.block(owner, 'var title: String {') for owner in (problem, link, step)] + [g.block(problem, 'var message: String {')])))
     actual_guide_keys.update(re.findall(r'"([^"\\]+)"', g.block(problem, 'func steps(vpnAppInstalled: Bool) -> [String] {')))
     actual_guide_keys.update(re.findall(r'case \w+ = "([^"]+)"', g.block(guide_model, 'enum V3ConnectionNextStep: String, CaseIterable {')))
+    wireguard_tip = dict(re.findall(r'static let (\w+) = "([^"]+)"', g.block(guide_model, 'enum V3WireGuardTip {')))
+    assert set(wireguard_tip) == {'title', 'text', 'helper', 'restart'}, wireguard_tip
+    actual_guide_keys.update(wireguard_tip.values())
+    assert s['ui'].count('V3LocalizedText(V3WireGuardTip.restart)') == 1
     actual_guide_keys.update(re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', guide_views))
     sheet = g.block(s['ui'], 'struct V3OperationSheet: View {')
     refresh_button = g.block(s['ui'], 'struct V3RefreshAllButton: View {')
@@ -689,7 +708,8 @@ def check(root, baseline, output):
     assert 'V3LocalizedLabel(unconfirmedResult, systemImage: "exclamationmark.circle")' in sheet
     assert actual_guide_keys == connection_guide_keys, actual_guide_keys ^ connection_guide_keys
     for shown in ('V3LocalizedText(steps[index])', 'V3LocalizedLabel(link.title, systemImage: link.icon)',
-                  'V3StepRow(title: step.title, mark: steps.mark(step, state: state))', 'else { V3LocalizedText(note) }'):
+                  'V3StepRow(title: step.title, mark: steps.mark(step, state: state))', 'else { V3LocalizedText(note) }',
+                  'V3LocalizedLabel(V3WireGuardTip.title, ', 'V3LocalizedText(V3WireGuardTip.text)'):
         assert guide_views.count(shown) == 1, shown
     for screen in (sheet, refresh_button):
         assert screen.count('V3LocalizedText(connectionProblem.title)') == 1

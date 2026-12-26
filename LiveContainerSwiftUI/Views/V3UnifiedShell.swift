@@ -17340,7 +17340,10 @@ struct V3ConnectionView: View {
                     }
                 }
             }
-            Section { V3ConnectionLinks(links: V3VPNApp.isInstalled ? [.localDevVPN, .guide] : [.wireGuard, .guide]) }
+            Section {
+                V3ConnectionLinks(links: V3VPNApp.isInstalled ? [.localDevVPN, .guide] : [.wireGuard, .guide])
+                if !V3VPNApp.isInstalled || store.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }
+            }
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Connection")
@@ -17746,6 +17749,8 @@ struct V3CustomizationsView: View {
             Section("Network") {
                 V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")
                 V3ToggleRow(store: store, title: "WireGuard EMP", key: "enableEMPforWireguard")
+                V3LocalizedText(V3WireGuardTip.restart).font(.caption).foregroundColor(.secondary)
+                if store.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }
             }
         }
         .listStyle(.insetGrouped)
@@ -19311,6 +19316,7 @@ struct V3SetupAssistantView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @StateObject private var setup = V3SetupStore()
+    @StateObject private var settings = V3SettingsStore()
     @State private var vpnWorking = false
     @State private var copiedDiagnostics = false
     @State private var uncertaintyTicket: V3RefreshUncertaintyTicket?
@@ -19410,7 +19416,8 @@ struct V3SetupAssistantView: View {
                 setupRow(icon: "wifi", title: .wifi,
                          state: setup.network, destination: nil)
                 setupRow(icon: "network", title: .vpnTunnel,
-                         state: setup.tunnel, destination: nil)
+                         state: setup.tunnel.forAnyVPN(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected),
+                         destination: nil)
                     // The identifier carries the rendered evidence state so a
                     // UI test can assert it without reading localized labels.
                     .accessibilityIdentifier("V3_SETUP_TUNNEL_EVIDENCE_\(setup.tunnel.state)")
@@ -19429,7 +19436,7 @@ struct V3SetupAssistantView: View {
             // NetworkExtension entitlement for LocalDevVPN's profile, so these
             // settings are presented as instructions to verify, never as an
             // observed pass or something this app can change.
-            Section("LocalDevVPN") {
+            Section(LocalizedStringKey(V3VPNApp.isInstalled ? "LocalDevVPN" : "VPN Tunnel")) {
                 if V3VPNApp.isInstalled {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("Auto Connect", systemImage: "arrow.clockwise.circle")
@@ -19451,10 +19458,14 @@ struct V3SetupAssistantView: View {
                         Label("Open LocalDevVPN", systemImage: "arrow.up.forward.app")
                     }
                     V3ConnectionLinks(links: [.guide])
+                    // Both apps can be here. Who has this switch on uses WireGuard.
+                    if settings.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }
                 } else if V3VPNApp.isConnected {
                     V3LocalizedText("Another VPN is connected. If installing or refreshing does not work, compare its settings with the guide on GitHub.")
                         .font(.footnote)
+                    V3LocalizedText(V3WireGuardTip.helper).font(.footnote)
                     V3ConnectionLinks(links: [.guide])
+                    V3WireGuardTipView()
                 } else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }
             }
             Section("Background Refresh") {
@@ -19558,7 +19569,8 @@ struct V3SetupAssistantView: View {
             if !setup.outstandingSetup(status: status).isEmpty {
                 Section("Still Needed") {
                     ForEach(setup.outstandingSetup(status: status), id: \.self) { item in
-                        V3LocalizedLabel(item.title, systemImage: V3StatusSeverity.warning.icon)
+                        V3LocalizedLabel(item.shownTitle(vpnAppInstalled: V3VPNApp.isInstalled, vpnConnected: V3VPNApp.isConnected),
+                                         systemImage: V3StatusSeverity.warning.icon)
                             .font(.footnote)
                             .foregroundColor(.orange)
                     }
@@ -19611,7 +19623,7 @@ struct V3SetupAssistantView: View {
             // V3_AWAITABLE_RELOAD_V1: the first view of the assistant must be
             // built from an authoritative snapshot, not from whatever was left
             // over from a previous session.
-            await setup.reloadAndRecalculate(status: status)
+            if await setup.reloadAndRecalculate(status: status) { await settings.load() }
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name(LiveContainerAutoRefreshScheduler.runStateChangedNotification))) { _ in
             setup.refreshConnectionEvidence()

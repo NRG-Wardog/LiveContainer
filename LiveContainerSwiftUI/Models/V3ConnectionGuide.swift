@@ -84,7 +84,7 @@ enum V3ConnectionProblem: String, CaseIterable {
         switch self {
         case .wifi: return ["Connect this device to Wi-Fi."]
         case .vpnAppMissing: return [
-            "Already set up WireGuard for this? Open it and turn on its tunnel. The guide on GitHub shows how to make it turn on by itself.",
+            "Already set up WireGuard for this? Open it and turn on its tunnel.",
             "Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.",
             "If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on."]
         case .vpnOff: return ["Open LocalDevVPN and tap Connect."]
@@ -94,7 +94,7 @@ enum V3ConnectionProblem: String, CaseIterable {
             // WireGuard needs a helper in this app. It starts with the app, and after a long pause it
             // can be dead until the app starts again.
             return vpnAppInstalled ? steps : steps + [
-                "Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options.",
+                V3WireGuardTip.helper,
                 "Close this app completely, open it and start the install or refresh again."]
         case .pairingMissing: return ["Tap Open Pairing File and add the file."]
         case .pairingRejected: return ["Tap Open Pairing File and replace the file."]
@@ -168,6 +168,38 @@ struct V3VPNReturn {
     func next(vpnConnected: Bool, appActive: Bool, now: Date) -> Step {
         guard now >= start, now < start.addingTimeInterval(Self.patience) else { return .stop }
         return vpnConnected && appActive ? .goOn : .wait // iOS cuts off what starts behind another app.
+    }
+}
+
+// V3_WIREGUARD_TIP_V1: this app cannot switch WireGuard on, but WireGuard can do it by itself. The
+// names in the text are those of the WireGuard app in each language.
+enum V3WireGuardTip {
+    static let title = "Let WireGuard turn on by itself"
+    static let text = "In WireGuard, open the tunnel, tap Edit, turn on Wi-Fi under On-Demand Activation, and save. The tunnel is then on whenever this device uses Wi-Fi, so you do not have to open WireGuard before an install or refresh."
+    static let helper = "Using WireGuard? WireGuard EMP must be on in Settings, Installation and Signing Options."
+    static let restart = "After changing WireGuard EMP, close this app completely and open it again."
+}
+
+// V3_SETUP_ANY_VPN_V1: the setup guide says "Enable LocalDevVPN". Where that app is missing, new
+// users cannot get it any more, so the guide then uses words that fit every VPN app.
+extension V3SetupOutstandingItem {
+    func shownTitle(vpnAppInstalled: Bool, vpnConnected: Bool) -> String {
+        guard self == .tunnel, !vpnAppInstalled else { return title }
+        return vpnConnected ? V3OperationSteps.Step.connection.title : V3ConnectionProblem.vpnAppMissing.title
+    }
+}
+
+extension V3SetupStepState {
+    func forAnyVPN(vpnAppInstalled: Bool, vpnConnected: Bool) -> V3SetupStepState {
+        guard !vpnAppInstalled, let copy = V3SetupConnectionCopy(rawValue: detail) else { return self }
+        var row = self
+        switch copy {
+        case .notDetected: row.detail = V3ConnectionProblem.vpnAppMissing.title
+        case .detected: row.detail = V3SetupConnectionCopy.coreDeviceNotChecked.rawValue
+        case .vpnNotReady: row.detail = (vpnConnected ? V3ConnectionProblem.vpnSettings : .vpnAppMissing).title
+        default: break
+        }
+        return row
     }
 }
 

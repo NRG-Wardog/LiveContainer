@@ -51,6 +51,21 @@ struct V3ConnectionHelp: View {
             .accessibilityElement(children: .combine)
         }
         V3ConnectionLinks(links: problem.links(vpnAppInstalled: installed))
+        if problem == .vpnAppMissing { V3WireGuardTipView() }
+    }
+}
+
+/// For everybody who uses WireGuard, or is about to.
+struct V3WireGuardTipView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            V3LocalizedLabel(V3WireGuardTip.title, systemImage: "clock.badge.checkmark")
+                .font(.subheadline.weight(.semibold))
+            V3LocalizedText(V3WireGuardTip.text)
+                .font(.footnote).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
