@@ -43,6 +43,15 @@ BASELINE_REFRESH_TRUTH_KEYS = {
 }
 RECOVERY_ACTION_KEYS = {'Cancel'}
 # Product and vendor names that stay in English across locales.
+# The plain words of a failure, and the ones that the reviewed renderer had for it.
+PLAIN_SENTENCES = {
+    'The refresh stopped at this step: %@. The exact cause is not known.':
+        'Refresh failed during %@, but no safe underlying cause was available.',
+    'SideStore could not start or finish this action: %@. The exact cause is not known.':
+        'SideStore could not start or complete the requested %@ action. The exact underlying cause could not be safely identified.',
+    'This request was cancelled: %@. It may already have taken effect, so check before you try again.':
+        'The %@ request was cancelled. Its result may need reconciliation.',
+}
 BRAND_KEYS = {'JIT-Less', 'Wi-Fi', 'CoreDevice', 'LocalDevVPN'}
 # Provider-owned VPN guidance: LiveContainer only presents instructions to
 # verify in LocalDevVPN and iOS Settings; it cannot observe or change them.
@@ -354,6 +363,52 @@ def check(root, baseline, output):
         "Refresh failed during refreshVerification because an installed guest signature did not verify.":
             "The refresh is not complete: the signature of an installed guest app did not pass the check.",
 ''',
+            r'''        // The question about extensions that need their own App IDs, without the names SideStore uses inside.
+        "Separate Extension Profiles Required": "Extensions Need Their Own App IDs",
+        "Keep All With Separate Profiles": "Keep All With Their Own App IDs",
+        "Extensions that could not qualify for ReuseMain:": "These extensions cannot share the App ID of the app:",
+''',
+            r'''        // Failures without a known cause, and what to do then, in the words people use.
+        "Refresh failed, but no safe underlying cause was available.":
+            "The refresh failed. The exact cause is not known.",
+        "SideStore could not sign the selected app. The exact underlying cause could not be safely identified.":
+            "SideStore could not sign the selected app. The exact cause is not known.",
+        "SideStore could not validate the signing certificate. The exact underlying cause could not be safely identified.":
+            "SideStore could not check the signing certificate. The exact cause is not known.",
+        "SideStore could not sign the app locally. The exact underlying cause could not be safely identified.":
+            "SideStore could not sign the app on this device. The exact cause is not known.",
+        "SideStore could not sign the application. The exact underlying cause could not be safely identified.":
+            "SideStore could not sign the app. The exact cause is not known.",
+        "The exact underlying cause was not safely identified. Copy Diagnostics before trying this action again.":
+            "The exact cause is not known. Tap Copy Diagnostics before you try again.",
+        "Reload authoritative app status and expiration before taking another action. Completion may be uncertain.":
+            "It may already be done. Reload the app list and check the expiration date before you try again.",
+        "Check LocalDevVPN and the device connection, then retry explicitly. This failure alone does not prove invalid pairing.":
+            "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Your pairing file may still be fine.",
+        "Review Account and Signing, then explicitly retry. Never share credentials or private keys.":
+            "Check Account & Signing, then try again. Never share your password or private keys.",
+        "Check the app on the device, then reconcile this operation before trying again.":
+            "First check the app on the device. Then confirm here that you checked it, before you try again.",
+        "This operation is not marked safe to retry. Check the app and signing status before running it again.":
+            "Do not try again right away. First check the app and Account & Signing.",
+        "The service could not determine whether retry is safe. Check the app and signing status before deciding to retry.":
+            "It is not clear whether trying again is safe. First check the app and Account & Signing.",
+        "Installed but not acknowledged - check the app before retrying":
+            "Installed, but not confirmed. Check the app before you try again.",
+        "Change may have been applied - verify before retrying":
+            "It may already be changed. Check the app before you try again.",
+''',
+            r'''        DisplayFormat(key: "%@ comes with %lld extension(s), for example a widget or a share button.\n\nIf you do not need them, tap Remove All. The app itself is still installed.\n\nTo keep them, tap one of the Keep All buttons. Keep All (Register Each Extension) needs one App ID for each of them, and a free Apple account gets only 10 App IDs in 7 days. The other button lets them share the App ID of the app. This is experimental and does not work with every extension.", regex: try? NSRegularExpression(pattern: "^(.+?)\\ contains\\ ([0-9]+)\\ extension\\(s\\)\\.\\ Experimental\\ ReuseMain\\ is\\ for\\ ordinary\\ apps\\ only,\\ not\\ host\\ self\\-install\\ or\\ self\\-refresh\\.\\ If\\ all\\ [0-9]+\\ extensions\\ pass\\ compatibility\\ checks,\\ ReuseMain\\ may\\ avoid\\ up\\ to\\ [0-9]+\\ additional\\ App\\ IDs\\.\\ If\\ any\\ extension\\ fails,\\ this\\ version\\ uses\\ separate\\ profiles\\ for\\ all\\ [0-9]+\\ extensions,\\ avoiding\\ 0\\ additional\\ App\\ IDs\\.\\ Existing\\ App\\ IDs\\ may\\ already\\ be\\ registered;\\ these\\ are\\ estimates,\\ not\\ measured\\ savings\\.\\ Separate\\ profiles\\ require\\ confirmation\\.\\ Extension\\ behavior\\ still\\ needs\\ device\\ validation\\.\\ You\\ can\\ also\\ register\\ each\\ extension\\ or\\ choose\\ which\\ to\\ remove\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [false, true]),
+        DisplayFormat(key: "• %@: %@", regex: try? NSRegularExpression(pattern: "^•\\ ([A-Za-z0-9._-]+|\\[unrecognized\\ extension\\ identifier\\]):\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, true], integerArguments: [false, false]),
+        DisplayFormat(key: "%@; %@", regex: try? NSRegularExpression(pattern: "^(extension\\ identifier\\ is\\ outside\\ its\\ container|main\\ signing\\ identity\\ is\\ unavailable|extension\\ application\\ identifier\\ does\\ not\\ match|debug\\ capability\\ differs|keychain\\ groups\\ differ|app\\ groups\\ differ|required\\ capabilities\\ differ|main\\ profile\\ has\\ expired|custom\\ entitlement\\ overrides\\ require\\ separate\\ profiles|compatibility\\ could\\ not\\ be\\ established);\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true, true], integerArguments: [false, false]),
+        DisplayFormat(key: "Each of the %lld extension(s) gets its own App ID instead. This can use up to %lld App ID(s). Nothing is removed. If you cancel, nothing is installed.", regex: try? NSRegularExpression(pattern: "^This\\ version\\ falls\\ back\\ as\\ a\\ group:\\ all\\ ([0-9]+)\\ extensions\\ stay\\ installed\\ and\\ use\\ separate\\ profiles\\.\\ This\\ fallback\\ avoids\\ 0\\ additional\\ App\\ IDs\\ and\\ may\\ require\\ up\\ to\\ ([0-9]+)\\ separate\\ App\\ IDs\\ \\(some\\ may\\ already\\ exist\\)\\.\\ No\\ extension\\ is\\ removed\\ and\\ no\\ required\\ capability\\ is\\ discarded\\.\\ Continue\\ with\\ separate\\ provisioning\\?$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
+''',
+            r'''        DisplayFormat(key: "This device is running iOS %@, but %@ requires iOS %@ or later.", regex: try? NSRegularExpression(pattern: "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ requires\\ iOS\\ (.+?)\\ or\\ later\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false, false], integerArguments: [false, false, false]),
+        DisplayFormat(key: "This device is running iOS %@, but %@ requires iOS %@ or earlier.", regex: try? NSRegularExpression(pattern: "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ requires\\ iOS\\ (.+?)\\ or\\ earlier\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false, false], integerArguments: [false, false, false]),
+        DisplayFormat(key: "This device is running iOS %@, but %@ does not support iOS %@.", regex: try? NSRegularExpression(pattern: "^This\\ device\\ is\\ running\\ iOS\\ (.+?),\\ but\\ (.+?)\\ does\\ not\\ support\\ iOS\\ (.+?)\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false, false], integerArguments: [false, false, false]),
+''',
+            r'''        DisplayFormat(key: "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again.", regex: try? NSRegularExpression(pattern: "^The\\ user\\ (?:checked\\ device\\ status\\ for\\ marked\\ run\\ [^\\ ]+,\\ but\\ its\\ terminal\\ record\\ was\\ unavailable|acknowledged\\ marked\\ run\\ [^\\ ]+\\ after\\ checking\\ device\\ status)\\.\\ This\\ is\\ not\\ verified\\ renewal;\\ no\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [], integerArguments: []),
+''',
             r'''        DisplayFormat(key: "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
 ''',
             r'''        DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
@@ -362,6 +417,21 @@ def check(root, baseline, output):
         for addition in additions:
             assert source.count(addition) == 1, addition
             source = source.replace(addition, '', 1)
+        # The step of the temporary trace is for the copied diagnostics. Without words of its own it was shown
+        # as "Some details are unavailable", so the screen leaves it out.
+        for line in ('translatedProse(withoutDiagnostics(value), language: language, bundle: bundle, depth: 0)',
+                     '''    /// The step of a temporary trace belongs to the copied diagnostics. On the screen it was a line without words.
+    private static func withoutDiagnostics(_ value: String) -> String {
+        guard value.contains("DEBUG TEMPORARY ") else { return value }
+        return value.components(separatedBy: "\\n").filter { !$0.hasPrefix("DEBUG TEMPORARY ") }.joined(separator: "\\n")
+    }
+'''):
+            assert source.count(line) == 1, line
+            source = source.replace(line, line.replace('withoutDiagnostics(value)', 'value') if line.startswith('translated') else '', 1)
+        # Three sentences with a value in them have plainer words. What they match is the same.
+        for words, known in PLAIN_SENTENCES.items():
+            assert source.count('DisplayFormat(key: ' + json.dumps(words) + ', ') == 1, words
+            source = source.replace('DisplayFormat(key: ' + json.dumps(words) + ', ', 'DisplayFormat(key: ' + json.dumps(known) + ', ', 1)
         # One sentence moved, unchanged, behind the messages that may end with it: the first
         # format that fits is used, and there it took "The retry could not start, ..." apart.
         moved = re.search(r'        DisplayFormat\(key: "The %@ request was cancelled\. [^\n]*\n', source).group()
@@ -790,7 +860,8 @@ def check(root, baseline, output):
     device_check_keys = {
         'first': 'Check on the Home Screen whether the app is there and opens. Then tap Reconcile and confirm that you checked.',
         'waiting': 'SideStore has not finished this yet. Keep this screen open and wait a moment. If nothing changes, check on the Home Screen whether the app is there and opens, then tap Reconcile.',
-        'closed': 'You checked this device, so this attempt is closed. SideStore could not confirm the result itself.',
+        'closed': 'You checked this device, so this attempt is closed.',
+        'unexplained': 'SideStore could not confirm the result itself.',
         'next': 'Tap Done. If the app is missing or does not open, start again.',
         'running': 'SideStore is still working on this. Keep this screen open, wait a moment and tap Reconcile again. If nothing changes for several minutes, close this app completely and open it again.',
         'notClosed': 'SideStore could not close this attempt yet. Wait a moment and tap Reconcile again. If that does not help, close this app completely and open it again.',
@@ -872,13 +943,30 @@ def check(root, baseline, output):
         '?? V3Localization.string("{}", ': ['Not published by Apple'],
         ': state = "{}"': ['Authoritative', 'Cached', 'Stale'],
         'V3Localization.format("{}", shown,': ['%@ · synced %@'],
+        # Texts that reach the screen through a variable.
+        'auth.deviceSetupDeferred && !auth.isCancelling { return "{}" }': ['Signed in, device setup pending'],
+        '?? "{}"\n    }': ['Reachable.'],
+        'if guestHasUpdate(app) { return "{}" }': ['Update LiveContainer Guest'],
+        '"Install as LiveContainer Guest" : "{}"': ['Install Source Version as Guest'],
         '"{}"\n    ]': [
             'Choose Use Placed Pairing File to validate and activate the placed file. This explicitly re-enables pairing after a reset.'],
     }
     for code, keys in late_keys.items():
         for key in keys:
             assert code.replace('{}', key) in s['ui'], key
-    late_keys = set().union(*late_keys.values()) | {
+    other_files = {
+        'LiveContainerSwiftUI/App/AppDelegate.swift': {'notify(title: "{}", body: detail, kind: "uncertainty_blocked"': ['Refresh paused']},
+        'LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift': {'": return "{}"\n': [
+            'Signing in', 'Provider unavailable', 'Network unavailable', 'Deadline exceeded; waiting for cleanup'],
+            'default: return "{}"\n        }\n    }\n    static func parse(': ['Stopped']},
+        'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift': {'Text("{}")': ['Refresh Capacity']},
+    }
+    for name, codes in other_files.items():
+        text = (root / name).read_bytes().decode('utf-8').replace('\r\n', '\n')
+        for code, keys in codes.items():
+            for key in keys:
+                assert code.replace('{}', key) in text, (name, key)
+    late_keys = set().union(*late_keys.values(), *(keys for codes in other_files.values() for keys in codes.values())) | {
         'The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.'}
     assert 'notice = "The refresh hold was cleared after your device check. Recovered run state: \\(recoveredState). No installation was repeated."' in s['ui']
     # A failure names the action or the step at which it stopped. In the catalog the name of the code has
@@ -906,13 +994,55 @@ def check(root, baseline, output):
         assert not re.search('[a-z][A-Z]', words.replace('SideStore', '')), (name, words)
     # A sentence with a number or a name in it is found by its format. Each one has its translations.
     sentences = [json.loads(key) for key in re.findall(r'DisplayFormat\(key: ("(?:\\.|[^"\\])*")', s['localization'])]
-    assert len(sentences) == len(set(sentences)) == 87, len(sentences)
+    assert len(sentences) == len(set(sentences)) == 95, len(sentences)
     for key in sentences:
         for language in g.LANGUAGES:
             entry = catalog['strings'].get(key, {}).get('localizations', {}).get(language, {})
             assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
-    assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | failure_name_keys | set(step_sentences.values())
+    # V3_PLAIN_FAILURES_V1: a failure without a known cause, and what to do then, in the words people use.
+    plain_words = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', aliases[aliases.index('// Failures without a known cause'):], re.M))
+    assert len(plain_words) == 14, len(plain_words)
+    failure_rows = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
+    for known in plain_words:
+        assert any('"' + known + '"' in code for code in (s['ui'], failures, failure_rows)), known
+    plain_failure_keys = set(plain_words.values()) | set(PLAIN_SENTENCES)
+    assert not g.catalog_missing(plain_failure_keys, catalog['strings'])
+    for key in plain_failure_keys:
+        assert not re.search('underlying|authoritative|reconcil|acknowledg|explicitly|safely', key), key
+    # A button or a page that these texts name has the same words there in every language.
+    for name, shown in {'Copy Diagnostics': 'Copy Diagnostics', 'Account and Signing': 'Account & Signing'}.items():
+        naming = [key for key in plain_failure_keys if shown in key]
+        assert naming, name
+        for language in set(g.LANGUAGES) - {'en'}:
+            words = catalog['strings'][name]['localizations'][language]['stringUnit']['value']
+            for key in naming:
+                assert words in catalog['strings'][key]['localizations'][language]['stringUnit']['value'], (key, language)
+    # V3_SIDESTORE_QUESTIONS_V1: SideStore asks about the extensions of an app and about the iOS version in its own
+    # words, and two of its names for the same thing help nobody. The app says it in plain words; the formats and
+    # the aliases above find them. The reasons for one extension stand in the format that joins them.
+    reasons, = re.findall(r'DisplayFormat\(key: "%@; %@", regex: try\? NSRegularExpression\(pattern: "\^\(([^()]+)\);', s['localization'])
+    question_keys = {reason.replace('\\\\ ', ' ') for reason in reasons.split('|')}
+    assert len(question_keys) == 10, question_keys
+    question_keys |= {words for name, words in re.findall(r'^        "([^"]+)": "([^"]+)",$', aliases, re.M)
+                      if name.startswith(('Separate ', 'Keep All ', 'Extensions that '))}
+    assert len(question_keys) == 13, question_keys
+    question_keys |= {key for key in sentences if key in ('\u2022 %@: %@', '%@; %@') or key.startswith((
+        '%@ comes with %lld extension(s)', 'Each of the %lld extension(s) ', 'This device is running iOS %@, but %@ ', 'You checked this device yourself '))}
+    assert len(question_keys) == 21, question_keys
+    # The error ID stands behind these two on a line of its own, and it is taken off before the lookup.
+    guidance = g.block(s['ui'], 'enum V3AnisetteFailureGuidance {')
+    guidance_keys = {json.loads('"' + text + '"') for text in re.findall(r'return "(What happened: [^"]+)\\n\\\(failure\.diagnosticLabel\)"', guidance)}
+    assert len(guidance_keys) == 2, guidance_keys
+    question_keys |= guidance_keys
+    # The buttons that the question names have the same words there in every language.
+    question, = (key for key in question_keys if key.startswith('%@ comes with '))
+    for button in ('Remove All', 'Keep All (Register Each Extension)'):
+        assert 'Button("' + button + '"' in s['ui'], button
+        for language in g.LANGUAGES:
+            words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (button, question)]
+            assert words[0] in words[1], (button, language)
+    assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys | question_keys, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

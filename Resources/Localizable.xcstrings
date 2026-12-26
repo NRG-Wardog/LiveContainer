@@ -109650,41 +109650,6 @@
         }
       }
     },
-    "You checked this device, so this attempt is closed. SideStore could not confirm the result itself.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You checked this device, so this attempt is closed. SideStore could not confirm the result itself."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "בדקת את המכשיר, ולכן הניסיון הזה נסגר. SideStore לא הצליח לאשר את התוצאה בעצמו."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你已检查此设备，因此本次尝试已关闭。SideStore 自己无法确认结果。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你已檢查此裝置，因此本次嘗試已關閉。SideStore 自己無法確認結果。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вы проверили устройство, поэтому эта попытка закрыта. Сам SideStore не смог подтвердить результат."
-          }
-        }
-      }
-    },
     "Tap Done. If the app is missing or does not open, start again.": {
       "extractionState": "manual",
       "localizations": {
@@ -113776,6 +113741,1861 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обновление не завершено: подпись установленного гостевого приложения не прошла проверку."
+          }
+        }
+      }
+    },
+    "Signed in, device setup pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in, device setup pending"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחובר לחשבון, הגדרת המכשיר טרם הושלמה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登录，设备设置待完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登入，裝置設定待完成"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, настройка устройства не завершена"
+          }
+        }
+      }
+    },
+    "Refresh paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh paused"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון מושהה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新已暂停"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理已暫停"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи приостановлено"
+          }
+        }
+      }
+    },
+    "Reachable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reachable."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נגיש."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可連線。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступен."
+          }
+        }
+      }
+    },
+    "Update LiveContainer Guest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update LiveContainer Guest"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדכון היישום המתארח ב-LiveContainer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 LiveContainer 客体应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 LiveContainer 客體應用程式"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить гостевое приложение LiveContainer"
+          }
+        }
+      }
+    },
+    "Install Source Version as Guest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Source Version as Guest"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התקנת הגרסה מהמקור כיישום מתארח"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将源中的版本安装为客体应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將來源中的版本安裝為客體應用程式"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установить версию из источника как гостевое приложение"
+          }
+        }
+      }
+    },
+    "Signing in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing in"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתבצעת כניסה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在登入"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполняется вход"
+          }
+        }
+      }
+    },
+    "Provider unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider unavailable"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הספק אינו זמין"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提供程序不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提供者無法使用"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставщик недоступен"
+          }
+        }
+      }
+    },
+    "Network unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network unavailable"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרשת אינה זמינה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路無法使用"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сеть недоступна"
+          }
+        }
+      }
+    },
+    "Deadline exceeded; waiting for cleanup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline exceeded; waiting for cleanup"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הזמן שהוקצב הסתיים; ממתין לסיום הניקוי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超时，正在等待清理完成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已逾時，正在等待清理完成"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время ожидания истекло; завершается очистка"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעצר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановлено"
+          }
+        }
+      }
+    },
+    "Refresh Capacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Capacity"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון נתוני המכסה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新名额数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理名額資料"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить данные о лимитах"
+          }
+        }
+      }
+    },
+    "%@ comes with %lld extension(s), for example a widget or a share button.\n\nIf you do not need them, tap Remove All. The app itself is still installed.\n\nTo keep them, tap one of the Keep All buttons. Keep All (Register Each Extension) needs one App ID for each of them, and a free Apple account gets only 10 App IDs in 7 days. The other button lets them share the App ID of the app. This is experimental and does not work with every extension.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ comes with %lld extension(s), for example a widget or a share button.\n\nIf you do not need them, tap Remove All. The app itself is still installed.\n\nTo keep them, tap one of the Keep All buttons. Keep All (Register Each Extension) needs one App ID for each of them, and a free Apple account gets only 10 App IDs in 7 days. The other button lets them share the App ID of the app. This is experimental and does not work with every extension."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ל-%@ יש הרחבות (%lld), למשל ווידג'ט או כפתור שיתוף.\n\nאם אין בהן צורך, יש להקיש על 'הסרת הכול'. האפליקציה עצמה עדיין תותקן.\n\nכדי לשמור אותן, יש להקיש על אחד מכפתורי 'שמירת הכול'. 'שמירת הכול (רישום כל הרחבה)' דורשת App ID אחד לכל הרחבה, וחשבון Apple חינמי מקבל רק 10 מזהי App ID ב-7 ימים. בכפתור השני ההרחבות משתמשות ב-App ID של האפליקציה. זו אפשרות ניסיונית, והיא לא מתאימה לכל הרחבה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 带有 %lld 个扩展，例如小组件或分享按钮。\n\n如果不需要它们，请轻点“全部移除”。应用本身仍会安装。\n\n要保留它们，请轻点其中一个“全部保留”按钮。“全部保留（逐个注册扩展）”需要为每个扩展使用一个 App ID，而免费 Apple 账户每 7 天只能获得 10 个 App ID。另一个按钮让扩展共用应用的 App ID。这是实验性功能，并非适用于所有扩展。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 帶有 %lld 個延伸功能，例如小工具或分享按鈕。\n\n如果不需要它們，請點一下「全部移除」。App 本身仍會安裝。\n\n若要保留它們，請點一下其中一個「全部保留」按鈕。「全部保留（逐個註冊延伸功能）」需要為每個延伸功能使用一個 App ID，而免費 Apple 帳號每 7 天只能取得 10 個 App ID。另一個按鈕讓延伸功能共用 App 的 App ID。這是實驗性功能，並非適用於所有延伸功能。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В %@ есть расширения (%lld), например виджет или кнопка «Поделиться».\n\nЕсли они не нужны, нажмите «Удалить всё». Само приложение всё равно будет установлено.\n\nЧтобы сохранить их, нажмите одну из кнопок «Сохранить все». Для «Сохранить все (зарегистрировать каждое расширение)» нужен отдельный App ID на каждое расширение, а бесплатная учётная запись Apple получает только 10 App ID за 7 дней. Другая кнопка позволяет им использовать App ID самого приложения. Это экспериментальная функция, и она подходит не для каждого расширения."
+          }
+        }
+      }
+    },
+    "Extensions Need Their Own App IDs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensions Need Their Own App IDs"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההרחבות צריכות App ID משלהן"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展需要各自的 App ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延伸功能需要各自的 App ID"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширениям нужны свои App ID"
+          }
+        }
+      }
+    },
+    "Keep All With Their Own App IDs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep All With Their Own App IDs"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירת הכול עם App ID נפרד לכל הרחבה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部保留，各用自己的 App ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部保留，各用自己的 App ID"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить все со своими App ID"
+          }
+        }
+      }
+    },
+    "These extensions cannot share the App ID of the app:": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These extensions cannot share the App ID of the app:"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההרחבות האלה לא יכולות להשתמש ב-App ID של האפליקציה:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些扩展无法共用应用的 App ID："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這些延伸功能無法共用 App 的 App ID："
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эти расширения не могут использовать App ID приложения:"
+          }
+        }
+      }
+    },
+    "• %@: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %@: %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %@ – %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %@：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %@：%@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• %@ — %@"
+          }
+        }
+      }
+    },
+    "%@; %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@; %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@；%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@；%@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "extension identifier is outside its container": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "extension identifier is outside its container"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מזהה ההרחבה אינו שייך לאפליקציה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展标识符不属于该应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延伸功能識別碼不屬於該 App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "идентификатор расширения не относится к приложению"
+          }
+        }
+      }
+    },
+    "main signing identity is unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "main signing identity is unavailable"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זהות החתימה של האפליקציה אינה זמינה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用的签名身份不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 的簽署身分無法使用"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "подпись приложения недоступна"
+          }
+        }
+      }
+    },
+    "extension application identifier does not match": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "extension application identifier does not match"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מזהה היישום של ההרחבה אינו תואם"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展的应用标识符不匹配"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延伸功能的應用程式識別碼不相符"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "идентификатор приложения в расширении не совпадает"
+          }
+        }
+      }
+    },
+    "debug capability differs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debug capability differs"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרשאת ניפוי הבאגים שונה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调试权限不同"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除錯權限不同"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отличается разрешение на отладку"
+          }
+        }
+      }
+    },
+    "keychain groups differ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keychain groups differ"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קבוצות צרור המפתחות שונות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "钥匙串组不同"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鑰匙圈群組不同"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отличаются группы Связки ключей"
+          }
+        }
+      }
+    },
+    "app groups differ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "app groups differ"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קבוצות האפליקציה שונות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用组不同"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 群組不同"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отличаются группы приложений"
+          }
+        }
+      }
+    },
+    "required capabilities differ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "required capabilities differ"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההרשאות הנדרשות שונות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所需权限不同"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所需權限不同"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отличаются необходимые разрешения"
+          }
+        }
+      }
+    },
+    "main profile has expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "main profile has expired"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תוקף הפרופיל של האפליקציה פג"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用的描述文件已过期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 的描述檔已過期"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "срок действия профиля приложения истёк"
+          }
+        }
+      }
+    },
+    "custom entitlement overrides require separate profiles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "custom entitlement overrides require separate profiles"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרשאות מותאמות אישית דורשות פרופילים נפרדים"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义权限需要单独的描述文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂權限需要個別的描述檔"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "для изменённых разрешений нужны отдельные профили"
+          }
+        }
+      }
+    },
+    "compatibility could not be established": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "compatibility could not be established"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לוודא התאמה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认兼容性"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認相容性"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "совместимость не удалось проверить"
+          }
+        }
+      }
+    },
+    "Each of the %lld extension(s) gets its own App ID instead. This can use up to %lld App ID(s). Nothing is removed. If you cancel, nothing is installed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each of the %lld extension(s) gets its own App ID instead. This can use up to %lld App ID(s). Nothing is removed. If you cancel, nothing is installed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל אחת מההרחבות (%lld) תקבל App ID משלה. לשם כך ייתכן שיידרשו עד %lld מזהי App ID. שום הרחבה לא תוסר. במקרה של ביטול לא יותקן דבר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这 %lld 个扩展将改为各用自己的 App ID，最多可能需要 %lld 个 App ID。不会移除任何内容。如果取消，则不会安装任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這 %lld 個延伸功能將改為各用自己的 App ID，最多可能需要 %lld 個 App ID。不會移除任何內容。如果取消，則不會安裝任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вместо этого каждое из расширений (%lld) получит свой App ID. Может понадобиться до %lld App ID. Ничего не удаляется. Если отменить, ничего не будет установлено."
+          }
+        }
+      }
+    },
+    "This device is running iOS %@, but %@ requires iOS %@ or later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is running iOS %@, but %@ requires iOS %@ or later."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "במכשיר הזה מותקנת מערכת iOS %@, אבל %@ דורש iOS %@ ומעלה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备运行 iOS %@，但 %@ 需要 iOS %@ 或更高版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置執行 iOS %@，但 %@ 需要 iOS %@ 或更新版本。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве установлена iOS %@, а для %@ нужна iOS %@ или новее."
+          }
+        }
+      }
+    },
+    "This device is running iOS %@, but %@ requires iOS %@ or earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is running iOS %@, but %@ requires iOS %@ or earlier."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "במכשיר הזה מותקנת מערכת iOS %@, אבל %@ דורש iOS %@ או גרסה ישנה יותר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备运行 iOS %@，但 %@ 需要 iOS %@ 或更早版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置執行 iOS %@，但 %@ 需要 iOS %@ 或較舊版本。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве установлена iOS %@, а для %@ нужна iOS %@ или более ранняя версия."
+          }
+        }
+      }
+    },
+    "This device is running iOS %@, but %@ does not support iOS %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is running iOS %@, but %@ does not support iOS %@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "במכשיר הזה מותקנת מערכת iOS %@, אבל %@ אינו תומך ב-iOS %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备运行 iOS %@，但 %@ 不支持 iOS %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置執行 iOS %@，但 %@ 不支援 iOS %@。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве установлена iOS %@, но %@ не поддерживает iOS %@."
+          }
+        }
+      }
+    },
+    "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדקת את המכשיר בעצמך אחרי רענון שתוצאתו לא הייתה ברורה. אין בכך הוכחה לחידוש, ושום דבר לא הותקן שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新结果不明确后，你自行检查了此设备。这不能证明已续期，也没有重新安装任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理結果不明確後，你自行檢查了此裝置。這不能證明已續期，也沒有重新安裝任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы сами проверили это устройство после обновления подписи с неясным результатом. Это не подтверждает продление, и ничего не устанавливалось повторно."
+          }
+        }
+      }
+    },
+    "What happened: SideStore could not reach the configured Anisette server.\nWhat you can do: Check its address and your network, then try again. This does not show that LocalDevVPN is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened: SideStore could not reach the configured Anisette server.\nWhat you can do: Check its address and your network, then try again. This does not show that LocalDevVPN is unavailable."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה קרה: SideStore לא הצליח להגיע לשרת Anisette שהוגדר.\nמה אפשר לעשות: לבדוק את הכתובת ואת הרשת ולנסות שוב. אין בכך הוכחה לכך ש-LocalDevVPN אינו זמין."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发生了什么：SideStore 无法连接配置的 Anisette 服务器。\n你可以怎么做：检查服务器地址和网络，然后重试。这并不表示 LocalDevVPN 不可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生了甚麼：SideStore 無法連線設定的 Anisette 伺服器。\n你可以怎麼做：檢查伺服器地址和網路，然後重試。這並不表示 LocalDevVPN 不可用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что произошло: SideStore не удалось подключиться к выбранному серверу Anisette.\nЧто можно сделать: проверьте его адрес и сеть, затем повторите попытку. Это не означает, что LocalDevVPN недоступен."
+          }
+        }
+      }
+    },
+    "What happened: The Anisette Servers request was cancelled.\nWhat you can do: Reopen Anisette Servers to check the current state before trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened: The Anisette Servers request was cancelled.\nWhat you can do: Reopen Anisette Servers to check the current state before trying again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה קרה: הבקשה לשרתי Anisette בוטלה.\nמה אפשר לעשות: לפתוח מחדש את 'שרתי Anisette' ולבדוק את המצב הנוכחי לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发生了什么：Anisette 服务器请求已取消。\n你可以怎么做：重新打开“Anisette 服务器”，检查当前状态后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發生了甚麼：Anisette 伺服器請求已取消。\n你可以怎麼做：重新開啟「Anisette 伺服器」，檢查目前狀態後再試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что произошло: запрос серверов Anisette отменён.\nЧто можно сделать: снова откройте «Серверы Anisette» и проверьте текущее состояние перед повторной попыткой."
+          }
+        }
+      }
+    },
+    "The refresh stopped at this step: %@. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh stopped at this step: %@. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון נעצר בשלב הזה: %@. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新停在了这一步：%@。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理停在了這一步：%@。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи остановилось на этапе «%@». Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not start or finish this action: %@. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not start or finish this action: %@. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להתחיל או לסיים את הפעולה הזו: %@. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法开始或完成此操作：%@。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法開始或完成此操作：%@。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось начать или завершить действие «%@». Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "This request was cancelled: %@. It may already have taken effect, so check before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request was cancelled: %@. It may already have taken effect, so check before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה הזו בוטלה: %@. ייתכן שהיא כבר בוצעה, לכן כדאי לבדוק לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此请求已取消：%@。它可能已经生效，请先检查再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此請求已取消：%@。它可能已經生效，請先檢查再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрос «%@» отменён. Возможно, он уже выполнен, поэтому проверьте результат перед повторной попыткой."
+          }
+        }
+      }
+    },
+    "The refresh failed. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh failed. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון נכשל. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新失败。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理失敗。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось обновить подпись. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not sign the selected app. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not sign the selected app. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לחתום על האפליקציה שנבחרה. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法为所选应用签名。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法簽署所選的 App。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подписать выбранное приложение. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not check the signing certificate. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not check the signing certificate. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לבדוק את תעודת החתימה. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法检查签名证书。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法檢查簽署憑證。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось проверить сертификат подписи. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not sign the app on this device. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not sign the app on this device. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לחתום על האפליקציה במכשיר הזה. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法在此设备上为应用签名。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法在此裝置上簽署 App。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подписать приложение на этом устройстве. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "SideStore could not sign the app. The exact cause is not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not sign the app. The exact cause is not known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לחתום על האפליקציה. הסיבה המדויקת אינה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法为应用签名。确切原因未知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法簽署 App。確切原因不明。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подписать приложение. Точная причина неизвестна."
+          }
+        }
+      }
+    },
+    "The exact cause is not known. Tap Copy Diagnostics before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The exact cause is not known. Tap Copy Diagnostics before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסיבה המדויקת אינה ידועה. יש להקיש על 'העתקת פרטי אבחון' לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确切原因未知。重试前请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確切原因不明。重試前請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точная причина неизвестна. Перед повторной попыткой нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "It may already be done. Reload the app list and check the expiration date before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It may already be done. Reload the app list and check the expiration date before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייתכן שהפעולה כבר הושלמה. יש לטעון מחדש את רשימת האפליקציות ולבדוק את תאריך התפוגה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作可能已经完成。重试前请重新加载应用列表并检查到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作可能已經完成。重試前請重新載入 App 列表並檢查到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, всё уже готово. Обновите список приложений и проверьте дату окончания, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Your pairing file may still be fine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that Wi-Fi and your VPN app (LocalDevVPN or WireGuard) are on, then try again. Your pairing file may still be fine."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לוודא שה-Wi-Fi ואפליקציית ה-VPN ‏(LocalDevVPN או WireGuard) פועלים, ואז לנסות שוב. ייתכן שקובץ הצימוד עדיין תקין."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请确认 Wi-Fi 和 VPN 应用（LocalDevVPN 或 WireGuard）已打开，然后重试。配对文件可能仍然有效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請確認 Wi-Fi 和 VPN App（LocalDevVPN 或 WireGuard）已開啟，然後重試。配對檔案可能仍然有效。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, что включены Wi-Fi и приложение VPN (LocalDevVPN или WireGuard), и повторите попытку. Файл сопряжения может быть в порядке."
+          }
+        }
+      }
+    },
+    "Check Account & Signing, then try again. Never share your password or private keys.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Account & Signing, then try again. Never share your password or private keys."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את 'חשבון וחתימה' ואז לנסות שוב. אין לשתף את הסיסמה או מפתחות פרטיים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查“账户与签名”，然后重试。切勿分享你的密码或私钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查「帳號與簽署」，然後重試。切勿分享你的密碼或私密金鑰。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте раздел «Аккаунт и подпись», затем повторите попытку. Никому не сообщайте пароль и закрытые ключи."
+          }
+        }
+      }
+    },
+    "First check the app on the device. Then confirm here that you checked it, before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First check the app on the device. Then confirm here that you checked it, before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קודם יש לבדוק את האפליקציה במכשיר. לאחר מכן יש לאשר כאן שהבדיקה נעשתה, לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先检查设备上的应用，然后在这里确认已检查，再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先檢查裝置上的 App，然後在這裡確認已檢查，再重試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала проверьте приложение на устройстве. Затем подтвердите здесь, что вы его проверили, и только потом повторяйте попытку."
+          }
+        }
+      }
+    },
+    "Do not try again right away. First check the app and Account & Signing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not try again right away. First check the app and Account & Signing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא כדאי לנסות שוב מיד. קודם יש לבדוק את האפליקציה ואת 'חשבון וחתימה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请不要立即重试。请先检查应用以及“账户与签名”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請不要立即重試。請先檢查 App 以及「帳號與簽署」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не повторяйте попытку сразу. Сначала проверьте приложение и раздел «Аккаунт и подпись»."
+          }
+        }
+      }
+    },
+    "It is not clear whether trying again is safe. First check the app and Account & Signing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not clear whether trying again is safe. First check the app and Account & Signing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ברור אם בטוח לנסות שוב. קודם יש לבדוק את האפליקציה ואת 'חשבון וחתימה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚重试是否安全。请先检查应用以及“账户与签名”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚不清楚重試是否安全。請先檢查 App 以及「帳號與簽署」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неясно, безопасно ли повторять попытку. Сначала проверьте приложение и раздел «Аккаунт и подпись»."
+          }
+        }
+      }
+    },
+    "Installed, but not confirmed. Check the app before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed, but not confirmed. Check the app before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציה הותקנה, אך ההתקנה לא אושרה. יש לבדוק את האפליקציה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装，但未确认。重试前请检查应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝，但未確認。重試前請檢查 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установлено, но не подтверждено. Проверьте приложение, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "It may already be changed. Check the app before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It may already be changed. Check the app before you try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייתכן שהשינוי כבר בוצע. יש לבדוק את האפליקציה לפני ניסיון נוסף."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改可能已经生效。重试前请检查应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變更可能已經生效。重試前請檢查 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, изменение уже внесено. Проверьте приложение, прежде чем повторять попытку."
+          }
+        }
+      }
+    },
+    "You checked this device, so this attempt is closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You checked this device, so this attempt is closed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדקת את המכשיר, ולכן הניסיון הזה נסגר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已检查此设备，因此本次尝试已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已檢查此裝置，因此本次嘗試已關閉。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы проверили устройство, поэтому эта попытка закрыта."
+          }
+        }
+      }
+    },
+    "SideStore could not confirm the result itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm the result itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר את התוצאה בעצמו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 自己无法确认结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 自己無法確認結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сам SideStore не смог подтвердить результат."
           }
         }
       }

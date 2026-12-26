@@ -156,6 +156,7 @@ struct V3StepRow: View {
     }
     private var name: some View {
         V3LocalizedText(title).foregroundColor(mark == .waiting ? .secondary : .primary)
+            .fixedSize(horizontal: false, vertical: true)
     }
     @ViewBuilder private var stopped: some View {
         if mark == .stopped { V3LocalizedText(mark.title).foregroundColor(.orange) }
@@ -166,6 +167,24 @@ struct V3StepRow: View {
         case .current: Image(systemName: "arrow.forward.circle.fill").foregroundColor(.accentColor)
         case .stopped: Image(systemName: "exclamationmark.circle.fill").foregroundColor(.orange)
         case .waiting: Image(systemName: "circle").foregroundColor(.secondary)
+        }
+    }
+}
+
+// A name and its value: side by side, or below each other when very large text would break inside a word.
+struct V3ValueRow<Value: View>: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let name: Text
+    let value: Value
+    init(_ name: Text, @ViewBuilder value: () -> Value) {
+        self.name = name
+        self.value = value()
+    }
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) { name; value }.fixedSize(horizontal: false, vertical: true)
+        } else {
+            HStack { name; Spacer(); value }
         }
     }
 }

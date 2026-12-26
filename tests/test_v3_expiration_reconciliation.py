@@ -55,7 +55,9 @@ class ExpirationReconciliationTests(unittest.TestCase):
         self.assertIn("app.expirationResolution(observedAt: status.updatedAt)", shell)
         # A terminal refresh row cannot promote an acknowledged operation.
         self.assertIn('row.outcome == "verified"', shell)
-        self.assertIn('"Reported expiration \\(display(expires)) (not verified)"', shell)
+        # An unproven date says so, in the words of the language on the screen.
+        self.assertIn('dated("Reported expiration %@ (not verified)", [date], language)', shell)
+        self.assertIn('return (V3RefreshResultText.onlyReported(expires, language: language), .orange)', shell)
         # The manifest host proof is a cache update, gated by the policy.
         self.assertIn("V3ExpirationReconciliation.cacheUpdate(existing: previous", support)
 

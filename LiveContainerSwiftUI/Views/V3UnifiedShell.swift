@@ -8914,9 +8914,9 @@ struct V3RefreshAllButton: View {
 
     private var accessibilityValue: String {
         if let counts = attempt.counts { return V3RefreshResultText.counts(counts, language: language) }
-        if attempt.monitorExpired { return V3Localization.prose("Still running, result not confirmed", language: language) }
+        if attempt.monitorExpired { return V3Localization.prose("Still running, result not confirmed", language: .resolve(displayLocale.identifier)) }
         return [buttonTitle, health.replacingOccurrences(of: "_", with: " ").capitalized]
-            .map { V3Localization.prose($0, language: language) }.joined(separator: ", ")
+            .map { V3Localization.prose($0, language: .resolve(displayLocale.identifier)) }.joined(separator: ", ")
     }
 
     private var statusColor: Color {
@@ -8942,12 +8942,13 @@ struct V3RefreshAllButton: View {
                 Text(verbatim: outcome).font(.caption2.weight(.medium))
                     .foregroundColor(targetColor(row))
                 if !reason.isEmpty {
-                    Text(verbatim: reason).font(.caption2).foregroundColor(.secondary).lineLimit(3)
+                    Text(verbatim: reason).font(.caption2).foregroundColor(.secondary)
                 }
                 if let expiration {
-                    Text(verbatim: expiration.text).font(.caption2).foregroundColor(expiration.color).lineLimit(2)
+                    Text(verbatim: expiration.text).font(.caption2).foregroundColor(expiration.color)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true) // Otherwise a long reason or date ends in "...".
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
@@ -12547,9 +12548,7 @@ struct V3OperationSheet: View {
         NavigationView {
             List {
                 Section {
-                    HStack {
-                        Text("Status")
-                        Spacer()
+                    V3ValueRow(Text("Status")) {
                         if reconciling {
                             V3LocalizedText("Checking result...").foregroundColor(.secondary)
                         } else if let unconfirmedResult {
@@ -12564,9 +12563,7 @@ struct V3OperationSheet: View {
                     }
                     if isRunning || state == "completed" {
                         VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("Progress")
-                                Spacer()
+                            V3ValueRow(Text("Progress")) {
                                 Text(hasProgress || state == "completed" ? "\(progressPercent)%" : "—")
                                     .foregroundColor(.secondary)
                             }
@@ -12931,7 +12928,7 @@ struct V3OperationSheet: View {
                 // Nothing is known that could still run, so the check alone closes this attempt.
                 needsDeviceConfirmation = false
                 deviceCheckConfirmedForCompletion = true
-                message = V3DeviceCheck.closed + "\nError ID: SS-CMD-D024"
+                message = V3DeviceCheck.closed + "\n" + V3DeviceCheck.unexplained + "\nError ID: SS-CMD-D024"
                 whatToDo = V3DeviceCheck.next
             }
             return
@@ -13006,7 +13003,8 @@ struct V3OperationSheet: View {
             status.reload()
             if deviceCheckConfirmedForCompletion {
                 // The reason of a failure that SideStore reported stays readable.
-                message = V3DeviceCheck.closed + (failureContext.currentFailure == nil ? "" : "\n" + failureContext.whatHappened)
+                message = V3DeviceCheck.closed + "\n"
+                    + (failureContext.currentFailure == nil ? V3DeviceCheck.unexplained : failureContext.whatHappened)
                 whatToDo = V3DeviceCheck.next
             } else if readback == .completed {
                 // It is finished after all, and that is told like every other finished operation.
@@ -13904,6 +13902,10 @@ struct V3PromptSection: View {
                     }
                 } else if field["secure"] == "true" {
                     SecureField(V3Localization.prose(field["label"] ?? "", language: .resolve(displayLocale.identifier)), text: binding(field["key"] ?? ""))
+                } else if field["key"] == "appendTeamID" {
+                    // Yes or no, so a switch instead of a text field with the word "true" in it.
+                    Toggle(V3Localization.prose(field["label"] ?? "", language: .resolve(displayLocale.identifier)), isOn: Binding(
+                        get: { fields["appendTeamID"] != "false" }, set: { fields["appendTeamID"] = $0 ? "true" : "false" }))
                 } else {
                     TextField(V3Localization.prose(field["label"] ?? "", language: .resolve(displayLocale.identifier)), text: binding(field["key"] ?? ""))
                         .autocapitalization(.none)
@@ -15862,11 +15864,7 @@ struct V3SignInView: View {
     }
     @ViewBuilder private var accountContent: some View {
         if (auth.prompt == nil || auth.isCancelling) && !showsInitialCredentialDraft {
-            HStack {
-                Text("Status")
-                Spacer()
-                V3LocalizedText(statusText).foregroundColor(.secondary)
-            }
+            V3ValueRow(Text("Status")) { V3LocalizedText(statusText).foregroundColor(.secondary) }
         }
         if let report = auth.signInReport, !auth.isCancelling,
            ["working", "failed", "timedOut", "promptExpired", "cancelled"].contains(auth.state) {
@@ -16647,10 +16645,10 @@ struct V3DeveloperServicesView: View {
             }
             Section {
                 if let capacity {
-                    capacityRow("Account Type", V3Localization.text(capacity.accountType.capitalized, language: language))
+                    capacityRow("Account Type", V3Localization.text(capacity.accountType.capitalized, language: .resolve(displayLocale.identifier)))
                     capacityRow("App ID Limit", capacity.applicableLimit.map {
-                        V3Localization.format("%@ per 7-day window", "\($0)", language: language)
-                    } ?? V3Localization.string("Not published by Apple", language: language))
+                        V3Localization.format("%@ per 7-day window", "\($0)", language: .resolve(displayLocale.identifier))
+                    } ?? V3Localization.string("Not published by Apple", language: .resolve(displayLocale.identifier)))
                     capacityRow("Registered App IDs", capacityRegisteredText(capacity))
                     capacityRow("Available App IDs", capacityAvailabilityText(capacity))
                     capacityRow("Active Sideloaded Apps", capacityActiveText(capacity))
@@ -16734,7 +16732,6 @@ struct V3DeveloperServicesView: View {
             reloadTicket &+= 1
         }
     }
-    private var language: V3AppLanguage { .resolve(displayLocale.identifier) }
     private func capacityRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             V3LocalizedText(label)
@@ -16744,9 +16741,9 @@ struct V3DeveloperServicesView: View {
     }
 
     private func capacityRegisteredText(_ capacity: V3DeveloperCapacity) -> String {
-        guard let registered = capacity.registeredAppIDs else { return V3Localization.string("Unavailable", language: language) }
+        guard let registered = capacity.registeredAppIDs else { return V3Localization.string("Unavailable", language: .resolve(displayLocale.identifier)) }
         if let expired = capacity.expiredAppIDs, expired > 0 {
-            return V3Localization.format("%@ (%@ expired)", "\(registered)", "\(expired)", language: language)
+            return V3Localization.format("%@ (%@ expired)", "\(registered)", "\(expired)", language: .resolve(displayLocale.identifier))
         }
         return "\(registered)"
     }
@@ -16754,17 +16751,17 @@ struct V3DeveloperServicesView: View {
     private func capacityAvailabilityText(_ capacity: V3DeveloperCapacity) -> String {
         switch capacity.availability {
         case .exact(let value): return "\(value)"
-        case .upperBound(let value): return V3Localization.format("Up to %@", "\(value)", language: language)
-        case .unknown: return V3Localization.string("Unknown", language: language)
+        case .upperBound(let value): return V3Localization.format("Up to %@", "\(value)", language: .resolve(displayLocale.identifier))
+        case .unknown: return V3Localization.string("Unknown", language: .resolve(displayLocale.identifier))
         }
     }
 
     private func capacityActiveText(_ capacity: V3DeveloperCapacity) -> String {
-        guard let usage = capacity.activeAppUsage else { return V3Localization.string("Unknown", language: language) }
+        guard let usage = capacity.activeAppUsage else { return V3Localization.string("Unknown", language: .resolve(displayLocale.identifier)) }
         guard let limit = capacity.activeAppLimit else {
-            return V3Localization.format("%@ active (no limit reported)", "\(usage)", language: language)
+            return V3Localization.format("%@ active (no limit reported)", "\(usage)", language: .resolve(displayLocale.identifier))
         }
-        return V3Localization.format("%@ of %@", "\(usage)", "\(limit)", language: language)
+        return V3Localization.format("%@ of %@", "\(usage)", "\(limit)", language: .resolve(displayLocale.identifier))
     }
 
     private func capacityInventoryText(_ capacity: V3DeveloperCapacity) -> String {
@@ -16775,10 +16772,10 @@ struct V3DeveloperServicesView: View {
         case .stale: state = "Stale"
         case .unavailable: state = "Unavailable"
         }
-        let shown = V3Localization.string(state, language: language)
+        let shown = V3Localization.string(state, language: .resolve(displayLocale.identifier))
         guard let observedAt = capacity.observedAt else { return shown }
-        return V3Localization.format("%@ · synced %@", shown,
-            V3Localization.date(observedAt, date: .omitted, time: .shortened, language: language), language: language)
+        let time = V3Localization.date(observedAt, date: .omitted, time: .shortened, language: .resolve(displayLocale.identifier))
+        return V3Localization.format("%@ · synced %@", shown, time, language: .resolve(displayLocale.identifier))
     }
 
     private func simpleSection(_ title: String, rows: [String]) -> some View {
