@@ -1,0 +1,237 @@
+import Foundation
+
+// V3_CONNECTION_GUIDE_V1: what to tell a person when installing or refreshing cannot reach this
+// device: the problem in plain words, what to do in order, and the links for it. It reads a
+// finished failure. It proves nothing about the VPN and never starts or repeats an operation.
+enum V3ConnectionProblem: String, CaseIterable {
+    case wifi, vpnAppMissing, vpnOff, vpnSettings, pairingMissing, pairingRejected, notReady
+
+    /// nil when the connection is not the reason, or when another attempt is ruled out because
+    /// something on the device may already have changed. The failure then keeps its own message.
+    init?(_ failure: CombinedFailure, vpnAppInstalled: Bool) {
+        guard V3OperationFailureDetails(failure).retryDisposition != .blocked else { return nil }
+        let notConnected: Self = vpnAppInstalled ? .vpnOff : .vpnAppMissing
+        switch failure.safeCause {
+        case .wifiUnavailable: self = .wifi; return
+        case .localDevVPNUnavailable: self = notConnected; return
+        case nil: break
+        default: return nil
+        }
+        guard failure.sourceStep == .refreshReadiness else { return nil }
+        switch failure.signingContext["refresh_failure_kind"] {
+        case "noConnection": self = .wifi
+        case "noVPN": self = notConnected
+        case "invalidVPN": self = .vpnSettings
+        case "noDevice": self = failure.signingContext["refresh_readiness_reason"] == "peerAddressUnavailable"
+            ? .vpnSettings : .notReady
+        case "pairingNotComplete": self = .pairingMissing
+        case "invalidPairingFile": self = .pairingRejected
+        case "minimuxerNotStarted", "notReachable", "timedOut": self = .notReady
+        default: return nil
+        }
+    }
+
+    /// The problem that is left after the app opened LocalDevVPN by itself without success.
+    func afterActivation(_ error: Error) -> Self {
+        let native = error as NSError
+        guard native.domain == "LiveContainerRefresh.Network" else { return self }
+        switch native.code {
+        case 1: return .wifi
+        case 2: return .vpnOff
+        case 4: return self == .vpnAppMissing ? .vpnOff : self // It opened, so it is installed.
+        default: return self
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .wifi: return "No Wi-Fi"
+        case .vpnAppMissing: return "VPN app needed"
+        case .vpnOff: return "LocalDevVPN is off"
+        case .vpnSettings: return "The VPN is on, but it does not work"
+        case .pairingMissing: return "Pairing file missing"
+        case .pairingRejected: return "Pairing file not accepted"
+        case .notReady: return "SideStore is not ready"
+        }
+    }
+
+    var message: String {
+        switch self {
+        case .wifi: return "This device is not connected to Wi-Fi. Installing and refreshing apps does not work over mobile data."
+        case .vpnAppMissing: return "SideStore reaches this device through a small VPN app, LocalDevVPN. It is not installed, and no other VPN is connected."
+        case .vpnOff: return "SideStore reaches this device through LocalDevVPN, and it is not connected."
+        case .vpnSettings: return "SideStore cannot reach this device through the VPN. Most likely the VPN settings are wrong, or a different VPN is on."
+        case .pairingMissing: return "SideStore needs the pairing file of this device, and none is loaded."
+        case .pairingRejected: return "SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device."
+        case .notReady: return "SideStore could not start its connection to this device."
+        }
+    }
+
+    var steps: [String] {
+        switch self {
+        case .wifi: return ["Connect this device to Wi-Fi."]
+        case .vpnAppMissing: return [
+            "Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.",
+            "If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on."]
+        case .vpnOff: return ["Open LocalDevVPN and tap Connect."]
+        case .vpnSettings: return [
+            "Turn off every other VPN.",
+            "Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now."]
+        case .pairingMissing: return ["Tap Open Pairing File and add the file."]
+        case .pairingRejected: return ["Tap Open Pairing File and replace the file."]
+        case .notReady: return [
+            "Close this app completely and open it again.",
+            "If this happens again, compare your setup with the guide on GitHub."]
+        }
+    }
+
+    func links(vpnAppInstalled: Bool) -> [V3ConnectionLink] {
+        switch self {
+        case .wifi, .pairingMissing, .pairingRejected: return []
+        case .vpnAppMissing: return [.wireGuard, .guide]
+        case .vpnOff: return [.localDevVPN, .guide]
+        case .vpnSettings: return vpnAppInstalled ? [.guide, .localDevVPN] : [.guide]
+        case .notReady: return [.guide]
+        }
+    }
+
+    var recoveryDestination: String? { self == .pairingMissing || self == .pairingRejected ? "pairing" : nil }
+
+    /// For the technical details only.
+    func diagnostics(vpnAppInstalled: Bool) -> String {
+        "connection_problem=\(rawValue) localdevvpn_installed=\(vpnAppInstalled ? "yes" : "no")"
+    }
+}
+
+/// How the person continues after the steps; every screen has its own way.
+enum V3ConnectionNextStep: String, CaseIterable {
+    case tryAgain = "Come back here and tap Try Again."
+    case checksItself = "Come back here. This page checks again by itself."
+}
+
+enum V3ConnectionLink: String, CaseIterable {
+    case guide, wireGuard, localDevVPN
+
+    var title: String {
+        switch self {
+        case .guide: return "Open the Guide on GitHub"
+        case .wireGuard: return "Get WireGuard on the App Store"
+        case .localDevVPN: return "Open LocalDevVPN"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .guide: return "book"
+        case .wireGuard: return "arrow.down.app"
+        case .localDevVPN: return "network"
+        }
+    }
+
+    // Every README has the same "vpn" anchor above its VPN section.
+    func address(language: V3AppLanguage) -> String {
+        switch self {
+        case .guide:
+            let suffix = [V3AppLanguage.hebrew: ".he", .russian: ".ru", .simplifiedChinese: ".zh-CN",
+                          .traditionalChinese: ".zh-TW"][language] ?? ""
+            return "https://github.com/NRG-Wardog/sidestore-auto-refresh/blob/HEAD/README\(suffix).md#vpn"
+        case .wireGuard: return "https://apps.apple.com/app/wireguard/id1441195209"
+        case .localDevVPN: return "localdevvpn://"
+        }
+    }
+}
+
+/// Keeps the screen on while a notice asks for it. The last notice to go puts the setting back.
+struct V3KeepAwake {
+    private var notices = 0, before = false
+
+    mutating func appeared(idleTimerDisabled: Bool) -> Bool {
+        if notices == 0 { before = idleTimerDisabled }
+        notices += 1
+        return true
+    }
+
+    mutating func disappeared() -> Bool {
+        notices -= 1
+        return notices > 0 || before
+    }
+}
+
+// V3_OPERATION_STEPS_V1: how far an install or refresh got, in steps a person can follow. It
+// repeats what the service reported and never turns a start or a handoff into a success.
+struct V3OperationSteps: Equatable {
+    enum Step: String {
+        case connection, app, signingFiles, signature, install, renewal, apps, expiration
+        var title: String {
+            switch self {
+            case .connection: return "Check Wi-Fi and the VPN"
+            case .app: return "Get the app"
+            case .signingFiles: return "Get the signing files from Apple"
+            case .signature: return "Sign the app"
+            case .install: return "Install the app on this device"
+            case .renewal: return "Renew the app on this device"
+            case .apps: return "Renew the apps"
+            case .expiration: return "Check the new expiration dates"
+            }
+        }
+    }
+    let steps: [Step]
+    private(set) var current = Step.connection
+
+    init?(operation: String) {
+        switch operation {
+        case "install", "installURL", "installSharedIPA", "update":
+            steps = [.connection, .app, .signingFiles, .signature, .install]
+        case "refreshApp": steps = [.connection, .signingFiles, .renewal]
+        case "refreshAll": steps = [.connection, .apps, .expiration]
+        default: return nil
+        }
+    }
+
+    /// Phases that belong to more than one step move nothing.
+    mutating func advance(to phase: V3OperationPhase) {
+        switch phase {
+        case .preparing, .preparingIPA, .downloadingIPA: move(to: .app)
+        case .preparingSigning, .fetchingProvisioningProfile: move(to: .signingFiles)
+        case .signing: move(to: .signature)
+        case .transferringToDevice, .installing: move(to: .install)
+        case .refreshing: move(to: .renewal)
+        default: break
+        }
+    }
+
+    /// The run record of Refresh All.
+    mutating func advance(record: [String: Any]) {
+        if ["passed", "deferred_to_owned_probe"].contains(record["network_preflight"] as? String ?? "") { move(to: .apps) }
+        if record["state"] as? String == "verifying" { move(to: .expiration) }
+    }
+
+    /// A short step can fail between two status checks, so the failure's own place counts too.
+    mutating func stop(at failure: CombinedFailure) {
+        switch failure.sourceStep {
+        case .refreshReadiness: current = .connection // Checked again before the first app is touched.
+        case .fetchTeams, .fetchCertificate, .activateCertificate, .registerDevice, .provisioningProfileFetch,
+             .certificateValidation, .certificateSelection, .appIDLookup, .appIDRegistration,
+             .appIDCapabilitiesUpdate, .appGroupLookup, .appGroupRegistration, .appGroupAssignment,
+             .provisioningProfileRetrieval, .provisioningProfileCreation, .provisioningProfileUpdate:
+            move(to: .signingFiles)
+        case .provisioningProfileInstallation, .refreshApplication: move(to: .renewal)
+        default:
+            if ["transport", "installationDispatch", "acknowledgment", "verification",
+                "reconciliation"].contains(failure.installContext?.boundary ?? "") { move(to: .install) }
+        }
+    }
+
+    func mark(_ step: Step, state: String) -> V3SignInReport.Mark {
+        guard state != "completed" else { return .done }
+        let place = steps.firstIndex(of: step) ?? 0, reached = steps.firstIndex(of: current) ?? 0
+        if place != reached { return place < reached ? .done : .waiting }
+        return state == "working" ? .current : .stopped
+    }
+
+    private mutating func move(to step: Step) {
+        guard let next = steps.firstIndex(of: step), let reached = steps.firstIndex(of: current),
+              next > reached else { return }
+        current = step
+    }
+}

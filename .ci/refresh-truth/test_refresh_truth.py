@@ -113,6 +113,8 @@ class RefreshTruthTests(unittest.TestCase):
         # not by suppressing the whole failure when an unverified outcome exists.
         self.assertIn('guard let wire = value["failure"] as? [String: Any]', shell)
         self.assertIn('[.allowed, .unknown].contains(terminalFailure.retryDisposition)', shell)
+        refresh_retry = block(block(shell, 'struct V3RefreshAllButton: View'), 'private func mayRetry(')
+        self.assertIn('(terminalFailure.retryDisposition == .prerequisite && connectionProblem != nil)', refresh_retry)
         self.assertIn('verification = V3SetupStepState(state: "failed", detail: outcome.message)', shell)
         for text in [shell, source]:
             self.assertIn('"renewal_outcome=\\(V3RefreshEvidencePolicy.recordedOutcome', text)
@@ -177,6 +179,7 @@ struct RetrySheet {
     var attempt = RetryAttempt(sessionID: "SESSION-A")
     var sourceOffer: [String: String]?
     var failureContext = RetryFailureContext(retryDisposition: .allowed)
+    var connectionProblem: String?
 ''' + '\n'.join([
             block(shell, 'private var reconciliationSessionID: String?'),
             block(shell, 'private var retryAllowed: Bool'),
@@ -239,6 +242,28 @@ checkAdmission("blocked_for_stale_readback", false) {
 checkAdmission("blocked_for_other_session_readback", false) {
     $0.reconciliationReadback = .settledFailure
     $0.reconciliationReadbackSessionID = "SESSION-B"
+}
+// A connection problem on the screen opens a prerequisite, and nothing else.
+for (name, disposition, explained, expected) in [
+    ("prerequisite_without_its_steps", V3RetryDisposition.prerequisite, false, false),
+    ("prerequisite_with_its_steps", .prerequisite, true, true),
+    ("blocked_with_steps", .blocked, true, false), ("allowed_without_steps", .allowed, false, true),
+    ("unknown_without_steps", .unknown, false, true)] {
+    checkAdmission(name, expected) {
+        $0.failureContext.retryDisposition = disposition
+        $0.connectionProblem = explained ? "vpnOff" : nil
+    }
+}
+for (name, exclude) in [
+    ("steps_do_not_open_a_blocked_retry", { (sheet: inout RetrySheet) in sheet.retryBlocked = true }),
+    ("steps_do_not_open_after_profile_mutation", { sheet in sheet.profileMutationObserved = true }),
+    ("steps_do_not_open_a_legacy_replacement", { sheet in sheet.request = RetryRequest(operation: "legacyReplacement") }),
+    ("steps_do_not_open_during_a_transition", { sheet in sheet.isTransitioning = true })] {
+    checkAdmission(name, false) {
+        $0.failureContext.retryDisposition = .prerequisite
+        $0.connectionProblem = "vpnOff"
+        exclude(&$0)
+    }
 }
 if failures == 0 { print("RETRY_ADMISSION_RUNTIME_PASS") }
 '''

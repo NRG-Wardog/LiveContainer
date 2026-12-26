@@ -402,19 +402,6 @@ enum LiveContainerVPNInstallRecoveryPolicy {
               failure.installContext?.retry == .notRequired else { return false }
         return LiveContainerVPNRefreshRecoveryPolicy.namesMissingVPN(failure.signingContext)
     }
-
-    static func advice(_ error: Error) -> String {
-        let native = error as NSError
-        guard native.domain == "LiveContainerRefresh.Network" else {
-            return "LocalDevVPN is not connected. Turn it on, then try again."
-        }
-        switch native.code {
-        case 1: return "Wi-Fi was lost while enabling LocalDevVPN. Reconnect and retry."
-        case 3: return "LiveContainer could not open LocalDevVPN. Install/open it, enable the connection, then retry."
-        case 4: return "LocalDevVPN did not return before the activation wait ended. Return to LiveContainer and retry after enabling it."
-        default: return "LocalDevVPN is not connected. Turn it on, then try again."
-        }
-    }
 }
 
 enum LiveContainerVPNOnDemandReadinessPolicy {

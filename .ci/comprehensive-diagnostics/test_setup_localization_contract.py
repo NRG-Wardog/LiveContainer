@@ -124,7 +124,7 @@ def check(root, baseline, output):
             assert source.count(current) == 1, current
             source = source.replace(current, old, 1)
         replace_once('        .onReceive(NotificationCenter.default.publisher(for: Notification.Name(LiveContainerAutoRefreshScheduler.runStateChangedNotification))) { _ in\n            setup.refreshConnectionEvidence()\n        }\n', '')
-        replace_once('if ["actionRequired", "detected", "failed"].contains(setup.tunnel.state) {',
+        replace_once('if ["actionRequired", "detected", "failed"].contains(setup.tunnel.state), V3VPNApp.isInstalled {',
                      'if setup.tunnel.state == "actionRequired" {')
         expected_core = 'private func coredeviceState() -> V3SetupStepState { setup.coreDevice }'
         assert g.block(source, 'private func coredeviceState()') == expected_core
@@ -201,7 +201,10 @@ def check(root, baseline, output):
         start, stop = source.index(begin), source.index(end)
         removed = source[start:stop]
         for token in ['Section("LocalDevVPN")', 'Label("Auto Connect"', 'Label("On Demand"',
-                      'openLocalVPN(enable: false)', 'Label("Open LocalDevVPN"']:
+                      'openLocalVPN(enable: false)', 'Label("Open LocalDevVPN"',
+                      # Its settings are shown only while the app is there; otherwise, how to get one.
+                      'if V3VPNApp.isInstalled {', 'V3ConnectionLinks(links: [.guide])',
+                      '} else { V3ConnectionHelp(problem: .vpnAppMissing, next: .checksItself) }']:
             assert removed.count(token) == 1, token
         source = source[:start] + source[stop:]
         replace_once(g.block(source, 'private func openLocalVPN'),
@@ -587,12 +590,16 @@ def check(root, baseline, output):
     report_model = (root / 'LiveContainerSwiftUI/Models/V3SignInReport.swift').read_text()
     report_titles = g.block(report_model, 'enum Step: Int, CaseIterable {') + g.block(report_model, 'enum Mark {')
     report_views = ''.join(g.block(s['ui'], anchor) for anchor in (
-        'struct V3SignInSteps: View {', 'struct V3SignInKeepOpenNotice: View {', 'private var computerSignInNotice: String? {'))
+        'struct V3SignInSteps: View {', 'private var computerSignInNotice: String? {'))
     actual_report_keys = set(re.findall(r'case \.\w+: return "([^"]+)"', report_titles))
     actual_report_keys.update(re.findall(r'"([^"\n]+\.)"', report_views))
     assert actual_report_keys == sign_in_report_keys, actual_report_keys ^ sign_in_report_keys
+    guide_views = (root / 'LiveContainerSwiftUI/Views/V3ConnectionGuideView.swift').read_text(encoding='utf-8')
+    step_row = g.block(guide_views, 'struct V3StepRow: View {')
     for shown in ('V3LocalizedText(title)', 'V3LocalizedText(mark.title)'):
-        assert shown in report_views, shown
+        assert shown in step_row, shown
+    assert 'V3LocalizedText(text)' in g.block(guide_views, 'struct V3KeepOpenNotice: View {')
+    assert 'V3StepRow(title: step.title, mark: report.mark(step, state: state))' in report_views
     assert 'V3LocalizedText(notice)' in g.block(s['ui'], 'struct V3PromptSection: View {')
     assert not g.catalog_missing(sign_in_report_keys, catalog['strings'])
     # Apple's two refusals that arrive before a password is checked. Each has a
@@ -609,7 +616,63 @@ def check(root, baseline, output):
     actual_refusal_keys = set(re.findall(refusal, sign_in_policy + sign_in_message))
     assert actual_refusal_keys == early_refusal_keys, actual_refusal_keys ^ early_refusal_keys
     assert not g.catalog_missing(early_refusal_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys
+    # What stops an install or refresh before it starts, what to do about it, and the
+    # steps of the operation. All of it goes through the prose lookup.
+    connection_guide_keys = {
+        'No Wi-Fi', 'VPN app needed', 'LocalDevVPN is off', 'The VPN is on, but it does not work',
+        'Pairing file missing', 'Pairing file not accepted', 'SideStore is not ready',
+        'This device is not connected to Wi-Fi. Installing and refreshing apps does not work over mobile data.',
+        'SideStore reaches this device through a small VPN app, LocalDevVPN. It is not installed, and no other VPN is connected.',
+        'SideStore reaches this device through LocalDevVPN, and it is not connected.',
+        'SideStore cannot reach this device through the VPN. Most likely the VPN settings are wrong, or a different VPN is on.',
+        'SideStore needs the pairing file of this device, and none is loaded.',
+        'SideStore cannot use the saved pairing file. It may be damaged, out of date, or from another device.',
+        'SideStore could not start its connection to this device.',
+        'Connect this device to Wi-Fi.',
+        'Had LocalDevVPN before? In the App Store, tap your photo, Apps & Purchase History, Your Apps, and download it again. Apple no longer offers it to new users.',
+        'If not, use WireGuard from the App Store. The guide on GitHub shows how to set it up and turn it on.',
+        'Open LocalDevVPN and tap Connect.',
+        'Turn off every other VPN.',
+        'Compare the VPN settings with the guide on GitHub. The two addresses must fit the Wi-Fi you use now.',
+        'Tap Open Pairing File and add the file.', 'Tap Open Pairing File and replace the file.',
+        'Close this app completely and open it again.',
+        'If this happens again, compare your setup with the guide on GitHub.',
+        'Come back here and tap Try Again.', 'Come back here. This page checks again by itself.',
+        'Open the Guide on GitHub', 'Get WireGuard on the App Store', 'Open LocalDevVPN',
+        'Check Wi-Fi and the VPN', 'Get the app', 'Get the signing files from Apple', 'Sign the app',
+        'Install the app on this device', 'Renew the app on this device', 'Renew the apps',
+        'Check the new expiration dates',
+        'Keep the app open until this is finished.',
+        'If LocalDevVPN is off, it opens by itself. Come back here when it is connected.',
+        'Nothing was changed on this device.', 'Try Again', 'Install App', 'The app was installed.',
+        'You can open it from the Home Screen. Renew it with Refresh All before it expires.',
+    }
+    guide_model = (root / 'LiveContainerSwiftUI/Models/V3ConnectionGuide.swift').read_text(encoding='utf-8')
+    problem = g.block(guide_model, 'enum V3ConnectionProblem: String, CaseIterable {')
+    link = g.block(guide_model, 'enum V3ConnectionLink: String, CaseIterable {')
+    step = g.block(guide_model, 'enum Step: String {')
+    actual_guide_keys = set(re.findall(r'return "([^"\\]+)"', ''.join(
+        [g.block(owner, 'var title: String {') for owner in (problem, link, step)] + [g.block(problem, 'var message: String {')])))
+    actual_guide_keys.update(re.findall(r'"([^"\\]+)"', g.block(problem, 'var steps: [String] {')))
+    actual_guide_keys.update(re.findall(r'case \w+ = "([^"]+)"', g.block(guide_model, 'enum V3ConnectionNextStep: String, CaseIterable {')))
+    actual_guide_keys.update(re.findall(r'V3KeepOpenNotice\(text: "([^"]+)"\)', guide_views))
+    sheet = g.block(s['ui'], 'struct V3OperationSheet: View {')
+    refresh_button = g.block(s['ui'], 'struct V3RefreshAllButton: View {')
+    actual_guide_keys.update(re.findall(r'note: steps\.current == \.connection && V3VPNApp\.isInstalled\s+\? "([^"]+)" : ""\)', refresh_button))
+    actual_guide_keys.update(re.findall(r'message = problem\.message \+ "\\n([^"\\]+)\\n" \+ failure\.diagnosticLabel', sheet))
+    actual_guide_keys.update(re.findall(r'connectionProblem != nil \? "([^"]+)"', sheet + refresh_button))
+    actual_guide_keys.update(re.findall(r'title: "([^"]+)"', g.block(s['ui'], 'func stagePickerIPA(')))
+    installed = re.search(r'if directRenewalOutcome == nil, \["install", "installURL", "installSharedIPA"\]\.contains\(request\.operation\) \{'
+                          r'\s+message = "([^"]+)"\s+whatToDo = "([^"]+)"\s+\} else \{', sheet)
+    actual_guide_keys.update(installed.groups())
+    assert actual_guide_keys == connection_guide_keys, actual_guide_keys ^ connection_guide_keys
+    for shown in ('V3LocalizedText(steps[index])', 'V3LocalizedLabel(link.title, systemImage: link.icon)',
+                  'V3StepRow(title: step.title, mark: steps.mark(step, state: state))', 'else { V3LocalizedText(note) }'):
+        assert guide_views.count(shown) == 1, shown
+    for screen in (sheet, refresh_button):
+        assert screen.count('V3LocalizedText(connectionProblem.title)') == 1
+    assert not g.catalog_missing(connection_guide_keys, catalog['strings'])
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]
