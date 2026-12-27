@@ -138,6 +138,9 @@ struct V3DeveloperCapacity: Equatable {
 
     var isFreeAccount: Bool { accountType == "free" }
 
+    /// SideStore counts them for free accounts only, where Apple limits them. For other accounts it sends 0.
+    var countedActiveApps: Int? { isFreeAccount ? activeAppUsage : nil }
+
     // Age is evaluated at presentation time: an old success is never shown as
     // current just because it once was.
     func authority(at now: Date) -> Authority {
@@ -293,7 +296,7 @@ struct V3CloneInstallPreflight: Equatable {
                 }
             }
         }
-        if let usage = capacity.activeAppUsage {
+        if let usage = capacity.countedActiveApps {
             lines.append("Active apps: \(usage)" + (capacity.activeAppLimit.map { " of \($0)" } ?? ""))
         }
         return lines.joined(separator: "\n")

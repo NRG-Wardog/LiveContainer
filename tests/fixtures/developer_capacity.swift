@@ -133,7 +133,13 @@ check(one.summary.hasPrefix("This needs one new App ID.\nYour Apple account has"
 let two = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: free,
     registeredBundleIDs: ["com.kdt.LiveContainer2"], extensionIdentifiers: ["com.kdt.LiveContainer3.share"])
 check(two.summary.hasPrefix("This needs 2 new App IDs.\nYour Apple account has"), "preflight-two-summary")
-check(ready.summary.contains("\nActive apps: "), "preflight-active-apps")
+check(ready.summary.hasSuffix("\nActive apps: 2 of 3"), "preflight-active-apps")
+// SideStore counts active apps for free accounts only and sends 0 for the others. That 0 is no fact.
+let paidRow = freeRow.merging(["accountType": "individual", "activeAppUsage": 0]) { _, new in new }
+let paidQuestion = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: V3DeveloperCapacity(paidRow),
+    registeredBundleIDs: [], extensionIdentifiers: [])
+check(paidQuestion.state == .ready && paidQuestion.summary.hasPrefix("This needs one new App ID.\n"), "preflight-paid-summary")
+check(!paidQuestion.summary.contains("Active apps"), "preflight-paid-no-active-apps")
 
 let unavailable = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: nil,
     registeredBundleIDs: nil, extensionIdentifiers: [])

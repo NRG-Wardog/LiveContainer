@@ -40,11 +40,11 @@ extension V3AutomaticRefreshNeeds {
     }
 
     @MainActor
-    static var copyMayBeOld: Bool {
+    static var copiesToLookAt: [String] {
         let installed = ["livecontainer2", "livecontainer3"].filter {
             URL(string: $0 + "://").map { UIApplication.shared.canOpenURL($0) } ?? false
         }
-        return !V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installed, in: LCUtils.appGroupUserDefault).isEmpty
+        return V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installed, in: LCUtils.appGroupUserDefault).map(\.name)
     }
 }
 

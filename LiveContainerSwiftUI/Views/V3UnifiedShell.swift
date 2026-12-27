@@ -1880,9 +1880,7 @@ enum V3AuthPromptResponsePolicy {
     }
 
     static func failureMessage(_ error: Error) -> String {
-        if let failure = error as? CombinedFailure {
-            return "\(failure.safeMessage) \(failure.recovery)"
-        }
+        if let failure = error as? CombinedFailure { return V3FailureGuidance.message(failure) }
         return "The verification response could not be confirmed. The exact underlying cause could not be safely identified. Check the sign-in status before trying again.\nError ID: SS-AUTH-C11"
     }
 
@@ -3804,12 +3802,9 @@ struct V3SetupCompletionInputs: Equatable {
 // Copy Diagnostics instead.
 enum V3FailureGuidance {
     static func message(_ error: Error) -> String {
-        if let combined = error as? CombinedFailure {
-            // What went wrong comes first. The advice alone, for example "Reload the current status", does not
-            // say what the problem is. The error ID stands once, at the end.
-            let label = "\n" + combined.diagnosticLabel
-            return combined.safeMessage.replacingOccurrences(of: label, with: "") + "\n" + combined.recovery + label
-        }
+        // What went wrong comes first. The advice alone, for example "Reload the current status", does not say
+        // what the problem is.
+        if let combined = error as? CombinedFailure { return text(combined.safeMessage, then: combined.recovery) }
         // The earlier wording asserted "and nothing was changed". Nothing
         // supports that: an untyped failure can arrive after the service applied
         // the request, and the same helper is used after settings writes, source
@@ -3818,6 +3813,13 @@ enum V3FailureGuidance {
         // blaming the network, so the claim is removed and the outcome is stated
         // as unknown.
         return "That action did not complete, and whether it took effect is not known. Reload status to see the current state before trying again. If it keeps failing, copy diagnostics to identify the cause.\nError ID: SS-CMD-C11"
+    }
+
+    /// What happened, then what to do. The error ID is for somebody who helps, so it stands at the end.
+    static func text(_ whatHappened: String, then whatToDo: String) -> String {
+        let lines = (whatHappened + "\n" + whatToDo).components(separatedBy: "\n")
+        let isID = { (line: String) in line.hasPrefix("Error ID: ") }
+        return (lines.filter { !isID($0) } + lines.filter(isID)).joined(separator: "\n")
     }
 
     /// Privacy-safe diagnostic text, never shown as guidance.
@@ -5347,7 +5349,7 @@ enum V3AuthSessionUnavailablePolicy {
                 cancellationConfirmed: true)
         }
         let message = snapshotConfirmed
-            ? safeMessage + " " + recovery
+            ? V3FailureGuidance.text(safeMessage, then: recovery)
             : "SideStore no longer has the active sign-in session and could not confirm the account state. Reload status before starting a new sign-in." + "\nError ID: SS-AUTH-D081"
         return V3AuthSessionUnavailablePresentation(
             state: "failed", message: message, provisioningMessage: nil,
@@ -14594,15 +14596,15 @@ final class V3AuthStore: ObservableObject {
                 provisioningTechnical = notDispatched.technicalDetails
                 if signedIn {
                     if state == "completed" {
-                        message = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                            "\n" + notDispatched.recovery
+                        message = V3FailureGuidance.text(
+                            V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched), then: notDispatched.recovery)
                         return
                     }
                     state = "authenticatedProvisioningIncomplete"
                     provisioningIncomplete = true
                     message = "Apple ID signed in successfully."
-                    provisioningMessage = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                        "\n" + notDispatched.recovery
+                    provisioningMessage = V3FailureGuidance.text(
+                        V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched), then: notDispatched.recovery)
                     if snapshotConfirmed {
                         provisioningSessionUnavailable = !provisioningRetryAvailable &&
                             !provisioningRetryBlockedByActiveSession
@@ -14624,8 +14626,8 @@ final class V3AuthStore: ObservableObject {
                     }
                 } else {
                     state = "failed"
-                    message = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                        "\n" + notDispatched.recovery
+                    message = V3FailureGuidance.text(
+                        V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched), then: notDispatched.recovery)
                     provisioningMessage = ""
                     provisioningRetryAvailable = false
                 }
@@ -15069,7 +15071,7 @@ final class V3AuthStore: ObservableObject {
                 state = "failed"
                 cancellationConfirmed = true
                 session = nil
-                message = notDispatched.safeMessage + " " + notDispatched.recovery
+                message = V3FailureGuidance.message(notDispatched)
                 currentAttemptFailure.clear()
                 return
             }
@@ -16040,6 +16042,8 @@ struct V3SignInView: View {
         // V3_PROVISIONING_NEEDS_ATTENTION_V1: the authenticated fact above
         // stays green while the provisioning problem is stated separately.
         if auth.hasProvisioningProblem {
+            // The attempt above can already tell this failure, with its details and the button to copy them.
+            let isToldAbove = !auth.provisioningMessage.isEmpty && auth.currentAttemptFailure.message.hasSuffix(auth.provisioningMessage)
             VStack(alignment: .leading, spacing: 6) {
                 Text(auth.deviceSetupDeferred ? "Device setup pending" : "Provisioning needs attention")
                     .font(.subheadline.weight(.semibold))
@@ -16047,11 +16051,13 @@ struct V3SignInView: View {
                 Text(auth.deviceSetupDeferred ? "Sign-in is complete. Pairing is needed for refresh and installation." : "Provisioning could not be completed.")
                     .font(.footnote.weight(.medium))
                     .foregroundColor(.orange)
-                V3LocalizedText(auth.provisioningMessage)
-                    .font(.footnote)
-                    .foregroundColor(.orange)
-                    .textSelection(.enabled)
-                if !auth.provisioningTechnical.isEmpty {
+                if !isToldAbove {
+                    V3LocalizedText(auth.provisioningMessage)
+                        .font(.footnote)
+                        .foregroundColor(.orange)
+                        .textSelection(.enabled)
+                }
+                if !isToldAbove, !auth.provisioningTechnical.isEmpty {
                     DisclosureGroup("Technical details") {
                         Text(auth.provisioningTechnical).environment(\.layoutDirection, .leftToRight)
                             .font(.caption2)
@@ -16710,7 +16716,7 @@ struct V3DeveloperServicesView: View {
                     } ?? V3Localization.string("Not published by Apple", language: .resolve(displayLocale.identifier)))
                     capacityRow("Registered App IDs", capacityRegisteredText(capacity))
                     capacityRow("Available App IDs", capacityAvailabilityText(capacity))
-                    capacityRow("Active Sideloaded Apps", capacityActiveText(capacity))
+                    if capacity.isFreeAccount { capacityRow("Active Sideloaded Apps", capacityActiveText(capacity)) }
                     capacityRow("Inventory", capacityInventoryText(capacity))
                 } else {
                     Text(loading ? "Loading capacity..." : "Capacity unavailable. Reload Developer Data to read Apple's inventory.")
@@ -18888,8 +18894,9 @@ final class V3SetupStore: ObservableObject {
 
     @discardableResult
     func reloadAndRecalculate(status: V3SideStoreStatusStore) async -> Bool {
-        // The VPN is seen on this device, so its row does not wait until SideStore has answered.
-        refreshConnectionEvidence()
+        // The VPN is seen on this device, so its row does not wait until SideStore has answered. Without Wi-Fi the
+        // row asks for that first, and it keeps doing so until Wi-Fi was looked at again.
+        if tunnel.state != "unavailable" { refreshConnectionEvidence() }
         let outcome = await status.reloadAndWait()
         guard V3SetupReloadRecomputePolicy.mayRecompute(outcome: outcome.setupSnapshotOutcome) else {
             preserveUnknownStatusFacts(status: status)

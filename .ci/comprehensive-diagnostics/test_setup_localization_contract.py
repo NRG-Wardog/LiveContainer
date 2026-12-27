@@ -743,6 +743,8 @@ def check(root, baseline, output):
         DisplayFormat(key: "Active apps: %lld of %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)\\ of\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
         DisplayFormat(key: "Active apps: %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "%@ may be from an earlier version", regex: try? NSRegularExpression(pattern: "^(LiveContainer\\d)\\ may\\ be\\ from\\ an\\ earlier\\ version$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Open %@ once", regex: try? NSRegularExpression(pattern: "^Open\\ (LiveContainer\\d)\\ once$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.", regex: try? NSRegularExpression(pattern: "^Look\\ at\\ (LiveContainer\\d)\\ in\\ Settings,\\ under\\ Multiple\\ LiveContainers\\.\\ A\\ copy\\ from\\ an\\ earlier\\ version\\ can\\ disturb\\ automatic\\ refresh\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
         DisplayFormat(key: "Move %@ earlier", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ earlier$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
         DisplayFormat(key: "Move %@ later", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ later$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
 ''',
@@ -1350,9 +1352,10 @@ def check(root, baseline, output):
         'Open the other LiveContainer. The app is under Apps there.',
         'The app stays in LiveContainer too and keeps its data. While it is open in one of them, tapping it in the other one takes you there.',
         'This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps.',
-        # A copy that an update of LiveContainer did not change.
-        '%@ may be from an earlier version',
+        # A copy that an update of LiveContainer did not change, and one that nobody has opened yet.
+        '%@ may be from an earlier version', 'Open %@ once',
         'An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay.',
+        'After that, LiveContainer knows which version it is. If this notice stays, install it again above and open it once more. Its apps and data stay.',
     }
     other_container = (root / 'LiveContainerSwiftUI/Models/V3SecondaryContainer.swift').read_text(encoding='utf-8')
     other_container_views = (root / 'LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift').read_text(encoding='utf-8')
@@ -1361,14 +1364,16 @@ def check(root, baseline, output):
         g.block(other_container, anchor) for anchor in ('enum V3SecondaryContainerGuide {', 'enum V3SharedAppGuide: CaseIterable {'))) if ' ' in text}
     actual_container_keys.update(re.findall(r'error = "([^"]+)" \+ "\\nError ID: SS-MULTI-D001"', g.block(s['ui'], 'func explainFirstLiveContainer() {')))
     copies = g.block(other_container, 'enum V3ContainerBuilds {')
-    assert copies.count(' may be from an earlier version"') == 1
-    actual_container_keys |= {'%@ may be from an earlier version', *re.findall(r'static let advice = "([^"]+)"', copies)}
+    assert copies.count('isFromAnotherBuild ? "\\(name) may be from an earlier version" : "Open \\(name) once" }') == 1
+    advice = re.findall(r'^ +[?:] "([^"\\]+)"$', g.block(copies, 'var advice: String {'), re.M)
+    assert len(advice) == 2, advice
+    actual_container_keys |= {'%@ may be from an earlier version', 'Open %@ once', *advice}
     assert actual_container_keys == other_container_keys, actual_container_keys ^ other_container_keys
     for shown in ('V3LocalizedLabel(V3SecondaryContainerGuide.title, ', 'V3LocalizedText(V3SecondaryContainerGuide.purpose)',
                   'V3LocalizedText(V3SecondaryContainerGuide.elsewhere)', 'V3LocalizedText(V3SecondaryContainerGuide.missing)',
                   'V3LocalizedText(V3SharedAppGuide.here.title)', 'V3NumberedSteps(steps: guide.steps)',
-                  'V3LocalizedText(V3SharedAppGuide.afterwards)', 'V3LocalizedLabel(V3ContainerBuilds.title(scheme), ',
-                  'V3LocalizedText(V3ContainerBuilds.advice)'):
+                  'V3LocalizedText(V3SharedAppGuide.afterwards)', 'V3LocalizedLabel(copy.title, ',
+                  'V3LocalizedText(copy.advice)'):
         assert shown in other_container_views, shown
     assert 'V3LocalizedText(steps[index])' in g.block(guide_views, 'struct V3NumberedSteps: View {')
     assert 'V3LocalizedText(V3SharedAppGuide.elsewhere.title)' in (root / 'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift').read_text(encoding='utf-8')
@@ -1449,7 +1454,7 @@ def check(root, baseline, output):
         'Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh.',
         "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start.",
         'Apps that are open in LiveContainer2 are not in the way.',
-        'Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh.',
+        'Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.',
         'Refresh automatically',
         'How often',
         'Preferred time',
@@ -1503,7 +1508,7 @@ def check(root, baseline, output):
     app_list = (root / 'LiveContainerSwiftUI/Views/AppList/LCAppListView.swift').read_text(encoding='utf-8')
     host = (root / 'LiveContainerSwiftUI/App/AppDelegate.swift').read_text(encoding='utf-8')
     # Every text of the model is a sentence or a title of several words; the names of symbols have no space.
-    actual_automatic_keys = {text for text in re.findall(r'"([^"\n]+)"', automatic) if ' ' in text}
+    actual_automatic_keys = {text.replace('\\($0)', '%@') for text in re.findall(r'"([^"\n]+)"', automatic) if ' ' in text}
     rows = re.findall(r'row\("([^"]+)", [^\n]+, none: "([^"]+)"\)', automatic_views)
     assert len(rows) == 3, rows
     actual_automatic_keys.update(text for row in rows for text in row)
@@ -1568,7 +1573,7 @@ def check(root, baseline, output):
         assert not re.search('[a-z][A-Z]', words.replace('SideStore', '')), (name, words)
     # A sentence with a number or a name in it is found by its format. Each one has its translations.
     sentences = [json.loads(key) for key in re.findall(r'DisplayFormat\(key: ("(?:\\.|[^"\\])*")', s['localization'])]
-    assert len(sentences) == len(set(sentences)) == 104, len(sentences)
+    assert len(sentences) == len(set(sentences)) == 106, len(sentences)
     for key in sentences:
         for language in g.LANGUAGES:
             entry = catalog['strings'].get(key, {}).get('localizations', {}).get(language, {})

@@ -123580,41 +123580,6 @@
         }
       }
     },
-    "Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יש להתקין שוב את LiveContainer2 בהגדרות, תחת 'מופעי LiveContainer מרובים'. ייתכן שהעותק הנוכחי הוא מגרסה קודמת, והוא עלול להפריע לרענון האוטומטי."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在“设置”的“多LiveContainer”中重新安装 LiveContainer2。当前副本可能来自较早的版本，会干扰自动刷新。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請在「設定」的「多個LiveContainer」中重新安裝 LiveContainer2。目前的副本可能來自較早的版本，會干擾自動重新整理。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установите LiveContainer2 ещё раз в настройках, в разделе «Несколько экземпляров LiveContainer». Нынешняя копия может быть более ранней версии и мешать автообновлению."
-          }
-        }
-      }
-    },
     "Use Only One Server": {
       "extractionState": "manual",
       "localizations": {
@@ -123808,19 +123773,124 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple ID 已登录，但 另一个登录会话正在进行。无法将此请求与其匹配。请等待完成，然后重新加载状态。"
+            "value": "Apple ID 已登录，但另一个登录会话正在进行。无法将此请求与其匹配。请等待完成，然后重新加载状态。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple ID 已登入，但 另一個登入工作階段正在進行，但無法確認此請求是否屬於該工作階段。請等待完成，然後重新載入狀態。"
+            "value": "Apple ID 已登入，但另一個登入工作階段正在進行，且無法確認此請求是否屬於該工作階段。請等待完成，然後重新載入狀態。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Вход в Apple ID выполнен, но другая сессия входа активна. Не удалось сопоставить этот запрос с ней. Дождитесь её завершения и обновите статус."
+          }
+        }
+      }
+    },
+    "Open %@ once": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@ once"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את %@ פעם אחת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开一次 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟一次 %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте %@ один раз"
+          }
+        }
+      }
+    },
+    "After that, LiveContainer knows which version it is. If this notice stays, install it again above and open it once more. Its apps and data stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After that, LiveContainer knows which version it is. If this notice stays, install it again above and open it once more. Its apps and data stay."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחרי כן LiveContainer יודע מאיזו גרסה הוא. אם ההודעה הזו נשארת, יש להתקין אותו שוב למעלה ולפתוח אותו פעם נוספת. האפליקציות והנתונים שלו נשארים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之后 LiveContainer 就能知道它是哪个版本。如果此提示仍然存在，请在上方重新安装它，然后再打开一次。它的应用和数据会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之後 LiveContainer 就能知道它是哪個版本。如果此提示仍然存在，請在上方重新安裝它，然後再開啟一次。它的 App 和資料會保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После этого LiveContainer узнает, какая это версия. Если это сообщение не исчезнет, установите его выше ещё раз и снова откройте. Его приложения и данные сохранятся."
+          }
+        }
+      }
+    },
+    "Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at %@ in Settings, under Multiple LiveContainers. A copy from an earlier version can disturb automatic refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את %@ בהגדרות, תחת 'מופעי LiveContainer מרובים'. עותק מגרסה קודמת עלול להפריע לרענון האוטומטי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”的“多LiveContainer”中查看 %@。较早版本的副本会干扰自动刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「設定」的「多個LiveContainer」中查看 %@。較早版本的副本會干擾自動重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте %@ в настройках, в разделе «Несколько экземпляров LiveContainer». Копия более ранней версии может мешать автообновлению."
           }
         }
       }

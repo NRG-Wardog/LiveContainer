@@ -77,7 +77,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     @StateObject private var installLC2Alert = AlertHelper<Int>()
     @State private var launchPriorityItems: [LaunchPriorityLC] = []
     @State private var installedSchemes: Set<String> = []
-    @State private var olderCopies: [String] = []
+    @State private var olderCopies: [V3ContainerBuilds.Copy] = []
     @State private var installPreflight: V3CloneInstallPreflight?
     // Owns the single in-flight install attempt; nil means the view may begin.
     @State private var installInFlight: String?
@@ -95,7 +95,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
             }
 
             if !olderCopies.isEmpty {
-                Section { V3OlderCopyNotice(schemes: olderCopies) }
+                Section { ForEach(olderCopies) { V3OlderCopyNotice(copy: $0) } }
             }
 
             Section {

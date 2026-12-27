@@ -27,7 +27,7 @@ REQUIRED_CASES = [
     'exact-exactly-sufficient', 'unknown-decision', 'no-inventory-is-unknown',
     'extensions-two-missing', 'extensions-insufficient',
     'preflight-ready', 'preflight-stale-unknown', 'preflight-blocked',
-    'preflight-unavailable', 'clone-packaging-no-extensions',
+    'preflight-unavailable', 'preflight-paid-no-active-apps', 'clone-packaging-no-extensions',
 ]
 
 
@@ -39,6 +39,8 @@ class DeveloperCapacityContract(unittest.TestCase):
         for label in ['Account Type', 'App ID Limit', 'Registered App IDs',
                       'Available App IDs', 'Active Sideloaded Apps', 'Inventory']:
             self.assertIn(label, source)
+        # SideStore counts active apps for free accounts only. For others the row would always say 0.
+        self.assertIn('if capacity.isFreeAccount { capacityRow("Active Sideloaded Apps", capacityActiveText(capacity)) }', source)
         # A missing capacity is never rendered as a zero.
         self.assertIn('Capacity unavailable. Reload Developer Data', source)
 

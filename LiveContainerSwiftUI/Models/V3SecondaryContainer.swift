@@ -51,10 +51,21 @@ enum V3SharedAppGuide: CaseIterable {
 // not change them, and a copy from an earlier version can write into the plan of automatic refresh.
 enum V3ContainerBuilds {
     static let key = "LCContainerBuilds"
-    static let advice = "An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay."
 
-    static func title(_ scheme: String) -> String {
-        "\(scheme.replacingOccurrences(of: "livecontainer", with: "LiveContainer")) may be from an earlier version"
+    /// A copy that did not write down the build of this app.
+    struct Copy: Equatable, Identifiable {
+        let name: String
+        /// It wrote down another build. Without this it wrote down none: nobody has opened it yet, or it is from
+        /// before copies did that. Only opening it tells the two apart.
+        let isFromAnotherBuild: Bool
+        var id: String { name }
+
+        var title: String { isFromAnotherBuild ? "\(name) may be from an earlier version" : "Open \(name) once" }
+        var advice: String {
+            isFromAnotherBuild
+                ? "An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay."
+                : "After that, LiveContainer knows which version it is. If this notice stays, install it again above and open it once more. Its apps and data stay."
+        }
     }
 
     static var own: String? { Bundle.main.object(forInfoDictionaryKey: "LCBuilderCommit") as? String }
@@ -68,11 +79,13 @@ enum V3ContainerBuilds {
         store.set(builds, forKey: key)
     }
 
-    /// The installed copies that are from another build, or that never wrote down which one.
-    static func older(than build: String?, installed: [String], in store: UserDefaults) -> [String] {
+    /// The installed copies that may be older than this app.
+    static func older(than build: String?, installed: [String], in store: UserDefaults) -> [Copy] {
         guard let build, !build.isEmpty else { return [] }
         let builds = store.dictionary(forKey: key) as? [String: String] ?? [:]
-        return installed.map { $0.lowercased() }.filter { $0 != "livecontainer" && builds[$0] != build }
+        return installed.map { $0.lowercased() }.filter { $0 != "livecontainer" && builds[$0] != build }.map {
+            Copy(name: $0.replacingOccurrences(of: "livecontainer", with: "LiveContainer"), isFromAnotherBuild: builds[$0] != nil)
+        }
     }
 }
 
