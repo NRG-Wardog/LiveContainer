@@ -134,6 +134,33 @@ PROFILE_SELECTION_DIAGNOSTIC_KEYS = {
 }
 CURRENT_LOCAL_REFRESH_KEYS = (BASELINE_LOCAL_REFRESH_KEYS - set(LOCAL_REFRESH_REPLACEMENTS)) | set(LOCAL_REFRESH_REPLACEMENTS.values()) | PRESERVATION_DIAGNOSTIC_KEYS | PROFILE_SELECTION_DIAGNOSTIC_KEYS
 
+# Five setup messages are shown in plainer words. The stored message, which is also the copied one, stays.
+# Exact reviewed pairs: the renderer must show the second text, and no other setup message may have one.
+PLAIN_WORDS = {
+    'Another refresh took the scheduler first. Wait for it to finish, then start Test Refresh again.':
+        'Another refresh started first. Wait until it has finished, then start Test Refresh again.',
+    'Open Refresh Manager to reconcile the run, then run Test Refresh again. Copy Diagnostics if the result remains missing.':
+        'Open Refresh Manager and check this refresh, then start Test Refresh again. If the result is still missing, tap Copy Diagnostics.',
+    'Refresh failed, but no safe underlying cause was available.':
+        'The refresh failed. The exact cause is not known.',
+    'Review the observed profile validity and signing setup before another action. No automatic retry will occur.':
+        'Before you go on, check the expiration date of the app, and Account & Signing. Nothing is tried again automatically.',
+    'Your device check was acknowledged. No installation was repeated and renewal was not marked verified. Start a separate manual refresh only if needed. Automatic refresh remains paused until a new manual refresh is verified.':
+        'Your check was saved. Nothing was installed again, and this does not count as a renewal. Automatic refresh stays paused until a new refresh that you start is confirmed.',
+}
+
+def plain_words(localization, keys):
+    """The setup messages that the actual renderer replaces, with the words that it shows instead."""
+    begin, end = 'private static let displayAliases: [String: String] = [\n', '\n    ]\n'
+    assert localization.count(begin) == 1
+    lines = localization.split(begin, 1)[1].split(end, 1)[0].split('\n')
+    aliases = '\n'.join(line for line in lines if not line.lstrip().startswith('//'))
+    pair = r'("(?:[^"\\\n]|\\.)*"):\s*("(?:[^"\\\n]|\\.)*"),'
+    assert not re.sub(pair, '', aliases).strip(), 'Every replacement must be read'
+    pairs = [tuple(map(json.loads, found)) for found in re.findall(pair, aliases)]
+    assert len(dict(pairs)) == len(pairs), 'A message has two replacements'
+    return {key: words for key, words in pairs if key in set(keys)}
+
 def local_refresh_keys(s):
     if LOCAL_REFRESH_ANCHORS[0] not in s['identity_diagnostics']:
         return set()
@@ -300,6 +327,8 @@ def generate(root, out, baseline=None):
     assert inventory['title_cases'], 'Typed setup titles are required'
     out.mkdir(parents=True, exist_ok=True)
     catalog = json.loads(s['catalog'])['strings']
+    assert plain_words(s['localization'], inventory['keys']) == PLAIN_WORDS, 'Exact plain words of setup messages'
+    assert not catalog_missing(sorted(PLAIN_WORDS.values()), catalog), 'Untranslated plain words'
     rows = {language: {key: row['localizations'][language]['stringUnit']['value']
             for key, row in catalog.items()
             if 'stringUnit' in row.get('localizations', {}).get(language, {})}
@@ -329,7 +358,7 @@ def generate(root, out, baseline=None):
         inventory['baseline_missing'] = catalog_missing(inventory['keys'], baseline_catalog)
         (out / 'baseline_missing_keys.json').write_text(json.dumps({language: sorted({row['key'] for row in inventory['baseline_missing'] if row['language'] == language}) for language in LANGUAGES}) + '\n')
     (out / 'coverage.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n')
-    expected = {language: {key: rows[language][key] for key in inventory['keys']} for language in LANGUAGES}
+    expected = {language: {key: rows[language][PLAIN_WORDS.get(key, key)] for key in inventory['keys']} for language in LANGUAGES}
     (out / 'expected.json').write_text(json.dumps(expected, ensure_ascii=False, indent=2) + '\n')
     # The entire real localization implementation is compiled by an authorized
     # native CI run. No independently reimplemented renderer stands in for it.

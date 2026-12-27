@@ -1380,6 +1380,21 @@ def check(root, baseline, output):
             saved = localizations.pop(language)
             assert {'key': key, 'language': language} in g.catalog_missing(replacement_keys, catalog['strings'])
             localizations[language] = saved
+    # Exactly the reviewed setup messages have plainer words. One more, one less, other words or a
+    # replacement that cannot be read must not pass.
+    assert g.plain_words(s['localization'], current['keys']) == g.PLAIN_WORDS
+    known, words = sorted(g.PLAIN_WORDS.items())[0]
+    unknown = sorted(set(current['keys']) - set(g.PLAIN_WORDS))[0]
+    entry = '        ' + json.dumps(known) + ':\n            ' + json.dumps(words) + ',\n'
+    assert s['localization'].count(entry) == 1
+    for changed in ('', entry.replace(words, words[:-1]), entry + entry.replace(known, unknown), entry + entry,
+                    entry.replace('":\n', '": (').replace('",\n', '"),\n')):
+        try:
+            assert g.plain_words(s['localization'].replace(entry, changed, 1), current['keys']) == g.PLAIN_WORDS
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('Changed plain words escaped the exact pairs: ' + changed)
     manifest = g.generate(root, output, baseline)
     assert len(manifest['expected_case_names']) == len(set(manifest['expected_case_names'])) == manifest['expected_native_case_count']
     assert set(manifest['expected_case_names']) == set(g.expected_case_names(current | {'baseline_missing': negative}))
