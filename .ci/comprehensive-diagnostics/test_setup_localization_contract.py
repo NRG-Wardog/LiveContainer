@@ -324,7 +324,14 @@ def check(root, baseline, output):
             assert source.count(addition) == 1, addition
             source = source.replace(addition, '', 1)
         return source
-    normalized = normalize_owned_titles(normalize_connection_evidence(normalize_local_vpn_guidance(normalize_uncertainty_recovery(normalize_ui_acceptance_identifiers(view)))))
+    def normalize_page_direction(source):
+        # The pairing page opens over the setup page. There it needs the direction of the chosen language
+        # again, as every such page does. Exactly this line is the reviewed addition.
+        page = '                    .navigationViewStyle(StackNavigationViewStyle())\n'
+        addition = '                    .modifier(V3PageDirection())\n'
+        assert source.count('V3PageDirection') == source.count(page + addition) == 1
+        return source.replace(page + addition, page, 1)
+    normalized = normalize_owned_titles(normalize_connection_evidence(normalize_local_vpn_guidance(normalize_uncertainty_recovery(normalize_ui_acceptance_identifiers(normalize_page_direction(view))))))
     assert normalized == normalize_owned_titles(old_view)
     # Prove a changed identifier is not erased by the exact identifier projection.
     changed_identifier = view.replace(

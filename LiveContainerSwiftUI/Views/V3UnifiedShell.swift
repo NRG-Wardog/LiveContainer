@@ -7890,6 +7890,17 @@ extension LCAppModel {
     var v3Identity: V3AppIdentity { .guest(path: appInfo.relativeBundlePath ?? appInfo.bundlePath() ?? "") }
 }
 
+// V3_PAGE_DIRECTION_V1: iOS gives a page that opens over another one the direction of the phone's
+// language. This gives it the direction of the language that was chosen in the app, like the main screen.
+struct V3PageDirection: ViewModifier {
+    @ObservedObject private var languageState = V3HostLanguageState.shared
+    func body(content: Content) -> some View {
+        content
+            .environment(\.layoutDirection, languageState.selected.isRightToLeft ? .rightToLeft : .leftToRight)
+            .background(V3HostLanguageUIKitBridge(language: languageState.selected))
+    }
+}
+
 struct V3UnifiedShell: View {
     @ObservedObject private var languageState = V3HostLanguageState.shared
     var body: some View {
@@ -8192,7 +8203,7 @@ struct V3UnifiedTabs: View {
             status.operationCoverDidDismiss()
             operationSheetDidDismiss()
         }) { request in
-            V3OperationSheet(request: request).environmentObject(status)
+            V3OperationSheet(request: request).environmentObject(status).modifier(V3PageDirection())
         }
         .sheet(isPresented: $status.signInPresented, onDismiss: {
             status.reload()
@@ -8200,6 +8211,7 @@ struct V3UnifiedTabs: View {
         }) {
             NavigationView { V3SignInView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
+                .modifier(V3PageDirection())
         }
         // V3_PRESENTATION_OWNERSHIP_V1: while Setup is up it owns the visible
         // screen, so it also owns issue-alert presentation (see V3IssueAlert
@@ -8210,22 +8222,27 @@ struct V3UnifiedTabs: View {
             NavigationView { V3SetupAssistantView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
                 .modifier(V3IssueAlert(status: status, isEnabled: status.setupPresented))
+                .modifier(V3PageDirection())
         }
         .sheet(isPresented: $status.connectionPresented) {
             NavigationView { V3ConnectionView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
+                .modifier(V3PageDirection())
         }
         .sheet(isPresented: $status.anisettePresented) {
             NavigationView { V3AnisetteView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
+                .modifier(V3PageDirection())
         }
         .sheet(isPresented: $status.certificatesPresented) {
             NavigationView { V3CertificatesView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
+                .modifier(V3PageDirection())
         }
         .sheet(isPresented: $status.pairingPresented) {
             NavigationView { V3PairingView().environmentObject(status) }
                 .navigationViewStyle(StackNavigationViewStyle())
+                .modifier(V3PageDirection())
         }
         // V3_PRESENTATION_OWNERSHIP_V1: the Setup sheet presents its own copy
         // of this alert while it is up, so the root copy stays disabled then.
@@ -8632,6 +8649,7 @@ struct V3DiagnosticPreviewSheet: View {
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
+                    .environment(\.layoutDirection, .leftToRight)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -8649,6 +8667,7 @@ struct V3DiagnosticPreviewSheet: View {
                 }
             }
         }
+        .modifier(V3PageDirection())
     }
 }
 
@@ -11175,6 +11194,7 @@ struct V3LegacyReplacementAction: View {
                     Button("Cancel") { task?.cancel(); showingReview = false }
                 } }
             }
+            .modifier(V3PageDirection())
         }
         .onChange(of: scenePhase) { phase in
             if phase != .active {
@@ -19455,6 +19475,7 @@ struct V3SetupAssistantView: View {
                 // to iOS 15.
                 NavigationView { V3PairingView().environmentObject(status) }
                     .navigationViewStyle(StackNavigationViewStyle())
+                    .modifier(V3PageDirection())
             }
             Section("Apple Account") {
                 setupRow(icon: "person.crop.circle", title: .appleID,
