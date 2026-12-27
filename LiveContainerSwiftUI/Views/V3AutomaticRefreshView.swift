@@ -38,6 +38,14 @@ extension V3AutomaticRefreshNeeds {
     static var anotherLiveContainerIsInstalled: Bool {
         URL(string: "livecontainer2://").map { UIApplication.shared.canOpenURL($0) } ?? false
     }
+
+    @MainActor
+    static var copyMayBeOld: Bool {
+        let installed = ["livecontainer2", "livecontainer3"].filter {
+            URL(string: $0 + "://").map { UIApplication.shared.canOpenURL($0) } ?? false
+        }
+        return !V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installed, in: LCUtils.appGroupUserDefault).isEmpty
+    }
 }
 
 extension LiveContainerAutoRefreshScheduler {

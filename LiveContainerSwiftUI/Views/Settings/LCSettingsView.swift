@@ -410,7 +410,7 @@ struct LCSettingsView: View {
                         Text("lc.settings.dontSign".loc)
                     }
                 } footer: {
-                    Text("lc.settings.dontSignDesc".loc)
+                    Text(verbatim: V3OnScreenText.of("lc.settings.dontSignDesc".loc, language: .selected))
                 }
 
                 Section {

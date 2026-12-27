@@ -101,7 +101,7 @@ struct LCContainerView : View {
                         }
                     }
                 } footer: {
-                    Text("lc.container.defaultContainerDesc".loc)
+                    Text(verbatim: V3OnScreenText.of("lc.container.defaultContainerDesc".loc, language: .selected))
                 }
                 
                 Section {

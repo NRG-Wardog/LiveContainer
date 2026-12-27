@@ -62,6 +62,22 @@ struct V3OpenFirstLiveContainer: View {
     }
 }
 
+/// In the first LiveContainer: a copy that has to be installed again after an update.
+struct V3OlderCopyNotice: View {
+    let schemes: [String]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(schemes, id: \.self) { scheme in
+                V3LocalizedLabel(V3ContainerBuilds.title(scheme), systemImage: "exclamationmark.triangle.fill").foregroundColor(.orange)
+            }
+            V3LocalizedText(V3ContainerBuilds.advice)
+                .font(.footnote).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct V3SharedAppSteps: View {
     let guide: V3SharedAppGuide
     var body: some View {

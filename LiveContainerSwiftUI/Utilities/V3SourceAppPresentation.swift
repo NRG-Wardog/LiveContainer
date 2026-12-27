@@ -272,40 +272,31 @@ struct V3CloneInstallPreflight: Equatable {
         state != .ready || capacity?.authority(at: Date()) != .authoritative
     }
 
+    /// What this needs from the Apple account, and what is left there. Every line is a sentence of its own, so
+    /// that each can be shown in the language of the person.
     var summary: String {
         guard let plan, let capacity else {
-            return "App ID capacity is unavailable. Refresh the inventory before installing."
+            return "How many App IDs your Apple account has left could not be checked. Tap Refresh Capacity to try again."
         }
         var lines: [String] = []
-        let registered = capacity.registeredAppIDs.map(String.init) ?? "unknown"
-        let reusable = (plan.reusableMain == nil ? 0 : 1) + plan.reusableExtensions.count
-        lines.append("App IDs: \(registered) registered · \(plan.requiredNewMain + plan.requiredNewExtensions) new required · \(reusable) reusable · \(availableText(capacity.availability)) available")
-        lines.append("Extensions: \(plan.extensionIdentifiers.count) required")
-        if let usage = capacity.activeAppUsage {
-            let limit = capacity.activeAppLimit.map(String.init) ?? "not reported"
-            lines.append("Active apps: \(usage) of \(limit)")
-        }
-        switch plan.decision {
-        case .insufficient(let required, let available):
-            lines.append("Not enough capacity: \(required) new App ID(s) required, at most \(available) available.")
-        case .unknown:
-            lines.append("Capacity is unknown; Apple's response at install time remains authoritative.")
-        case .possiblySufficient:
-            if case .upperBound = capacity.availability {
-                lines.append("Capacity is an upper bound; Apple's response at install time remains authoritative.")
+        if case .insufficient(let required, let available) = plan.decision {
+            lines.append("Not enough App IDs: \(required) needed, \(available) left. With a free Apple account, each one is free again after 7 days.")
+        } else {
+            let needed = plan.requiredNewMain + plan.requiredNewExtensions
+            lines.append(needed == 0 ? "This needs no new App ID."
+                : needed == 1 ? "This needs one new App ID." : "This needs \(needed) new App IDs.")
+            if needed > 0 {
+                switch capacity.availability {
+                case .exact(let left): lines.append("Your Apple account has \(left) left.")
+                case .upperBound(let left): lines.append("Your Apple account has at most \(left) left.")
+                case .unknown: lines.append("It is not known how many your Apple account has left. Apple decides when you install.")
+                }
             }
-        case .sufficientExact:
-            break
+        }
+        if let usage = capacity.activeAppUsage {
+            lines.append("Active apps: \(usage)" + (capacity.activeAppLimit.map { " of \($0)" } ?? ""))
         }
         return lines.joined(separator: "\n")
-    }
-
-    private func availableText(_ availability: V3DeveloperCapacity.Availability) -> String {
-        switch availability {
-        case .exact(let value): return "\(value)"
-        case .upperBound(let value): return "up to \(value)"
-        case .unknown: return "unknown"
-        }
     }
 }
 

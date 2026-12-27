@@ -47,6 +47,35 @@ enum V3SharedAppGuide: CaseIterable {
     }
 }
 
+// V3_CONTAINER_BUILDS_V1: LiveContainer2 and LiveContainer3 are copies of this app. An update of LiveContainer does
+// not change them, and a copy from an earlier version can write into the plan of automatic refresh.
+enum V3ContainerBuilds {
+    static let key = "LCContainerBuilds"
+    static let advice = "An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay."
+
+    static func title(_ scheme: String) -> String {
+        "\(scheme.replacingOccurrences(of: "livecontainer", with: "LiveContainer")) may be from an earlier version"
+    }
+
+    static var own: String? { Bundle.main.object(forInfoDictionaryKey: "LCBuilderCommit") as? String }
+
+    /// A copy writes down which build it is from, each time it starts.
+    static func remember(_ build: String?, for scheme: String?, in store: UserDefaults) {
+        guard let build, !build.isEmpty, let scheme = scheme?.lowercased(), scheme != "livecontainer" else { return }
+        var builds = store.dictionary(forKey: key) as? [String: String] ?? [:]
+        guard builds[scheme] != build else { return }
+        builds[scheme] = build
+        store.set(builds, forKey: key)
+    }
+
+    /// The installed copies that are from another build, or that never wrote down which one.
+    static func older(than build: String?, installed: [String], in store: UserDefaults) -> [String] {
+        guard let build, !build.isEmpty else { return [] }
+        let builds = store.dictionary(forKey: key) as? [String: String] ?? [:]
+        return installed.map { $0.lowercased() }.filter { $0 != "livecontainer" && builds[$0] != build }
+    }
+}
+
 /// The folder with the shared apps, compared with the list on the screen.
 enum V3SharedAppFolder {
     struct Change: Equatable {

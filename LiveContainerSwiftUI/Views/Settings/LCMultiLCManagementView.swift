@@ -77,6 +77,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     @StateObject private var installLC2Alert = AlertHelper<Int>()
     @State private var launchPriorityItems: [LaunchPriorityLC] = []
     @State private var installedSchemes: Set<String> = []
+    @State private var olderCopies: [String] = []
     @State private var installPreflight: V3CloneInstallPreflight?
     // Owns the single in-flight install attempt; nil means the view may begin.
     @State private var installInFlight: String?
@@ -91,6 +92,10 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
                 InstallAnotherLCButton(lcName: "LiveContainer3", detected: installedSchemes.contains("livecontainer3"), busy: installInFlight != nil, delegate: self)
             } header: {
                 Text("lc.settings.multiLCInstall".loc)
+            }
+
+            if !olderCopies.isEmpty {
+                Section { V3OlderCopyNotice(schemes: olderCopies) }
             }
 
             Section {
@@ -161,13 +166,13 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
                 installLC2Alert.close(result: 0)
             }
         } message: {
-            Text("lc.settings.multiLCInstallAlertDesc %@".localizeWithFormat(storeName)
-                 + (installPreflight.map { "\n\n" + $0.summary } ?? ""))
+            Text(verbatim: V3OnScreenText.of("lc.settings.multiLCInstallAlertDesc %@".localizeWithFormat(storeName)
+                 + (installPreflight.map { "\n\n" + V3Localization.prose($0.summary) } ?? ""), language: .selected))
         }
         .alert("lc.common.error".loc, isPresented: $errorShow) {
             Button("lc.common.ok".loc, role: .cancel) {}
         } message: {
-            Text(errorInfo)
+            Text(verbatim: V3OnScreenText.of(errorInfo, language: .selected))
         }
         .sheet(isPresented: $showShareSheet) {
             if let shareURL = shareURL {
@@ -190,6 +195,8 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
 
     private func refreshInstallationObservations() {
         installedSchemes = Set(knownLiveContainers.map(\.scheme).filter(isInstalled))
+        olderCopies = V3ContainerBuilds.older(than: V3ContainerBuilds.own, installed: installedSchemes.sorted(),
+                                              in: LCUtils.appGroupUserDefault)
         reloadLaunchPriorityItems()
     }
 
@@ -271,7 +278,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
                 // A definitive capacity shortfall stops before packaging or
                 // staging, so no avoidable portal mutation or file work runs.
                 if preflight.blocks {
-                    errorInfo = preflight.summary
+                    errorInfo = V3Localization.prose(preflight.summary)
                     errorShow = true
                     installPreflight = nil
                     return
@@ -309,7 +316,7 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
             if(result == 2) {
                 // A rejected handoff is a visible failure, not a silent return.
                 if !v3Status.stageSharedIPA(packedIpaUrl, title: "Install " + name) {
-                    errorInfo = v3Status.error ?? "The install could not be started."
+                    errorInfo = V3Localization.prose(v3Status.error ?? "The install could not be started.")
                     errorShow = true
                 }
                 return

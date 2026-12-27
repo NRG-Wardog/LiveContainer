@@ -123124,6 +123124,706 @@
           }
         }
       }
+    },
+    "This needs no new App ID.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs no new App ID."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא נדרש לכך App ID חדש."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不需要新的 App ID。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不需要新的 App ID。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый App ID для этого не нужен."
+          }
+        }
+      }
+    },
+    "This needs one new App ID.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs one new App ID."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדרש לכך App ID חדש אחד."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这需要一个新的 App ID。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這需要一個新的 App ID。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этого нужен один новый App ID."
+          }
+        }
+      }
+    },
+    "This needs %lld new App IDs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs %lld new App IDs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מספר מזהי App ID חדשים שנדרשים לכך: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这需要 %lld 个新的 App ID。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這需要 %lld 個新的 App ID。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этого нужны новые App ID: %lld."
+          }
+        }
+      }
+    },
+    "Your Apple account has %lld left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Apple account has %lld left."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מספר מזהי App ID שנותרו בחשבון Apple: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Apple 账户还剩 %lld 个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Apple 帳號還剩 %lld 個。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В вашей учётной записи Apple осталось App ID: %lld."
+          }
+        }
+      }
+    },
+    "Your Apple account has at most %lld left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Apple account has at most %lld left."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מספר מזהי App ID שנותרו בחשבון Apple, לכל היותר: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Apple 账户最多还剩 %lld 个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Apple 帳號最多還剩 %lld 個。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В вашей учётной записи Apple осталось App ID, не больше: %lld."
+          }
+        }
+      }
+    },
+    "It is not known how many your Apple account has left. Apple decides when you install.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not known how many your Apple account has left. Apple decides when you install."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ידוע כמה מזהי App ID נותרו בחשבון Apple. ההחלטה של Apple מתקבלת בזמן ההתקנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不知道你的 Apple 账户还剩多少个。安装时由 Apple 决定。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不知道你的 Apple 帳號還剩多少個。安裝時由 Apple 決定。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько App ID осталось в вашей учётной записи Apple, неизвестно. Apple решает это при установке."
+          }
+        }
+      }
+    },
+    "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין מספיק מזהי App ID: נדרשים %lld, נותרו %lld. בחשבון Apple חינמי, כל אחד מהם מתפנה שוב אחרי 7 ימים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ID 不足：需要 %lld 个，还剩 %lld 个。使用免费 Apple 账户时，每个 App ID 在 7 天后会重新可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ID 不足：需要 %lld 個，還剩 %lld 個。使用免費 Apple 帳號時，每個 App ID 在 7 天後會重新可用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не хватает App ID: нужно %lld, осталось %lld. В бесплатной учётной записи Apple каждый освобождается через 7 дней."
+          }
+        }
+      }
+    },
+    "Active apps: %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active apps: %lld of %lld"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציות פעילות: %lld מתוך %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用的应用：%lld / %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已啟用的 App：%lld / %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активные приложения: %lld из %lld"
+          }
+        }
+      }
+    },
+    "Active apps: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active apps: %lld"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציות פעילות: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用的应用：%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已啟用的 App：%lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активные приложения: %lld"
+          }
+        }
+      }
+    },
+    "How many App IDs your Apple account has left could not be checked. Tap Refresh Capacity to try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many App IDs your Apple account has left could not be checked. Tap Refresh Capacity to try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא היה אפשר לבדוק כמה מזהי App ID נותרו בחשבון Apple. כדי לנסות שוב, יש להקיש על 'רענון נתוני המכסה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法检查你的 Apple 账户还剩多少 App ID。请轻点“刷新名额数据”重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法檢查你的 Apple 帳號還剩多少 App ID。請點一下「重新整理名額資料」再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить, сколько App ID осталось в вашей учётной записи Apple. Чтобы повторить, нажмите «Обновить данные о лимитах»."
+          }
+        }
+      }
+    },
+    "The install could not be started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The install could not be started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא היה אפשר להתחיל את ההתקנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開始安裝。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось начать установку."
+          }
+        }
+      }
+    },
+    "%@ may be from an earlier version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ may be from an earlier version"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייתכן ש-%@ הוא מגרסה קודמת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 可能来自较早的版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 可能來自較早的版本"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: возможно, более ранняя версия"
+          }
+        }
+      }
+    },
+    "An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדכון של LiveContainer לא משנה אותו. יש להתקין אותו שוב למעלה, ואז לפתוח אותו פעם אחת. האפליקציות והנתונים שלו נשארים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 LiveContainer 不会更改它。请在上方重新安装它，然后打开一次。它的应用和数据会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 LiveContainer 不會更改它。請在上方重新安裝它，然後開啟一次。它的 App 和資料會保留。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление LiveContainer его не меняет. Установите его выше ещё раз и один раз откройте. Его приложения и данные сохранятся."
+          }
+        }
+      }
+    },
+    "Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להתקין שוב את LiveContainer2 בהגדרות, תחת 'מופעי LiveContainer מרובים'. ייתכן שהעותק הנוכחי הוא מגרסה קודמת, והוא עלול להפריע לרענון האוטומטי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”的“多LiveContainer”中重新安装 LiveContainer2。当前副本可能来自较早的版本，会干扰自动刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「設定」的「多個LiveContainer」中重新安裝 LiveContainer2。目前的副本可能來自較早的版本，會干擾自動重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите LiveContainer2 ещё раз в настройках, в разделе «Несколько экземпляров LiveContainer». Нынешняя копия может быть более ранней версии и мешать автообновлению."
+          }
+        }
+      }
+    },
+    "Use Only One Server": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Only One Server"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שימוש בשרת אחד בלבד"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只使用一个服务器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只使用一個伺服器"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать только один сервер"
+          }
+        }
+      }
+    },
+    "Move %@ earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@ earlier"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברת %@ מוקדם יותר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 %@ 前移"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 %@ 往前移"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить %@ раньше"
+          }
+        }
+      }
+    },
+    "Move %@ later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@ later"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברת %@ מאוחר יותר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 %@ 后移"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 %@ 往後移"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить %@ позже"
+          }
+        }
+      }
+    },
+    "SideStore could not confirm the provisioning result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm the provisioning result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר את תוצאת הכנת המכשיר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认设备配置结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認裝置佈建結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подтвердить результат подготовки."
+          }
+        }
+      }
+    },
+    "Apple ID is signed in, but SideStore could not confirm the provisioning result.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID is signed in, but SideStore could not confirm the provisioning result."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר ל-Apple ID, אך SideStore לא הצליח לאשר את תוצאת הכנת המכשיר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID 已登录，但 SideStore 无法确认设备配置结果。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID 已登入，但 SideStore 無法確認裝置佈建結果。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход с Apple ID выполнен, но SideStore не удалось подтвердить результат подготовки."
+          }
+        }
+      }
+    },
+    "Apple ID is signed in, but another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID is signed in, but another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר ל-Apple ID, אך סשן כניסה אחר פעיל. לא ניתן לשייך אליו בקשה זו. יש להמתין לסיומו ואז לטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID 已登录，但 另一个登录会话正在进行。无法将此请求与其匹配。请等待完成，然后重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ID 已登入，但 另一個登入工作階段正在進行，但無法確認此請求是否屬於該工作階段。請等待完成，然後重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход в Apple ID выполнен, но другая сессия входа активна. Не удалось сопоставить этот запрос с ней. Дождитесь её завершения и обновите статус."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

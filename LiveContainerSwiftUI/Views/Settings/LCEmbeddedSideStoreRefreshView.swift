@@ -247,7 +247,8 @@ struct LCEmbeddedSideStoreRefreshView: View {
             }
             Section {
                 V3NumberedSteps(steps: V3AutomaticRefreshNeeds.steps(
-                    hasAnotherLiveContainer: V3AutomaticRefreshNeeds.anotherLiveContainerIsInstalled))
+                    hasAnotherLiveContainer: V3AutomaticRefreshNeeds.anotherLiveContainerIsInstalled,
+                    copyMayBeOld: V3AutomaticRefreshNeeds.copyMayBeOld))
             } header: {
                 V3LocalizedText(V3AutomaticRefreshNeeds.title)
             }

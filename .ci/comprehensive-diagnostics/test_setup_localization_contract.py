@@ -736,6 +736,27 @@ def check(root, baseline, output):
 ''',
             r'''        DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
 ''',
+            r'''        DisplayFormat(key: "This needs %lld new App IDs.", regex: try? NSRegularExpression(pattern: "^This\\ needs\\ (\\d+)\\ new\\ App\\ IDs\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Your Apple account has %lld left.", regex: try? NSRegularExpression(pattern: "^Your\\ Apple\\ account\\ has\\ (\\d+)\\ left\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Your Apple account has at most %lld left.", regex: try? NSRegularExpression(pattern: "^Your\\ Apple\\ account\\ has\\ at\\ most\\ (\\d+)\\ left\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.", regex: try? NSRegularExpression(pattern: "^Not\\ enough\\ App\\ IDs:\\ (\\d+)\\ needed,\\ (\\d+)\\ left\\.\\ With\\ a\\ free\\ Apple\\ account,\\ each\\ one\\ is\\ free\\ again\\ after\\ 7\\ days\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
+        DisplayFormat(key: "Active apps: %lld of %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)\\ of\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
+        DisplayFormat(key: "Active apps: %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "%@ may be from an earlier version", regex: try? NSRegularExpression(pattern: "^(LiveContainer\\d)\\ may\\ be\\ from\\ an\\ earlier\\ version$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Move %@ earlier", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ earlier$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Move %@ later", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ later$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+''',
+            # A message of several sentences, each on its own line: a format could take the end of one and the
+            # next line together for a name.
+            r'''        // Lines that all have their own words are sentences of their own. A format could take the end of one and
+        // the next line together for a name, and then nothing was left to show.
+        if value.contains("\n") {
+            let lines = value.components(separatedBy: "\n").map {
+                translatedProse($0, language: language, bundle: bundle, depth: depth + 1)
+            }
+            if !lines.contains(where: { $0 == nil }) { return lines.compactMap { $0 }.joined(separator: "\n") }
+        }
+''',
         ]
         for addition in additions:
             assert source.count(addition) == 1, addition
@@ -1329,6 +1350,9 @@ def check(root, baseline, output):
         'Open the other LiveContainer. The app is under Apps there.',
         'The app stays in LiveContainer too and keeps its data. While it is open in one of them, tapping it in the other one takes you there.',
         'This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps.',
+        # A copy that an update of LiveContainer did not change.
+        '%@ may be from an earlier version',
+        'An update of LiveContainer does not change it. Install it again above, then open it once. Its apps and data stay.',
     }
     other_container = (root / 'LiveContainerSwiftUI/Models/V3SecondaryContainer.swift').read_text(encoding='utf-8')
     other_container_views = (root / 'LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift').read_text(encoding='utf-8')
@@ -1336,16 +1360,58 @@ def check(root, baseline, output):
     actual_container_keys = {text for text in re.findall(r'"([^"\n]*)"', ''.join(
         g.block(other_container, anchor) for anchor in ('enum V3SecondaryContainerGuide {', 'enum V3SharedAppGuide: CaseIterable {'))) if ' ' in text}
     actual_container_keys.update(re.findall(r'error = "([^"]+)" \+ "\\nError ID: SS-MULTI-D001"', g.block(s['ui'], 'func explainFirstLiveContainer() {')))
+    copies = g.block(other_container, 'enum V3ContainerBuilds {')
+    assert copies.count(' may be from an earlier version"') == 1
+    actual_container_keys |= {'%@ may be from an earlier version', *re.findall(r'static let advice = "([^"]+)"', copies)}
     assert actual_container_keys == other_container_keys, actual_container_keys ^ other_container_keys
     for shown in ('V3LocalizedLabel(V3SecondaryContainerGuide.title, ', 'V3LocalizedText(V3SecondaryContainerGuide.purpose)',
                   'V3LocalizedText(V3SecondaryContainerGuide.elsewhere)', 'V3LocalizedText(V3SecondaryContainerGuide.missing)',
                   'V3LocalizedText(V3SharedAppGuide.here.title)', 'V3NumberedSteps(steps: guide.steps)',
-                  'V3LocalizedText(V3SharedAppGuide.afterwards)'):
+                  'V3LocalizedText(V3SharedAppGuide.afterwards)', 'V3LocalizedLabel(V3ContainerBuilds.title(scheme), ',
+                  'V3LocalizedText(V3ContainerBuilds.advice)'):
         assert shown in other_container_views, shown
     assert 'V3LocalizedText(steps[index])' in g.block(guide_views, 'struct V3NumberedSteps: View {')
     assert 'V3LocalizedText(V3SharedAppGuide.elsewhere.title)' in (root / 'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift').read_text(encoding='utf-8')
     assert 'V3SecondaryContainerGuide.empty.loc' in (root / 'LiveContainerSwiftUI/Views/AppList/LCAppListView.swift').read_text(encoding='utf-8')
     assert not g.catalog_missing(other_container_keys, catalog['strings'])
+    # Before another LiveContainer is installed: what that needs from the Apple account, and what is left there.
+    copy_question_keys = {
+        'This needs no new App ID.', 'This needs one new App ID.', 'This needs %lld new App IDs.',
+        'Your Apple account has %lld left.', 'Your Apple account has at most %lld left.',
+        'It is not known how many your Apple account has left. Apple decides when you install.',
+        'Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.',
+        'Active apps: %lld of %lld', 'Active apps: %lld',
+        'How many App IDs your Apple account has left could not be checked. Tap Refresh Capacity to try again.',
+        'The install could not be started.',
+    }
+    copies_page = (root / 'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift').read_text(encoding='utf-8')
+    summary = g.block((root / 'LiveContainerSwiftUI/Utilities/V3SourceAppPresentation.swift').read_text(encoding='utf-8'), 'var summary: String {')
+    actual_copy_keys = {re.sub(r'\\\([^()]*\)', '%lld', text) for text in re.findall(r'"((?:[^"\\]|\\[^n])*)"', summary)}
+    assert ' of %lld' in actual_copy_keys
+    actual_copy_keys = {text for text in actual_copy_keys if len(text) > 6} - {' of %lld'} | {'Active apps: %lld of %lld'}
+    actual_copy_keys |= set(re.findall(r'v3Status\.error \?\? "([^"]+)"', copies_page))
+    assert actual_copy_keys == copy_question_keys, actual_copy_keys ^ copy_question_keys
+    for shown in ('V3Localization.prose($0.summary)', 'V3Localization.prose(preflight.summary)', 'V3Localization.prose(v3Status.error ?? '):
+        assert copies_page.count(shown) == 1, shown
+    for language in g.LANGUAGES:
+        words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (
+            'Refresh Capacity', 'How many App IDs your Apple account has left could not be checked. Tap Refresh Capacity to try again.')]
+        assert words[0] in words[1], language
+    # Three sentences of the sign-in page were two halves that no screen could put together, a switch of the
+    # Anisette servers read like one for the screen, and two buttons had only an English name for VoiceOver.
+    sign_in_page_keys = {
+        'SideStore could not confirm the provisioning result.',
+        'Apple ID is signed in, but SideStore could not confirm the provisioning result.',
+        'Apple ID is signed in, but another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.',
+        'Use Only One Server', 'Move %@ earlier', 'Move %@ later',
+    }
+    for used in ('"SideStore could not confirm the provisioning result.\\n" +', '"Apple ID is signed in, but SideStore could not confirm the provisioning result.\\n" +',
+                 'let accountState = authenticated ? "Apple ID is signed in, but " : ""',
+                 'message: accountState + "another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status."',
+                 'V3ToggleRow(store: store, title: "Use Only One Server", key: "disableAnisetteRotation")'):
+        assert s['ui'].count(used) == 1, used
+    assert len(re.findall(r'\.accessibilityLabel\(Text\(verbatim: V3Localization\.prose\("Move [^\n]+ (?:earlier|later)", language: ', s['ui'])) == 2
+    assert not g.catalog_missing(copy_question_keys | sign_in_page_keys, catalog['strings'])
     # V3_AUTOMATIC_REFRESH_V1: what automatic refresh is doing, what it needs and what it has done, and the
     # question that comes before an app cuts a refresh off.
     automatic_refresh_keys = {
@@ -1383,6 +1449,7 @@ def check(root, baseline, output):
         'Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh.',
         "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start.",
         'Apps that are open in LiveContainer2 are not in the way.',
+        'Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh.',
         'Refresh automatically',
         'How often',
         'Preferred time',
@@ -1501,7 +1568,7 @@ def check(root, baseline, output):
         assert not re.search('[a-z][A-Z]', words.replace('SideStore', '')), (name, words)
     # A sentence with a number or a name in it is found by its format. Each one has its translations.
     sentences = [json.loads(key) for key in re.findall(r'DisplayFormat\(key: ("(?:\\.|[^"\\])*")', s['localization'])]
-    assert len(sentences) == len(set(sentences)) == 95, len(sentences)
+    assert len(sentences) == len(set(sentences)) == 104, len(sentences)
     for key in sentences:
         for language in g.LANGUAGES:
             entry = catalog['strings'].get(key, {}).get('localizations', {}).get(language, {})
@@ -1555,7 +1622,7 @@ def check(root, baseline, output):
             words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (button, question)]
             assert words[0] in words[1], (button, language)
     assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys | question_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | sign_in_way_out_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | other_container_keys | automatic_refresh_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | sign_in_way_out_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | other_container_keys | copy_question_keys | sign_in_page_keys | automatic_refresh_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

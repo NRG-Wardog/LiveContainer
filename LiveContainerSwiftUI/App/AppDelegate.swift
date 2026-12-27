@@ -22,6 +22,10 @@ import UserNotifications
         // the embedded service, which cannot see LiveContainer's Objective-C
         // helper, resolves the identical group instead of a packaged name.
         V3SharedAppGroup.publishRuntimeGroup(LCSharedUtils.appGroupID())
+        // V3_CONTAINER_BUILDS_V1
+        if V3ContainerPlacement.isSecondary {
+            V3ContainerBuilds.remember(V3ContainerBuilds.own, for: LCUtils.appUrlScheme(), in: LCUtils.appGroupUserDefault)
+        }
         LiveContainerAutoRefreshScheduler.register()
         LiveContainerAutoRefreshScheduler.recoverAfterLaunchOrResume()
         LiveContainerAutoRefreshScheduler.schedule()

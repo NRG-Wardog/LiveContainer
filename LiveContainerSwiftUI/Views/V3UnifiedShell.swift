@@ -3805,7 +3805,10 @@ struct V3SetupCompletionInputs: Equatable {
 enum V3FailureGuidance {
     static func message(_ error: Error) -> String {
         if let combined = error as? CombinedFailure {
-            return combined.recovery + "\n" + combined.diagnosticLabel
+            // What went wrong comes first. The advice alone, for example "Reload the current status", does not
+            // say what the problem is. The error ID stands once, at the end.
+            let label = "\n" + combined.diagnosticLabel
+            return combined.safeMessage.replacingOccurrences(of: label, with: "") + "\n" + combined.recovery + label
         }
         // The earlier wording asserted "and nothing was changed". Nothing
         // supports that: an untyped failure can arrive after the service applied
@@ -13986,14 +13989,14 @@ struct V3PromptSection: View {
                                     guard index > 0 else { return }
                                     diagnosticProviderOrder.swapAt(index, index - 1)
                                 } label: { Image(systemName: "arrow.up") }
-                                    .accessibilityLabel("Move \(V3DiagnosticProvider(rawValue: raw)?.title ?? raw) earlier")
+                                    .accessibilityLabel(Text(verbatim: V3Localization.prose("Move \(V3DiagnosticProvider(rawValue: raw)?.title ?? raw) earlier", language: .resolve(displayLocale.identifier))))
                                     .buttonStyle(.borderless)
                                     .disabled(index == 0 || isSubmitting || isSubmissionBlocked)
                                 Button {
                                     guard index + 1 < diagnosticProviderOrder.count else { return }
                                     diagnosticProviderOrder.swapAt(index, index + 1)
                                 } label: { Image(systemName: "arrow.down") }
-                                    .accessibilityLabel("Move \(V3DiagnosticProvider(rawValue: raw)?.title ?? raw) later")
+                                    .accessibilityLabel(Text(verbatim: V3Localization.prose("Move \(V3DiagnosticProvider(rawValue: raw)?.title ?? raw) later", language: .resolve(displayLocale.identifier))))
                                     .buttonStyle(.borderless)
                                     .disabled(index + 1 == diagnosticProviderOrder.count || isSubmitting || isSubmissionBlocked)
                                 Button {
@@ -14592,14 +14595,14 @@ final class V3AuthStore: ObservableObject {
                 if signedIn {
                     if state == "completed" {
                         message = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                            " " + notDispatched.recovery
+                            "\n" + notDispatched.recovery
                         return
                     }
                     state = "authenticatedProvisioningIncomplete"
                     provisioningIncomplete = true
                     message = "Apple ID signed in successfully."
                     provisioningMessage = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                        " " + notDispatched.recovery
+                        "\n" + notDispatched.recovery
                     if snapshotConfirmed {
                         provisioningSessionUnavailable = !provisioningRetryAvailable &&
                             !provisioningRetryBlockedByActiveSession
@@ -14622,7 +14625,7 @@ final class V3AuthStore: ObservableObject {
                 } else {
                     state = "failed"
                     message = V3AuthProvisioningRetryDispatchPolicy.whatHappened(notDispatched) +
-                        " " + notDispatched.recovery
+                        "\n" + notDispatched.recovery
                     provisioningMessage = ""
                     provisioningRetryAvailable = false
                 }
@@ -14712,7 +14715,7 @@ final class V3AuthStore: ObservableObject {
                 }
                 state = "authenticatedProvisioningIncomplete"
                 provisioningMessage = pollFailure.map {
-                    "Apple ID is signed in, but SideStore could not confirm the provisioning result. " +
+                    "Apple ID is signed in, but SideStore could not confirm the provisioning result.\n" +
                         V3FailureGuidance.message($0.underlying)
                 } ?? "Retry Provisioning could not be confirmed. Your last confirmed state is still signed in. Reload status, then try again." + "\nError ID: SS-PROV-D104"
                 provisioningRetryAvailable = V3ProvisioningRetryRecoveryPolicy.availabilityAfterFailure(
@@ -15402,7 +15405,7 @@ final class V3AuthStore: ObservableObject {
                     state = "authenticatedProvisioningIncomplete"
                     provisioningIncomplete = true
                     message = "Apple ID signed in successfully."
-                    provisioningMessage = "SideStore could not confirm the provisioning result. " +
+                    provisioningMessage = "SideStore could not confirm the provisioning result.\n" +
                         V3FailureGuidance.message(underlying)
                     provisioningTechnical = (underlying as? CombinedFailure)?.technicalDetails ?? ""
                     provisioningSessionUnavailable = false
@@ -17589,7 +17592,7 @@ struct V3AnisetteView: View {
             }
             Section("Options") {
                 V3ToggleRow(store: store, title: "Offline Mode", key: "isAnisetteOfflineMode")
-                V3ToggleRow(store: store, title: "Disable Rotation", key: "disableAnisetteRotation")
+                V3ToggleRow(store: store, title: "Use Only One Server", key: "disableAnisetteRotation")
                 V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")
                 V3LocalizedText(V3SignInAnisettePresentation.switchNote).font(.caption).foregroundColor(.secondary)
                 V3TextRow(store: store, title: "Custom Server URL", key: "textInputAnisetteURL")
@@ -18884,6 +18887,8 @@ final class V3SetupStore: ObservableObject {
 
     @discardableResult
     func reloadAndRecalculate(status: V3SideStoreStatusStore) async -> Bool {
+        // The VPN is seen on this device, so its row does not wait until SideStore has answered.
+        refreshConnectionEvidence()
         let outcome = await status.reloadAndWait()
         guard V3SetupReloadRecomputePolicy.mayRecompute(outcome: outcome.setupSnapshotOutcome) else {
             preserveUnknownStatusFacts(status: status)

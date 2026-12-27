@@ -216,10 +216,10 @@ struct LCAppSettingsView: View {
             } footer: {
 
                     if #available(iOS 26.0, *), model.uiIsJITNeeded {
-                        Text("lc.appSettings.launchWithJitDesc".loc + "\n" + "lc.appSettings.jit26.scriptDesc".loc)
+                        Text(verbatim: V3OnScreenText.of("lc.appSettings.launchWithJitDesc".loc + "\n" + "lc.appSettings.jit26.scriptDesc".loc, language: .selected))
 
                     } else {
-                        Text("lc.appSettings.launchWithJitDesc".loc)
+                        Text(verbatim: V3OnScreenText.of("lc.appSettings.launchWithJitDesc".loc, language: .selected))
                     }
                 
             }

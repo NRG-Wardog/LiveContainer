@@ -125,13 +125,21 @@ let blocked = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer2"
     registeredBundleIDs: Array(repeating: "com.example.registered", count: 10), extensionIdentifiers: [])
 check(blocked.state == .blocked, "preflight-blocked")
 check(blocked.blocks, "preflight-blocks")
-check(blocked.summary.contains("Not enough capacity"), "preflight-blocked-summary")
+check(blocked.summary.hasPrefix("Not enough App IDs: 1 needed, 0 left."), "preflight-blocked-summary")
+check(ready.summary.hasPrefix("This needs no new App ID."), "preflight-ready-summary")
+let one = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: free,
+    registeredBundleIDs: ["com.kdt.LiveContainer2"], extensionIdentifiers: [])
+check(one.summary.hasPrefix("This needs one new App ID.\nYour Apple account has"), "preflight-one-summary")
+let two = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: free,
+    registeredBundleIDs: ["com.kdt.LiveContainer2"], extensionIdentifiers: ["com.kdt.LiveContainer3.share"])
+check(two.summary.hasPrefix("This needs 2 new App IDs.\nYour Apple account has"), "preflight-two-summary")
+check(ready.summary.contains("\nActive apps: "), "preflight-active-apps")
 
 let unavailable = V3CloneInstallPreflightPolicy.evaluate(cloneName: "LiveContainer3", capacity: nil,
     registeredBundleIDs: nil, extensionIdentifiers: [])
 check(unavailable.state == .unavailable, "preflight-unavailable")
 check(unavailable.offersRefresh, "preflight-unavailable-offers-refresh")
-check(unavailable.summary.contains("unavailable"), "preflight-unavailable-summary")
+check(unavailable.summary.contains("could not be checked. Tap Refresh Capacity"), "preflight-unavailable-summary")
 
 // The generated clone packaging strips PlugIns, so LC2/LC3 require no
 // extension identifier; a full IPA with extensions is never assumed zero.

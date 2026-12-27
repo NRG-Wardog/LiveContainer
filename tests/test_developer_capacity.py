@@ -95,7 +95,7 @@ class DeveloperCapacityContract(unittest.TestCase):
 
     def test_no_fixed_limit_is_presented_for_unknown_accounts(self):
         policy = POLICY.read_text(encoding='utf-8')
-        self.assertIn('case .unknown: return "unknown"', policy)
+        self.assertIn('case .unknown: lines.append("It is not known how many your Apple account has left. Apple decides when you install.")', policy)
         self.assertIn('Not published by Apple', SHELL.read_text(encoding='utf-8'))
         self.assertIn('Available is an upper bound', SHELL.read_text(encoding='utf-8'))
 

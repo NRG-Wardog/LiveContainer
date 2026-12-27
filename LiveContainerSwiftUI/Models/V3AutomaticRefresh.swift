@@ -97,12 +97,13 @@ enum V3AutomaticRefreshState: String, CaseIterable {
 enum V3AutomaticRefreshNeeds {
     static let title = "What automatic refresh needs"
 
-    static func steps(hasAnotherLiveContainer: Bool) -> [String] {
+    static func steps(hasAnotherLiveContainer: Bool, copyMayBeOld: Bool = false) -> [String] {
         [
             "Allow Background App Refresh for LiveContainer in the iOS Settings, and turn Low Power Mode off.",
             "Leave Wi-Fi on at night, and leave your VPN app (LocalDevVPN or WireGuard) connected.",
             "Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh.",
             "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start.",
         ] + (hasAnotherLiveContainer ? ["Apps that are open in LiveContainer2 are not in the way."] : [])
+          + (copyMayBeOld ? ["Install LiveContainer2 again in Settings, under Multiple LiveContainers. The present copy may be from an earlier version and can disturb automatic refresh."] : [])
     }
 }

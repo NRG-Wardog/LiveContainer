@@ -563,6 +563,14 @@ enum V3Localization {
             }
         }
 
+        // Lines that all have their own words are sentences of their own. A format could take the end of one and
+        // the next line together for a name, and then nothing was left to show.
+        if value.contains("\n") {
+            let lines = value.components(separatedBy: "\n").map {
+                translatedProse($0, language: language, bundle: bundle, depth: depth + 1)
+            }
+            if !lines.contains(where: { $0 == nil }) { return lines.compactMap { $0 }.joined(separator: "\n") }
+        }
         for format in displayFormats {
             guard let regex = format.regex,
                   let match = regex.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)),
@@ -676,6 +684,15 @@ extension V3Localization {
         DisplayFormat(key: "What happened: SideStore could not reach the configured Anisette server.\nWhat you can do: Check its address and your network, then try again. This does not show that LocalDevVPN is unavailable.\n%@", regex: try? NSRegularExpression(pattern: "^What\\ happened:\\ SideStore\\ could\\ not\\ reach\\ the\\ configured\\ Anisette\\ server\\.\\\nWhat\\ you\\ can\\ do:\\ Check\\ its\\ address\\ and\\ your\\ network,\\ then\\ try\\ again\\.\\ This\\ does\\ not\\ show\\ that\\ LocalDevVPN\\ is\\ unavailable\\.\\\n(.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "What happened: The Anisette Servers request was cancelled.\nWhat you can do: Reopen Anisette Servers to check the current state before trying again.\n%@", regex: try? NSRegularExpression(pattern: "^What\\ happened:\\ The\\ Anisette\\ Servers\\ request\\ was\\ cancelled\\.\\\nWhat\\ you\\ can\\ do:\\ Reopen\\ Anisette\\ Servers\\ to\\ check\\ the\\ current\\ state\\ before\\ trying\\ again\\.\\\n(.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "\"%@\" is not added. Add it, then the operation retries automatically.", regex: try? NSRegularExpression(pattern: "^\"(.+?)\"\\ is\\ not\\ added\\.\\ Add\\ it,\\ then\\ the\\ operation\\ retries\\ automatically\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "This needs %lld new App IDs.", regex: try? NSRegularExpression(pattern: "^This\\ needs\\ (\\d+)\\ new\\ App\\ IDs\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Your Apple account has %lld left.", regex: try? NSRegularExpression(pattern: "^Your\\ Apple\\ account\\ has\\ (\\d+)\\ left\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Your Apple account has at most %lld left.", regex: try? NSRegularExpression(pattern: "^Your\\ Apple\\ account\\ has\\ at\\ most\\ (\\d+)\\ left\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "Not enough App IDs: %lld needed, %lld left. With a free Apple account, each one is free again after 7 days.", regex: try? NSRegularExpression(pattern: "^Not\\ enough\\ App\\ IDs:\\ (\\d+)\\ needed,\\ (\\d+)\\ left\\.\\ With\\ a\\ free\\ Apple\\ account,\\ each\\ one\\ is\\ free\\ again\\ after\\ 7\\ days\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
+        DisplayFormat(key: "Active apps: %lld of %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)\\ of\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [true, true]),
+        DisplayFormat(key: "Active apps: %lld", regex: try? NSRegularExpression(pattern: "^Active\\ apps:\\ (\\d+)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "%@ may be from an earlier version", regex: try? NSRegularExpression(pattern: "^(LiveContainer\\d)\\ may\\ be\\ from\\ an\\ earlier\\ version$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Move %@ earlier", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ earlier$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
+        DisplayFormat(key: "Move %@ later", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ later$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
         DisplayFormat(key: "%lld selected", regex: try? NSRegularExpression(pattern: "^(\\d+)\\ selected$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "%lld apps", regex: try? NSRegularExpression(pattern: "^(\\d+)\\ apps$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "Install %@", regex: try? NSRegularExpression(pattern: "^Install\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
