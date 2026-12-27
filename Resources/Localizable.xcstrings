@@ -120850,76 +120850,6 @@
         }
       }
     },
-    "Finished by": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finished by"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "לסיים עד"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完成时间"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完成時間"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить к"
-          }
-        }
-      }
-    },
-    "iOS chooses the moment itself, so a refresh can come hours before this time.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS chooses the moment itself, so a refresh can come hours before this time."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS בוחרת את הרגע בעצמה, ולכן רענון יכול להתבצע שעות לפני השעה הזו."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 会自行选择时间，因此刷新可能比此时间提前数小时进行。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 會自行選擇時間，因此重新整理可能比此時間提前數小時進行。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS сама выбирает момент, поэтому обновление подписи может пройти за несколько часов до этого времени."
-          }
-        }
-      }
-    },
     "The refresh was requested. Its result appears in the history below.": {
       "extractionState": "manual",
       "localizations": {
@@ -122390,41 +122320,6 @@
         }
       }
     },
-    "Open your apps in LiveContainer to see which one has the problem.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open your apps in LiveContainer to see which one has the problem."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יש לפתוח את האפליקציות ב-LiveContainer כדי לראות באיזו מהן הבעיה."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在 LiveContainer 中打开你的应用，看看哪一个有问题。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請在 LiveContainer 中開啟你的 App，看看哪一個有問題。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Откройте приложения в LiveContainer, чтобы увидеть, в каком из них проблема."
-          }
-        }
-      }
-    },
     "LiveContainer could not compare its old and new expiration date, so its own refresh is not confirmed.": {
       "extractionState": "manual",
       "localizations": {
@@ -123121,6 +123016,111 @@
           "stringUnit": {
             "state": "translated",
             "value": "С бесплатной учётной записью Apple раз в неделю может быть слишком поздно. Выберите «Ежедневно»."
+          }
+        }
+      }
+    },
+    "Preferred time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferred time"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעה מועדפת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期望时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期望時間"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Желаемое время"
+          }
+        }
+      }
+    },
+    "iOS chooses the moment itself, so a refresh can come hours before or after this time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS chooses the moment itself, so a refresh can come hours before or after this time."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS בוחרת את הרגע בעצמה, ולכן רענון יכול להתבצע שעות לפני השעה הזו או אחריה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 会自行选择时间，因此刷新可能比此时间提前或推迟数小时。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 會自行選擇時間，因此重新整理可能比此時間提前或延後數小時。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS сама выбирает момент, поэтому обновление подписи может пройти за несколько часов до этого времени или после него."
+          }
+        }
+      }
+    },
+    "LiveContainer signs this app again when you open it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer signs this app again when you open it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer חותם על האפליקציה הזו מחדש כשפותחים אותה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开此应用时，LiveContainer 会重新为其签名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟此 App 時，LiveContainer 會重新為其簽署。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer заново подпишет это приложение, когда вы его откроете."
           }
         }
       }

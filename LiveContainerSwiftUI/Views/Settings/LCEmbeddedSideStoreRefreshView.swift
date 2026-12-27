@@ -206,9 +206,11 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     Text("Place or import a valid pairing file, then try again.")
                         .font(.caption).foregroundColor(.secondary)
                 }
-                Button(action: notifyManualRefresh) { Label("Refresh All", systemImage: "arrow.clockwise") }
-                    .disabled(manualRefreshBlocked)
-                    .disabled(manualRefreshRequest != nil)
+                V3AutomaticRefreshReader { facts in
+                    Button(action: notifyManualRefresh) { Label("Refresh All", systemImage: "arrow.clockwise") }
+                        .disabled(manualRefreshBlocked)
+                        .disabled(manualRefreshRequest != nil || facts.isRunning)
+                }
                 if manualRefreshRequest != nil {
                     Text("The refresh was requested. Its result appears in the history below.")
                         .font(.caption).foregroundColor(.secondary)
@@ -230,8 +232,8 @@ struct LCEmbeddedSideStoreRefreshView: View {
                         .font(.caption).foregroundColor(.secondary)
                 }
                 if frequency != "interval" {
-                    DatePicker("Finished by", selection: time, displayedComponents: .hourAndMinute).disabled(!enabled)
-                    Text("iOS chooses the moment itself, so a refresh can come hours before this time.")
+                    DatePicker("Preferred time", selection: time, displayedComponents: .hourAndMinute).disabled(!enabled)
+                    Text("iOS chooses the moment itself, so a refresh can come hours before or after this time.")
                         .font(.caption).foregroundColor(.secondary)
                 }
             }

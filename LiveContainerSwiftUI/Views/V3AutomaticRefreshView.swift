@@ -12,6 +12,7 @@ extension V3AutomaticRefreshFacts {
         let defaults = Scheduler.defaults
         var facts = Self()
         facts.isOn = defaults.bool(forKey: Scheduler.enabledKey)
+        facts.isPossible = Scheduler.isPossible
         facts.isRunning = defaults.string(forKey: Scheduler.activeRunKey) != nil
         facts.hasUnknownResult = V3RefreshUncertaintyAdmissionPolicy.hasPendingMarker(
             defaults.string(forKey: Scheduler.uncertainMutationKey))
@@ -53,9 +54,9 @@ extension LiveContainerAutoRefreshScheduler {
             "scheduled_enabled=\(facts.isOn)",
             "frequency=\(defaults.string(forKey: frequencyKey) ?? "interval")",
             "now=\(time(now)) target=\(stored(deadlineKey)) wanted_since=\(stored(wantedKey)) next_start=\(time(facts.nextStart))",
-            "last_start_by_ios=\(time(facts.lastStartByIOS)) last_attempt=\(stored(lastAttemptKey)) last_confirmed=\(time(facts.lastConfirmed))",
+            "last_start_by_ios=\(time(facts.lastStartByIOS)) last_wake_by_ios=\(stored(lastWakeKey)) last_attempt=\(stored(lastAttemptKey)) last_confirmed=\(time(facts.lastConfirmed))",
             "tries=\(defaults.integer(forKey: retryCountKey)) tries_used_up=\(defaults.bool(forKey: retryExhaustedKey)) next_retry=\(stored(nextRetryKey))",
-            "background_app_refresh=\(facts.backgroundRefresh.rawValue) low_power_mode=\(facts.lowPowerMode) strategy=\(defaults.string(forKey: strategyKey) ?? "none")",
+            "background_task_registered=\(facts.isPossible) background_app_refresh=\(facts.backgroundRefresh.rawValue) low_power_mode=\(facts.lowPowerMode) strategy=\(defaults.string(forKey: strategyKey) ?? "none")",
             "waits_for_check=\(facts.hasUnknownResult) waits_for_refresh_by_hand=\(facts.waitsForRefreshByHand) waits_for_reopening=\(facts.waitsForReopening)",
         ]
         let runs = (defaults.dictionary(forKey: runLedgerKey) ?? [:]).values.compactMap { $0 as? [String: Any] }
@@ -84,6 +85,7 @@ struct V3AutomaticRefreshReader<Content: View>: View {
     private let changes = Publishers.MergeMany([
         Notification.Name(LiveContainerAutoRefreshScheduler.runStateChangedNotification),
         LiveContainerAutoRefreshScheduler.planChangedNotification,
+        LiveContainerRefreshHistoryStore.didChange,
         UIApplication.didBecomeActiveNotification,
         UIApplication.backgroundRefreshStatusDidChangeNotification,
         Notification.Name.NSProcessInfoPowerStateDidChange,

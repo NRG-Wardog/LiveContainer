@@ -5,6 +5,8 @@ struct V3AutomaticRefreshFacts: Equatable {
     enum BackgroundRefresh: String { case allowed, off, restricted }
 
     var isOn = false
+    /// iOS accepted the background work of this installation.
+    var isPossible = true
     var isRunning = false
     /// A refresh was cut off after something had been sent. Until a person has checked it, nothing else starts.
     var hasUnknownResult = false
@@ -21,7 +23,7 @@ struct V3AutomaticRefreshFacts: Equatable {
 }
 
 enum V3AutomaticRefreshState: String, CaseIterable {
-    case running, unknownResult, reopen, off, refreshByHand, notAllowed, restricted, lowPower, missing, on
+    case running, unknownResult, reopen, off, impossible, refreshByHand, notAllowed, restricted, lowPower, missing, on
 
     /// The reason that has to be solved first. What a person has to do comes before what only takes time.
     init(_ facts: V3AutomaticRefreshFacts) {
@@ -29,6 +31,7 @@ enum V3AutomaticRefreshState: String, CaseIterable {
         else if facts.hasUnknownResult { self = .unknownResult }
         else if facts.waitsForReopening { self = .reopen }
         else if !facts.isOn { self = .off }
+        else if !facts.isPossible { self = .impossible }
         else if facts.waitsForRefreshByHand { self = .refreshByHand }
         else if facts.backgroundRefresh == .off { self = .notAllowed }
         else if facts.backgroundRefresh == .restricted { self = .restricted }
@@ -44,7 +47,7 @@ enum V3AutomaticRefreshState: String, CaseIterable {
         case .reopen: return "LiveContainer has to be opened again"
         case .off: return "Automatic refresh is off"
         case .refreshByHand: return "Paused until you refresh by hand"
-        case .notAllowed, .restricted: return "iOS does not allow automatic refresh"
+        case .impossible, .notAllowed, .restricted: return "iOS does not allow automatic refresh"
         case .lowPower: return "Low Power Mode is on"
         case .missing: return "No refresh for more than a day"
         case .on: return "Automatic refresh is on"
@@ -63,6 +66,8 @@ enum V3AutomaticRefreshState: String, CaseIterable {
             return "With a free Apple account, apps stop opening 7 days after their last refresh. Turn this on, or refresh by hand in time."
         case .refreshByHand:
             return "Tap Refresh All once. After a confirmed refresh, automatic refresh goes on by itself."
+        case .impossible:
+            return "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works."
         case .notAllowed:
             return "Background App Refresh is off for LiveContainer. Turn it on in the iOS Settings."
         case .restricted:

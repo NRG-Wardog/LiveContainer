@@ -678,10 +678,6 @@ def check(root, baseline, output):
             "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date.",
         "The installed host profile did not advance after replacement. Retry manually; no success was recorded.":
             "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again.",
-        "Guest signature needs attention":
-            "The signature of one app is not valid",
-        "Open the affected guest in LiveContainer to check its signing status.":
-            "Open your apps in LiveContainer to see which one has the problem.",
         "iOS did not register every background refresh task, so refreshes will not run on their own. Manual Refresh All still works.":
             "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
         "iOS did not register every background task. Manual refresh remains available.":
@@ -1389,8 +1385,10 @@ def check(root, baseline, output):
         'Apps that are open in LiveContainer2 are not in the way.',
         'Refresh automatically',
         'How often',
-        'Finished by',
-        'iOS chooses the moment itself, so a refresh can come hours before this time.',
+        'Preferred time',
+        'LiveContainer signs this app again when you open it.',
+        'iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.',
+        'iOS chooses the moment itself, so a refresh can come hours before or after this time.',
         'The refresh was requested. Its result appears in the history below.',
         'I Have Checked My Apps',
         'Ring an alarm when a refresh is missing',
@@ -1456,7 +1454,7 @@ def check(root, baseline, output):
     actual_automatic_keys.update(re.findall(r'Label\("(What went wrong [^"]+)"', s['ui']))
     # What the scheduler itself says when nobody is looking.
     actual_automatic_keys.update(re.findall(r'"((?:This refresh was stopped|iOS stopped this refresh|LiveContainer closed|No refresh was confirmed'
-                                            r'|Automatic refresh started|Please keep LiveContainer open)[^"]*)"', host))
+                                            r'|Automatic refresh started|Please keep LiveContainer open|LiveContainer signs this app again)[^"]*)"', host))
     # The state that VoiceOver reads on the refresh button.
     actual_automatic_keys.update(state.replace('_', ' ').title() for state in re.findall(r'defaults\.set\("([A-Z_]+)", forKey: healthStateKey\)', host))
     # Words for what earlier versions wrote into the history. The app no longer writes these messages.
@@ -1490,8 +1488,9 @@ def check(root, baseline, output):
     step_sentences = dict(re.findall(r'"(Refresh failed during [^"]+)":\s+"([^"]+)"', aliases))
     assert len(step_sentences) == 2
     assert not g.catalog_missing(set(step_sentences.values()), catalog['strings'])
-    for sentence in step_sentences:
-        assert '"' + sentence + '"' in scheduler, sentence
+    # The app still says the first one. The second one is only in the history of earlier versions.
+    assert [sentence for sentence in step_sentences if '"' + sentence + '"' in scheduler] == [
+        'Refresh failed during refreshVerification, but no safe underlying cause was available.']
     assert len(failure_name_keys) == 54, len(failure_name_keys)
     assert not g.catalog_missing(failure_name_keys, catalog['strings'])
     for name in failure_name_keys:
@@ -1506,7 +1505,7 @@ def check(root, baseline, output):
             assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
     # V3_PLAIN_FAILURES_V1: failures, stopped actions and refreshes, and what to do then, in the words people use.
     plain_words = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', aliases[aliases.index('// Failures without a known cause'):], re.M))
-    assert len(plain_words) == 156, len(plain_words)
+    assert len(plain_words) == 154, len(plain_words)
     failure_rows = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
     # SideStore says this one itself. Its source is not part of this repository.
     service_words = {'Apple sign-in failed for an unknown typed reason.'}

@@ -498,10 +498,6 @@ enum V3Localization {
             "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date.",
         "The installed host profile did not advance after replacement. Retry manually; no success was recorded.":
             "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again.",
-        "Guest signature needs attention":
-            "The signature of one app is not valid",
-        "Open the affected guest in LiveContainer to check its signing status.":
-            "Open your apps in LiveContainer to see which one has the problem.",
         "iOS did not register every background refresh task, so refreshes will not run on their own. Manual Refresh All still works.":
             "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
         "iOS did not register every background task. Manual refresh remains available.":
