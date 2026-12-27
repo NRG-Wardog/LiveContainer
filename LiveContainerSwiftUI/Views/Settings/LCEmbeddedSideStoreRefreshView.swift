@@ -115,6 +115,14 @@ enum LiveContainerRefreshHistoryPresentation {
     ]
     static func sourceKey(_ token: String?) -> String { sources[token ?? ""] ?? "Unknown" }
     static func resultKey(_ token: String?) -> String { results[token ?? ""] ?? "Unknown" }
+    /// How it started and how it ended, as one text: next to each other the two became narrow columns, and long
+    /// ones were cut off. Each part keeps its own direction, also when it has an English name in it.
+    static func title(source: String?, result: String?, language: V3AppLanguage) -> String {
+        let parts = [sourceKey(source), resultKey(result)].map {
+            "\u{2068}" + V3Localization.prose($0, language: language) + "\u{2069}"
+        }
+        return V3OnScreenText.of(parts.joined(separator: " - "), language: language)
+    }
 }
 
 @MainActor
@@ -233,7 +241,7 @@ struct LCEmbeddedSideStoreRefreshView: View {
                 }
                 if frequency != "interval" {
                     DatePicker("Preferred time", selection: time, displayedComponents: .hourAndMinute).disabled(!enabled)
-                    Text("iOS chooses the moment itself, so a refresh can come hours before or after this time.")
+                    V3LocalizedText("iOS chooses the moment itself, so a refresh can come hours before or after this time.")
                         .font(.caption).foregroundColor(.secondary)
                 }
             }
@@ -402,11 +410,9 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    V3LocalizedText(LiveContainerRefreshHistoryPresentation.sourceKey(entry.values["source"]))
-                    Text(verbatim: "-")
-                    V3LocalizedText(LiveContainerRefreshHistoryPresentation.resultKey(entry.values["result"]))
-                }
+                Text(verbatim: LiveContainerRefreshHistoryPresentation.title(
+                    source: entry.values["source"], result: entry.values["result"], language: .resolve(dateLocale.identifier)))
+                    .fixedSize(horizontal: false, vertical: true)
                 if let rawDate = entry.values["date"], let date = ISO8601DateFormatter().date(from: rawDate) {
                     Text(V3Localization.date(date, date: .abbreviated, time: .shortened, language: .resolve(dateLocale.identifier)))
                         .font(.caption).foregroundColor(.secondary)

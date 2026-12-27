@@ -130,9 +130,7 @@ struct V3AutomaticRefreshStatusView: View {
     }
 
     private func row(_ title: String, _ date: Date?, none: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            V3LocalizedText(title)
-            Spacer()
+        V3ValueRow(Text(LocalizedStringKey(title))) {
             Group {
                 if let date {
                     Text(verbatim: V3Localization.date(date, date: .abbreviated, time: .shortened,

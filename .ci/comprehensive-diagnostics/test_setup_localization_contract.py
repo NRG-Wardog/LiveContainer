@@ -1467,10 +1467,13 @@ def check(root, baseline, output):
     actual_automatic_keys -= set(baseline_catalog['strings']) | refresh_presentation_keys | BASELINE_REFRESH_TRUTH_KEYS | set(g.PRESERVATION_LOCALIZATION_KEYS)
     assert actual_automatic_keys == automatic_refresh_keys, actual_automatic_keys ^ automatic_refresh_keys
     for shown in ('V3LocalizedLabel(state.title, systemImage: state.symbol)', 'V3LocalizedText(state.advice)',
-                  'V3LocalizedText(title)', 'V3LocalizedText(none)'):
+                  'V3ValueRow(Text(LocalizedStringKey(title))) {', 'V3LocalizedText(none)'):
         assert automatic_views.count(shown) == 1, shown
     assert 'V3LocalizedText(V3AutomaticRefreshNeeds.title)' in refresh_page
-    assert refresh_page.count('V3LocalizedText(LiveContainerRefreshHistoryPresentation.') == 2
+    # How a refresh started and how it ended are one text, in the language of the screen.
+    title = g.block(refresh_page, 'static func title(source: String?, result: String?, language: V3AppLanguage) -> String {')
+    assert title.count('[sourceKey(source), resultKey(result)].map {') == title.count('V3Localization.prose($0, language: language)') == 1
+    assert refresh_page.count('Text(verbatim: LiveContainerRefreshHistoryPresentation.title(') == 1
     assert not g.catalog_missing(automatic_refresh_keys, catalog['strings'])
     # A failure names the action or the step at which it stopped. In the catalog the name of the code has
     # readable words, in English too; without them "Some details are unavailable" replaced the sentence.

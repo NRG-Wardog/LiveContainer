@@ -12056,7 +12056,7 @@ struct V3AccountSettings: View {
                 V3SignInLink(title: "Sign In with Apple ID")
                 if identityPresentation.showSavedAppleID {
                     HStack {
-                        Label("Saved Apple ID", systemImage: "person.crop.circle.fill")
+                        V3LocalizedLabel("Saved Apple ID", systemImage: "person.crop.circle.fill")
                         Spacer()
                         Group {
                             if status.activeAccountPresent { Text(status.account) }
@@ -17421,8 +17421,8 @@ struct V3ToggleRow: View {
     let title: String
     let key: String
     var body: some View {
-        Toggle(LocalizedStringKey(title), isOn: Binding(get: { store.bools[key] ?? false },
-                                    set: { store.setBool(key, $0) }))
+        Toggle(isOn: Binding(get: { store.bools[key] ?? false },
+                             set: { store.setBool(key, $0) })) { V3LocalizedText(title) }
             .disabled(!store.loaded)
     }
 }
@@ -17661,7 +17661,7 @@ struct V3SideSignView: View {
             if !notice.isEmpty {
                 Section { V3LocalizedText(notice).font(.footnote).foregroundColor(.secondary) }
             }
-            Section("Configuration JSON") {
+            Section {
                 TextEditor(text: $config)
                     .font(.system(.caption, design: .monospaced))
                     .frame(minHeight: 220)
@@ -17673,6 +17673,8 @@ struct V3SideSignView: View {
                         .disabled(busy)
                 }
                 .font(.caption)
+            } header: {
+                V3LocalizedText("Configuration JSON")
             }
             Section("Import / Export") {
                 Button("Import from File") { pickerPresented = true }
@@ -20299,7 +20301,7 @@ private struct V3HomeView: View {
                         .foregroundColor(.secondary)
                     if let url = URL(string: "https://github.com/NRG-Wardog") {
                         Link(destination: url) {
-                            Label("NRG-Wardog on GitHub", systemImage: "link")
+                            V3LocalizedLabel("NRG-Wardog on GitHub", systemImage: "link")
                         }
                     }
                     if let product = Bundle.main.object(forInfoDictionaryKey: "LCProductLine") as? String {
