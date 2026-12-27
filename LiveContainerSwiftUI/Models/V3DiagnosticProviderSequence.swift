@@ -175,7 +175,7 @@ struct V3DiagnosticProviderResult: Equatable {
         case "working": return "Signing in"
         case "succeeded": return "Signed in"
         case "providerUnavailable": return "Provider unavailable"
-        case "providerRejectedInit": return "Apple rejected provider initialization"
+        case "providerRejectedInit": return "Refused by Apple"
         case "transientNetwork": return "Network unavailable"
         case "timedOut": return "Timed out"
         case "cleanupPending": return "Deadline exceeded; waiting for cleanup"

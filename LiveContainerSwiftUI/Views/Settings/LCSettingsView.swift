@@ -190,7 +190,11 @@ struct LCSettingsView: View {
         NavigationView {
             Form {
                 V3LanguageSettingsSection()
-                V3AccountSettings(betaUpdateState: betaUpdateState, idleTimeoutState: idleTimeoutState)
+                if V3ContainerPlacement.isSecondary {
+                    Section { V3SecondaryContainerNotice() }
+                } else {
+                    V3AccountSettings(betaUpdateState: betaUpdateState, idleTimeoutState: idleTimeoutState)
+                }
                 Section {
                     Toggle("Show Return Button", isOn: Binding(get: { !hideReturnControl }, set: { hideReturnControl = !$0 }))
                     Group {
@@ -207,8 +211,10 @@ struct LCSettingsView: View {
                 } footer: {
                     Text("Start Collapsed shows an edge tab when a guest opens and after using Return. Tap the tab to expand, then tap Return to go back. Long-press Return to collapse it again. Icon Color also applies to the tab; its background stays transparent. Turn off Use Custom Colors to restore system colors.")
                 }
-                Section {
-                    NavigationLink { LCEmbeddedSideStoreRefreshView() } label: { Text("Refresh, Schedule and History") }
+                if !V3ContainerPlacement.isSecondary {
+                    Section {
+                        NavigationLink { LCEmbeddedSideStoreRefreshView() } label: { Text("Refresh, Schedule and History") }
+                    }
                 }
                 if sharedModel.multiLCStatus != 2 {
                     Section{
@@ -619,8 +625,15 @@ struct LCSettingsView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         // Load lifetime follows Settings, not reconstruction of its native Form.
-        .task { await betaUpdateState.load(key: "isBetaUpdatesEnabled", status: sideStoreStatus) }
-        .task { await idleTimeoutState.load(key: "isIdleTimeoutDisableEnabled", status: sideStoreStatus) }
+        // Another LiveContainer has no SideStore to ask.
+        .task {
+            guard !V3ContainerPlacement.isSecondary else { return }
+            await betaUpdateState.load(key: "isBetaUpdatesEnabled", status: sideStoreStatus)
+        }
+        .task {
+            guard !V3ContainerPlacement.isSecondary else { return }
+            await idleTimeoutState.load(key: "isIdleTimeoutDisableEnabled", status: sideStoreStatus)
+        }
         .onAppear() {
             if !isViewAppeared {
                 guard sharedModel.selectedTab == .settings, let link = sharedModel.deepLink else { return }

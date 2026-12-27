@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / 'LiveContainerSwiftUI/Utilities/Shared.swift'
 SHELL = ROOT / 'LiveContainerSwiftUI/Views/V3UnifiedShell.swift'
 APP = ROOT / 'LiveContainerSwiftUI/App/AppDelegate.swift'
+PAGES = ROOT / 'LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift'
+GUIDE = ROOT / 'LiveContainerSwiftUI/Models/V3SecondaryContainer.swift'
 
 
 def placement_source():
@@ -60,14 +62,21 @@ class ContainerPlacementContract(unittest.TestCase):
             self.assertIn('V3ContainerPlacement.isSecondary', body, anchor)
 
     def test_home_routes_instead_of_reporting_a_false_fault(self):
-        source = SHELL.read_text(encoding='utf-8')
-        self.assertIn('if V3ContainerPlacement.isSecondary {', source)
-        self.assertIn('V3SecondaryContainerNotice()', source)
-        # The notice never claims the clone is broken and offers the primary.
-        notice = source[source.index('struct V3SecondaryContainerNotice'):]
-        notice = notice[:notice.index('\n}')]
-        self.assertIn('livecontainer://', notice)
-        self.assertIn('primary', notice.lower())
+        self.assertIn('if V3ContainerPlacement.isSecondary { V3SecondaryHomeView() } else { V3HomeView() }',
+                      SHELL.read_text(encoding='utf-8'))
+        pages = PAGES.read_text(encoding='utf-8')
+
+        def view(name):
+            start = pages.index(f'struct {name}: View {{')
+            return pages[start:pages.index('\n}', start)]
+        self.assertIn('V3SecondaryContainerNotice()', view('V3SecondaryHomeView'))
+        # The notice says what this LiveContainer is for, never that it is broken, and offers the first one.
+        self.assertIn('V3OpenFirstLiveContainer()', view('V3SecondaryContainerNotice'))
+        self.assertIn('URL(string: "livecontainer://")', view('V3OpenFirstLiveContainer'))
+        guide = GUIDE.read_text(encoding='utf-8')
+        words = ' '.join(re.findall(r'static let (?:title|purpose|elsewhere) = "([^"]+)"', guide))
+        self.assertIn('LiveContainer, the one you installed first', words)
+        self.assertNotRegex(words.lower(), 'error|fail|broken|damaged|missing|not work')
 
 
 if __name__ == '__main__':

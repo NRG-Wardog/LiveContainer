@@ -94,6 +94,12 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
             }
 
             Section {
+                V3SharedAppSteps(guide: .elsewhere)
+            } header: {
+                V3LocalizedText(V3SharedAppGuide.elsewhere.title)
+            }
+
+            Section {
                 ForEach(launchPriorityItems) { item in
                     Text(item.displayName)
                 }

@@ -71,6 +71,8 @@ class SharedModel: ObservableObject {
     @Published var apps : [LCAppModel] = []
     @Published var arm32EmuApps : [LCAppModel] = []
     @Published var hiddenApps : [LCAppModel] = []
+    /// The app list on the screen, for apps that appear while LiveContainer runs.
+    var appListDelegate: LCAppModelDelegate?
     
     @Published var pidCallback : ((NSNumber, Error?) -> Void)? = nil
     

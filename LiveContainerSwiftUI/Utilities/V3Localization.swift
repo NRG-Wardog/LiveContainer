@@ -223,6 +223,10 @@ enum V3Localization {
         "Keep All With Separate Profiles": "Keep All With Their Own App IDs",
         "Extensions that could not qualify for ReuseMain:": "These extensions cannot share the App ID of the app:",
         // Failures without a known cause, and what to do then, in the words people use.
+        "Apple sign-in failed for an unknown typed reason.":
+            "The sign-in did not work. The app does not know why.",
+        "The exact cause or retry safety could not be confirmed. Starting again creates a new attempt and may not resolve the previous failure.":
+            "You can start one new sign-in. If it ends the same way, tap Copy Diagnostics and report it.",
         "Refresh failed, but no safe underlying cause was available.":
             "The refresh failed. The exact cause is not known.",
         "SideStore could not sign the selected app. The exact underlying cause could not be safely identified.":

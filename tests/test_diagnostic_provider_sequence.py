@@ -178,7 +178,7 @@ class ProviderSequenceTests(unittest.TestCase):
                 self.assertNotIn('\\(', unit['value'])
 
     def test_finite_initialization_rejection_copy(self):
-        key = "Apple rejected provider initialization"
+        key = "Refused by Apple"
         catalog = json.loads((ROOT / 'Resources/Localizable.xcstrings').read_text())['strings']
         translations = catalog[key]['localizations']
         self.assertEqual(set(translations), LANGUAGES)

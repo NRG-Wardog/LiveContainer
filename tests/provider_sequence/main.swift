@@ -100,7 +100,7 @@ for nextOutcome in ["working", "succeeded", "stopped"] {
     let parsed = V3DiagnosticProviderResult.parse(rows)
     expect(parsed.count == 2, "confirmed rejection does not erase subsequent provider result")
     expect(parsed.map(\.provider) == [.onDevice, .remoteMac], "result order is service order")
-    expect(parsed[0].title == "Apple rejected provider initialization", "finite rejection label")
+    expect(parsed[0].title == "Refused by Apple", "finite rejection label")
     expect(parsed[1].outcome == nextOutcome, "next provider outcome remains truthful")
     let terminal = V3DiagnosticProviderResult.parse(rows, terminal: true)
     expect(terminal[0].outcome == "providerRejectedInit", "terminal preserves failed initialization")
@@ -108,7 +108,7 @@ for nextOutcome in ["working", "succeeded", "stopped"] {
            "terminal never claims next provider still running")
 }
 let rejectedOnly = V3DiagnosticProviderResult.parse([rejectedInit], terminal: true)
-expect(rejectedOnly.count == 1 && rejectedOnly[0].title == "Apple rejected provider initialization",
+expect(rejectedOnly.count == 1 && rejectedOnly[0].title == "Refused by Apple",
        "last or cancelled rejection does not promise another attempt")
 for invalidRows in [
     [["provider": "onDevice", "outcome": "providerRejectedInit: raw server error"]],

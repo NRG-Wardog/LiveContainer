@@ -215,6 +215,9 @@ class LCAppModel: ObservableObject, Hashable {
             return
         }
         
+        if uiContainers.isEmpty && uiIsShared {
+            adoptDataFolders()
+        }
         if uiContainers.isEmpty {
             let newName = NSUUID().uuidString
             let newContainer = LCContainer(folderName: newName, name: newName, isShared: uiIsShared)
@@ -401,6 +404,18 @@ class LCAppModel: ObservableObject, Hashable {
         }
     }
     
+    // V3_SHARED_APP_DATA_V1: another LiveContainer may have opened this shared app first. Its data folder
+    // is saved with the app, and a second, empty one would look like lost data.
+    private func adoptDataFolders() {
+        guard let path = appInfo.bundlePath(),
+              let saved = NSDictionary(contentsOfFile: path + "/LCAppInfo.plist") as? [String: Any],
+              V3SharedAppFolder.hasDataFolder(saved) else { return }
+        appInfo.info().setDictionary(saved)
+        uiContainers = appInfo.containers
+        uiDefaultDataFolder = appInfo.dataUUID
+        uiSelectedContainer = uiContainers.first { $0.folderName == uiDefaultDataFolder } ?? uiContainers.first
+    }
+
     func forceResign() async throws {
         if isAppRunning {
             return

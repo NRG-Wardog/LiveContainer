@@ -87,7 +87,7 @@ upstream-facing UI patches.
 ## Confirmed initialization rejection reporting
 
 The bounded service outcome `providerRejectedInit` is displayed as
-"Apple rejected provider initialization". It describes only that provider's
+"Refused by Apple". It describes only that provider's
 failure, not a promise that another attempt has started or will succeed. A later
 provider's separate result reports actual service progress, and a terminal
 snapshot converts any remaining `working` row to `stopped`.
@@ -98,6 +98,10 @@ does not infer it from an error number or display string. Its Foundation-only
 sequence model has no such evidence and remains fail-closed for that category.
 Normal Remote Mac selection and the explicit advanced ordered-provider mode are
 unchanged.
+
+When the last provider that was asked is not Remote Mac and its data did not work,
+the page offers "Sign In with Remote Mac". That button starts an ordinary new
+sign-in and asks for the password again. No provider is switched by itself.
 
 ## Verification
 

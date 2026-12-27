@@ -400,6 +400,10 @@ def check(root, baseline, output):
         "Extensions that could not qualify for ReuseMain:": "These extensions cannot share the App ID of the app:",
 ''',
             r'''        // Failures without a known cause, and what to do then, in the words people use.
+        "Apple sign-in failed for an unknown typed reason.":
+            "The sign-in did not work. The app does not know why.",
+        "The exact cause or retry safety could not be confirmed. Starting again creates a new attempt and may not resolve the previous failure.":
+            "You can start one new sign-in. If it ends the same way, tap Copy Diagnostics and report it.",
         "Refresh failed, but no safe underlying cause was available.":
             "The refresh failed. The exact cause is not known.",
         "SideStore could not sign the selected app. The exact underlying cause could not be safely identified.":
@@ -844,7 +848,7 @@ def check(root, baseline, output):
     assert not g.catalog_missing(provider_prompt_keys, catalog['strings'])
     # One finite result title, separate from the three prompt strings and setup
     # inventory. Bind the addition to the actual typed outcome and renderer.
-    provider_result_keys = {'Apple rejected provider initialization'}
+    provider_result_keys = {'Refused by Apple'}
     provider_model = (root / 'LiveContainerSwiftUI/Models/V3DiagnosticProviderSequence.swift').read_text()
     provider_result = g.block(provider_model, 'struct V3DiagnosticProviderResult:')
     actual_rejection_keys = set(re.findall(r'case "providerRejectedInit": return "([^"]+)"', provider_result))
@@ -1009,20 +1013,43 @@ def check(root, baseline, output):
     assert 'V3StepRow(title: step.title, mark: report.mark(step, state: state))' in report_views
     assert 'V3LocalizedText(notice)' in g.block(s['ui'], 'struct V3PromptSection: View {')
     assert not g.catalog_missing(sign_in_report_keys, catalog['strings'])
-    # Apple's two refusals that arrive before a password is checked. Each has a
-    # message and its own advice; neither may fall back to the generic text.
+    # Apple's three refusals that arrive before a password is checked. Each has a
+    # message and its own advice; none may fall back to the generic text.
     early_refusal_keys = {
         'Apple refused this sign-in before checking your password.',
         'Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account.',
         'Apple turned this sign-in away before checking your account or password.',
         'Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page.',
+        'Apple did not accept the sign-in data the app used. Your password is not the problem.',
+        'Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more.',
     }
     sign_in_policy = g.block(s['ui'], 'enum V3AuthTerminalFailureActionPolicy {')
     sign_in_message = g.block(s['ui'], 'static func failureMessage(from failure: [String: Any]) -> String {')
-    refusal = r'"(?:signInRefusedBeforePassword|anisetteIdentityRefused)":\s*return "([^"]+)"'
+    refusal = r'"(?:signInRefusedBeforePassword|anisetteIdentityRefused|anisetteIdentityNotAccepted)":\s*return "([^"]+)"'
     actual_refusal_keys = set(re.findall(refusal, sign_in_policy + sign_in_message))
     assert actual_refusal_keys == early_refusal_keys, actual_refusal_keys ^ early_refusal_keys
     assert not g.catalog_missing(early_refusal_keys, catalog['strings'])
+    # After On-Device or a configured server the page names Remote Mac, and both switches for On-Device
+    # say when they matter.
+    sign_in_way_out_keys = {
+        'Sign In with Remote Mac',
+        "Use Remote Mac, the app's normal way to sign in. The app asks for your password again. You do not need to reset anything.",
+        'A normal sign-in uses Remote Mac, and so does every refresh after it, whether this is on or off. This switch only matters if you signed in another way.',
+    }
+    next_step = g.block(s['ui'], 'private func nextStep(kind: String?, retryable: Bool?)')
+    actual_way_out_keys = {text for text in re.findall(r'"([^"\n]+)"', next_step) if ' ' in text}
+    actual_way_out_keys.update(re.findall(r'static let switchNote = "([^"]+)"', g.block(s['ui'], 'enum V3SignInAnisettePresentation {')))
+    assert actual_way_out_keys == sign_in_way_out_keys, actual_way_out_keys ^ sign_in_way_out_keys
+    switch = 'V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")\n'
+    note = ' ' * 16 + 'V3LocalizedText(V3SignInAnisettePresentation.switchNote).font(.caption).foregroundColor(.secondary)\n'
+    assert s['ui'].count(switch) == s['ui'].count(switch + note) == 2
+    assert not g.catalog_missing(sign_in_way_out_keys, catalog['strings'])
+    # A button or a page that these texts name has the same words there in every language.
+    for name in ('Anisette Servers', 'Reset Remote Mac Identity'):
+        naming, = (key for key in early_refusal_keys if name in key)
+        for language in g.LANGUAGES:
+            words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (name, naming)]
+            assert words[0] in words[1], (name, language)
     # What stops an install or refresh before it starts, what to do about it, and the
     # steps of the operation. All of it goes through the prose lookup.
     connection_guide_keys = {
@@ -1160,13 +1187,10 @@ def check(root, baseline, output):
             'Update Guest', 'Guest Installed', 'Provider sign-in results', 'No expiration', 'Expires in', 'Expiration unavailable',
             'Submit tries each selected provider at most once. It stops on success or an account error and pauses for verification. If cleanup is delayed, no next provider starts.',
             'Expired. Reload Developer Data to check slot availability.',
-            'A pairing file is available. Use the placed file only if you intentionally placed it for this installation.',
-            'This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally.',
-            'The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh.'],
+            'A pairing file is available. Use the placed file only if you intentionally placed it for this installation.'],
         'V3LocalizedText("{}")': [
             'Turning this off keeps all extensions. Existing upstream policies are preserved until you change this toggle.'],
-        'Label("{}", ': ['Refresh this app to renew its installation.', 'Use Placed Pairing File', 'Open LiveContainer',
-                         'SideStore is managed by your primary LiveContainer'],
+        'Label("{}", ': ['Refresh this app to renew its installation.', 'Use Placed Pairing File'],
         'Button("{}")': ['Keep All (Experimental ReuseMain)', 'Close'],
         'Toggle("{}", ': ['Try providers in order'],
         'ProgressView("{}")': ['Checking placed pairing file...'],
@@ -1178,8 +1202,6 @@ def check(root, baseline, output):
             'SideStore rejected the reconciliation request. The hold may already be cleared; reload status before trying again.',
             'SideStore rejected the refresh reconciliation. The hold may already be cleared; reload status before trying again.',
             'Device setup pending', 'Sign-in is complete. Pairing is needed for refresh and installation.'],
-        'self.error = "{}" + "\\nError ID: ': [
-            'SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps.'],
         # The page with the data of the developer account.
         'capacityRow("{}", ': ['Account Type', 'App ID Limit', 'Registered App IDs', 'Available App IDs', 'Active Sideloaded Apps', 'Inventory'],
         'Text(loading ? "{}" : "Capacity unavailable. ': ['Loading capacity...'],
@@ -1207,6 +1229,7 @@ def check(root, baseline, output):
             'Signing in', 'Provider unavailable', 'Network unavailable', 'Deadline exceeded; waiting for cleanup'],
             'default: return "{}"\n        }\n    }\n    static func parse(': ['Stopped']},
         'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift': {'Text("{}")': ['Refresh Capacity']},
+        'LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift': {'Label("{}", ': ['Open LiveContainer']},
     }
     for name, codes in other_files.items():
         text = (root / name).read_bytes().decode('utf-8').replace('\r\n', '\n')
@@ -1216,6 +1239,39 @@ def check(root, baseline, output):
     late_keys = set().union(*late_keys.values(), *(keys for codes in other_files.values() for keys in codes.values())) | {
         'The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.'}
     assert 'notice = "The refresh hold was cleared after your device check. Recovered run state: \\(recoveredState). No installation was repeated."' in s['ui']
+    # LiveContainer2 and LiveContainer3 open shared apps and nothing else: what they are for, how an app gets
+    # there, and what they answer when something belongs to the first LiveContainer.
+    other_container_keys = {
+        'This LiveContainer opens shared apps',
+        'It lets you keep two apps open at the same time: one in LiveContainer and one here.',
+        'Signing in, installing and refreshing stay in LiveContainer, the one you installed first.',
+        'LiveContainer is not installed. Install it again to sign in, install or refresh apps.',
+        'No shared apps yet',
+        'Show an App Here', 'Show an App in Another LiveContainer',
+        'In LiveContainer, open Apps.',
+        'Under LiveContainer Guests, hold the app and tap Settings.',
+        'Tap Convert to Shared App, then Move.',
+        'Come back here. The app is now under Apps.',
+        'Open the other LiveContainer. The app is under Apps there.',
+        'The app stays in LiveContainer too and keeps its data. While it is open in one of them, tapping it in the other one takes you there.',
+        'This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps.',
+    }
+    other_container = (root / 'LiveContainerSwiftUI/Models/V3SecondaryContainer.swift').read_text(encoding='utf-8')
+    other_container_views = (root / 'LiveContainerSwiftUI/Views/V3SecondaryContainerView.swift').read_text(encoding='utf-8')
+    # Every text of the two guides is a sentence or a title of several words; schemes and hosts have no space.
+    actual_container_keys = {text for text in re.findall(r'"([^"\n]*)"', ''.join(
+        g.block(other_container, anchor) for anchor in ('enum V3SecondaryContainerGuide {', 'enum V3SharedAppGuide: CaseIterable {'))) if ' ' in text}
+    actual_container_keys.update(re.findall(r'error = "([^"]+)" \+ "\\nError ID: SS-MULTI-D001"', g.block(s['ui'], 'func explainFirstLiveContainer() {')))
+    assert actual_container_keys == other_container_keys, actual_container_keys ^ other_container_keys
+    for shown in ('V3LocalizedLabel(V3SecondaryContainerGuide.title, ', 'V3LocalizedText(V3SecondaryContainerGuide.purpose)',
+                  'V3LocalizedText(V3SecondaryContainerGuide.elsewhere)', 'V3LocalizedText(V3SecondaryContainerGuide.missing)',
+                  'V3LocalizedText(V3SharedAppGuide.here.title)', 'V3NumberedSteps(steps: guide.steps)',
+                  'V3LocalizedText(V3SharedAppGuide.afterwards)'):
+        assert shown in other_container_views, shown
+    assert 'V3LocalizedText(steps[index])' in g.block(guide_views, 'struct V3NumberedSteps: View {')
+    assert 'V3LocalizedText(V3SharedAppGuide.elsewhere.title)' in (root / 'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift').read_text(encoding='utf-8')
+    assert 'V3SecondaryContainerGuide.empty.loc' in (root / 'LiveContainerSwiftUI/Views/AppList/LCAppListView.swift').read_text(encoding='utf-8')
+    assert not g.catalog_missing(other_container_keys, catalog['strings'])
     # A failure names the action or the step at which it stopped. In the catalog the name of the code has
     # readable words, in English too; without them "Some details are unavailable" replaced the sentence.
     failures = s['identity_diagnostics']
@@ -1248,9 +1304,12 @@ def check(root, baseline, output):
             assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
     # V3_PLAIN_FAILURES_V1: failures, stopped actions and refreshes, and what to do then, in the words people use.
     plain_words = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', aliases[aliases.index('// Failures without a known cause'):], re.M))
-    assert len(plain_words) == 120, len(plain_words)
+    assert len(plain_words) == 122, len(plain_words)
     failure_rows = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
-    for known in plain_words:
+    # SideStore says this one itself. Its source is not part of this repository.
+    service_words = {'Apple sign-in failed for an unknown typed reason.'}
+    assert service_words <= set(plain_words)
+    for known in set(plain_words) - service_words:
         assert any('"' + known + '"' in code for code in (s['ui'], failures, failure_rows, scheduler)), known
     plain_failure_keys = set(plain_words.values()) | set(PLAIN_SENTENCES)
     assert not g.catalog_missing(plain_failure_keys, catalog['strings'])
@@ -1292,7 +1351,7 @@ def check(root, baseline, output):
             words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (button, question)]
             assert words[0] in words[1], (button, language)
     assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys | question_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | sign_in_way_out_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | other_container_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

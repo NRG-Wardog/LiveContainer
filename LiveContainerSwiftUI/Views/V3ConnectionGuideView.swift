@@ -42,6 +42,15 @@ struct V3ConnectionHelp: View {
     var body: some View {
         let installed = V3VPNApp.isInstalled
         let steps = problem.steps(vpnAppInstalled: installed, then: next)
+        V3NumberedSteps(steps: steps)
+        V3ConnectionLinks(links: problem.links(vpnAppInstalled: installed))
+        if problem == .vpnAppMissing { V3WireGuardTipView() }
+    }
+}
+
+struct V3NumberedSteps: View {
+    let steps: [String]
+    var body: some View {
         ForEach(steps.indices, id: \.self) { index in
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: "\(index + 1).").foregroundColor(.secondary)
@@ -50,8 +59,6 @@ struct V3ConnectionHelp: View {
             .font(.footnote)
             .accessibilityElement(children: .combine)
         }
-        V3ConnectionLinks(links: problem.links(vpnAppInstalled: installed))
-        if problem == .vpnAppMissing { V3WireGuardTipView() }
     }
 }
 

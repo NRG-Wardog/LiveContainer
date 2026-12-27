@@ -13089,6 +13089,7 @@ enum V3AuthFailureDiagnosticsPolicy {
         case "remoteIdentityManualSignInRequired": kindToken = "A16"
         case "signInRefusedBeforePassword": kindToken = "A17"
         case "anisetteIdentityRefused": kindToken = "A18"
+        case "anisetteIdentityNotAccepted": kindToken = "A19"
         default: kindToken = "A00"
         }
         return failureCode + "-" + kindToken
@@ -13161,7 +13162,7 @@ enum V3AuthTerminalFailureActionPolicy {
         }
         if retryable == false { return .blocked }
         switch kind {
-        case "rateLimited", "signInRefusedBeforePassword", "anisetteIdentityRefused":
+        case "rateLimited", "signInRefusedBeforePassword", "anisetteIdentityRefused", "anisetteIdentityNotAccepted":
             return .beginNewSignIn(title: "Start New Sign-In")
         case "invalidCredentials": return .beginNewSignIn(title: "Check Password and Start New Sign-In")
         case "invalidCode": return .beginNewSignIn(title: "Start New Sign-In to Enter a New Code")
@@ -13192,6 +13193,8 @@ enum V3AuthTerminalFailureActionPolicy {
             return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
         case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
             return "Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page."
+        case .beginNewSignIn(_) where kind == "anisetteIdentityNotAccepted":
+            return "Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":

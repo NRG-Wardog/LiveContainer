@@ -146,7 +146,9 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         let _ = selectedDisplayLocale.identifier
         NavigationView {
             ScrollView {
-                V3InstalledAppsSection(query: searchContext.debouncedQuery)
+                if !V3ContainerPlacement.isSecondary {
+                    V3InstalledAppsSection(query: searchContext.debouncedQuery)
+                }
                 NavigationLink(
                     destination: navigateTo,
                     isActive: $isNavigationActive,
@@ -205,7 +207,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     }
 
                     let appCount = sharedModel.isHiddenAppUnlocked ? filteredApps.count + filteredHiddenApps.count : filteredApps.count
-                    Text(appCount > 0 || searchContext.debouncedQuery != "" ? "lc.appList.appCounter %lld".localizeWithFormat(appCount) : (sharedModel.multiLCStatus == 2 ? "lc.appList.convertToSharedToShowInLC2".loc : "lc.appList.installTip".loc))
+                    Text(appCount > 0 || searchContext.debouncedQuery != "" ? "lc.appList.appCounter %lld".localizeWithFormat(appCount) : (sharedModel.multiLCStatus == 2 ? V3SecondaryContainerGuide.empty.loc : "lc.appList.installTip".loc))
                         .padding(.horizontal)
                         .foregroundStyle(.gray)
                         .animation(searchContext.isTyping ? nil : .easeInOut, value: appCount)
@@ -215,7 +217,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }.animation(searchContext.isTyping ? nil : .easeInOut, value: LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding"))
 
                 if sharedModel.multiLCStatus == 2 {
-                    Text("lc.appList.manageInPrimaryTip".loc).foregroundStyle(.gray).padding()
+                    V3SharedAppCard()
                 }
 
             }
@@ -486,6 +488,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         
     }
     func onAppear() {
+        sharedModel.appListDelegate = self
         for app in sharedModel.apps {
             app.delegate = self
         }
@@ -1011,6 +1014,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         if bundleId == "" {
             return
         }
+        // The first LiveContainer may start an app here that this list does not know yet.
+        await MainActor.run { sharedModel.followSharedApps() }
         var appFound : LCAppModel? = nil
         var isFoundAppLocked = false
         for app in sharedModel.apps {

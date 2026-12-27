@@ -5788,6 +5788,7 @@ enum V3AuthFailureDiagnosticsPolicy {
         case "remoteIdentityManualSignInRequired": kindToken = "A16"
         case "signInRefusedBeforePassword": kindToken = "A17"
         case "anisetteIdentityRefused": kindToken = "A18"
+        case "anisetteIdentityNotAccepted": kindToken = "A19"
         default: kindToken = "A00"
         }
         return failureCode + "-" + kindToken
@@ -5887,7 +5888,7 @@ enum V3AuthTerminalFailureActionPolicy {
         }
         if retryable == false { return .blocked }
         switch kind {
-        case "rateLimited", "signInRefusedBeforePassword", "anisetteIdentityRefused":
+        case "rateLimited", "signInRefusedBeforePassword", "anisetteIdentityRefused", "anisetteIdentityNotAccepted":
             return .beginNewSignIn(title: "Start New Sign-In")
         case "invalidCredentials": return .beginNewSignIn(title: "Check Password and Start New Sign-In")
         case "invalidCode": return .beginNewSignIn(title: "Start New Sign-In to Enter a New Code")
@@ -5917,6 +5918,8 @@ enum V3AuthTerminalFailureActionPolicy {
             return "Check the Apple ID address for a typo, then start one new sign-in. If the address is right, do not keep trying: a new password or more attempts will not help and can lock the account."
         case .beginNewSignIn(_) where kind == "anisetteIdentityRefused":
             return "Your password is not the problem and nothing needs to be reset. Start a new sign-in later. If iLoader still signs in on your computer, this app can use its sign-in data: see Troubleshooting on the project page."
+        case .beginNewSignIn(_) where kind == "anisetteIdentityNotAccepted":
+            return "Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more."
         case .beginNewSignIn(_) where kind == "invalidCode":
             return "This sign-in attempt ended. Start a new sign-in; Apple will request a fresh verification code after credentials are accepted."
         case .beginNewSignIn(_) where kind == "serviceUnavailable":
@@ -7977,9 +7980,14 @@ struct V3UnifiedTabs: View {
     private let monitor = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
     var body: some View {
         TabView(selection: $sharedModel.selectedTab) {
-            V3HomeView().tabItem { Label("Home", systemImage: "house.fill").accessibilityIdentifier("V3_TAB_HOME") }.tag(LCTabIdentifier.home)
+            Group {
+                if V3ContainerPlacement.isSecondary { V3SecondaryHomeView() } else { V3HomeView() }
+            }
+            .tabItem { Label("Home", systemImage: "house.fill").accessibilityIdentifier("V3_TAB_HOME") }.tag(LCTabIdentifier.home)
             LCAppListView().tabItem { Label("Apps", systemImage: "square.stack.3d.up.fill").accessibilityIdentifier("V3_TAB_APPS") }.tag(LCTabIdentifier.apps)
-            V3SourcesView().tabItem { Label("Sources", systemImage: "books.vertical").accessibilityIdentifier("V3_TAB_SOURCES") }.tag(LCTabIdentifier.sources)
+            if !V3ContainerPlacement.isSecondary {
+                V3SourcesView().tabItem { Label("Sources", systemImage: "books.vertical").accessibilityIdentifier("V3_TAB_SOURCES") }.tag(LCTabIdentifier.sources)
+            }
             LCSettingsView().tabItem { Label("Settings", systemImage: "gearshape.fill").accessibilityIdentifier("V3_TAB_SETTINGS") }.tag(LCTabIdentifier.settings)
         }
         .environmentObject(status)
@@ -7988,7 +7996,7 @@ struct V3UnifiedTabs: View {
         .task {
             status.reload(manual: false)
             routePendingSetup()
-            if !UserDefaults.standard.bool(forKey: "V3NotificationsPromptShown") {
+            if !V3ContainerPlacement.isSecondary, !UserDefaults.standard.bool(forKey: "V3NotificationsPromptShown") {
                 UserDefaults.standard.set(true, forKey: "V3NotificationsPromptShown")
                 showNotificationsPrompt = true
             }
@@ -8008,6 +8016,7 @@ struct V3UnifiedTabs: View {
             if !status.setupPresented { status.invalidateSetupFacts() }
             status.reload(manual: false)
             routePendingSetup()
+            sharedModel.followSharedApps()
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("V3StatusMutationReserved"))) { _ in
             status.statusAuthorityInvalidated()
@@ -8260,7 +8269,8 @@ struct V3UnifiedTabs: View {
         }
     }
     private func routePendingSetup() {
-        guard LCUtils.appGroupUserDefault.bool(forKey: "V3PendingSetupAssistant") else { return }
+        guard !V3ContainerPlacement.isSecondary,
+              LCUtils.appGroupUserDefault.bool(forKey: "V3PendingSetupAssistant") else { return }
         LCUtils.appGroupUserDefault.removeObject(forKey: "V3PendingSetupAssistant")
         NSLog("[V3_SETUP] OPEN source=shortcut")
         status.setupPresented = true
@@ -8287,6 +8297,10 @@ struct V3UnifiedTabs: View {
         }
     }
     private func dispatchURL(_ url: URL) {
+        guard !V3ContainerPlacement.isSecondary || !V3SecondaryContainerGuide.belongsToFirst(url) else {
+            status.explainFirstLiveContainer()
+            return
+        }
         if ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
             status.perform("installURL", target: url.absoluteString, title: "Install shared app")
             return
@@ -9258,6 +9272,8 @@ struct V3PromptAnswer {
 @MainActor
 final class V3SideStoreStatusStore: ObservableObject {
     init() {
+        // The files of a sign-in or an installation belong to the first LiveContainer.
+        guard !V3ContainerPlacement.isSecondary else { return }
         Task.detached(priority: .utility) {
             // The host owns the App Group selection, so it injects it here rather
             // than relying on the launch-time publication having happened first.
@@ -10437,13 +10453,17 @@ final class V3SideStoreStatusStore: ObservableObject {
         return true
     }
 
+    func explainFirstLiveContainer() {
+        error = "This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps." + "\nError ID: SS-MULTI-D001"
+    }
+
     func perform(_ operation: String, target: String = "", title: String, value: Bool? = nil, legacyReplacementConsent: Bool = false) {
         guard operation != "legacyReplacement" || legacyReplacementConsent else { return }
         // MULTI_LC_PLACEMENT_V1: the embedded service and its signing authority
         // live in the primary container. Explain the route instead of opening an
         // operation this container cannot execute.
         guard !V3ContainerPlacement.isSecondary else {
-            self.error = "SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps." + "\nError ID: SS-MULTI-D001"
+            explainFirstLiveContainer()
             return
         }
         // A second operation while one is presented must explain itself
@@ -10656,6 +10676,10 @@ final class V3SideStoreStatusStore: ObservableObject {
 
     @discardableResult
     func stageSharedIPA(_ url: URL, bookmark: Data? = nil, title: String) -> Bool {
+        guard !V3ContainerPlacement.isSecondary else {
+            explainFirstLiveContainer()
+            return false
+        }
         guard !rejectForUnresolvedRecovery() else { return false }
         guard presentation == nil, !installAttempt.hasActiveAttempt,
               let attemptID = installAttempt.beginDirectStaging() else {
@@ -14300,12 +14324,23 @@ final class V3AuthStore: ObservableObject {
         V3ServiceBridge.strictBool(previousFailure?["retryable"])
     }
     var terminalFailureAction: V3AuthTerminalFailureAction {
-        V3AuthTerminalFailureActionPolicy.resolve(kind: terminalFailureKind,
-            retryable: terminalFailureRetryable)
+        nextStep(kind: terminalFailureKind, retryable: terminalFailureRetryable).action
     }
     var terminalFailureGuidance: String? {
-        V3AuthTerminalFailureActionPolicy.guidance(kind: terminalFailureKind,
-            retryable: terminalFailureRetryable)
+        nextStep(kind: terminalFailureKind, retryable: terminalFailureRetryable).guidance
+    }
+    // V3_SIGN_IN_WAY_OUT_V1: On-Device or a configured server was asked last, and what it gave Apple
+    // did not work. People get there only by choosing it under Advanced diagnostics, so the page names
+    // the way that a normal sign-in takes. Nothing is switched by itself: the button starts that
+    // normal sign-in, and it asks for the password again.
+    private func nextStep(kind: String?, retryable: Bool?) -> (action: V3AuthTerminalFailureAction, guidance: String?) {
+        let action = V3AuthTerminalFailureActionPolicy.resolve(kind: kind, retryable: retryable)
+        if case .beginNewSignIn = action, let last = diagnosticProviderResults.last, last.provider != .remoteMac,
+           ["anisetteIdentityNotAccepted", "anisetteIdentityRefused", "anisette", "anisetteFailure"].contains(kind) {
+            return (.beginNewSignIn(title: "Sign In with Remote Mac"),
+                    "Use Remote Mac, the app's normal way to sign in. The app asks for your password again. You do not need to reset anything.")
+        }
+        return (action, V3AuthTerminalFailureActionPolicy.guidance(kind: kind, retryable: retryable))
     }
     // Dismissal closes only this presentation; the account still needs attention.
     var hasProvisioningProblem: Bool { provisioningIncomplete }
@@ -15557,6 +15592,7 @@ final class V3AuthStore: ObservableObject {
         case "rateLimited": return "Too many authentication attempts. Apple is temporarily rate-limiting requests. Wait before trying again."
         case "signInRefusedBeforePassword": return "Apple refused this sign-in before checking your password."
         case "anisetteIdentityRefused": return "Apple turned this sign-in away before checking your account or password."
+        case "anisetteIdentityNotAccepted": return "Apple did not accept the sign-in data the app used. Your password is not the problem."
         case "serviceUnavailable": return "Apple's authentication service did not return a valid response. Try again later."
         case "anisetteIdentityStateInvalid": return LCAnisettePairError.safeMessage
         case "anisetteFailure", "anisette": return "Authentication could not obtain valid Anisette data."
@@ -15600,8 +15636,8 @@ final class V3AuthStore: ObservableObject {
     func diagnostics(for failure: [String: Any]) -> String {
         let details = Self.failureDetails(from: failure)
         guard let signInReport else { return details }
-        let advice = V3AuthTerminalFailureActionPolicy.guidance(kind: failure["kind"] as? String,
-            retryable: V3ServiceBridge.strictBool(failure["retryable"]))
+        let advice = nextStep(kind: failure["kind"] as? String,
+            retryable: V3ServiceBridge.strictBool(failure["retryable"])).guidance
         return signInReport.text(state: state, reason: Self.failureMessage(from: failure), advice: advice,
             build: V3DiagnosticBuild.commit, system: UIDevice.current.systemVersion) +
             "\n\nTECHNICAL DETAILS\n" + details
@@ -17555,6 +17591,7 @@ struct V3AnisetteView: View {
                 V3ToggleRow(store: store, title: "Offline Mode", key: "isAnisetteOfflineMode")
                 V3ToggleRow(store: store, title: "Disable Rotation", key: "disableAnisetteRotation")
                 V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")
+                V3LocalizedText(V3SignInAnisettePresentation.switchNote).font(.caption).foregroundColor(.secondary)
                 V3TextRow(store: store, title: "Custom Server URL", key: "textInputAnisetteURL")
                 V3TextRow(store: store, title: "Custom Anisette URL Override", key: "customAnisetteURL")
             }
@@ -17857,6 +17894,7 @@ struct V3CustomizationsView: View {
             }
             Section("Network") {
                 V3ToggleRow(store: store, title: "On-Device Anisette", key: "useOnDeviceAnisette")
+                V3LocalizedText(V3SignInAnisettePresentation.switchNote).font(.caption).foregroundColor(.secondary)
                 V3ToggleRow(store: store, title: "WireGuard EMP", key: "enableEMPforWireguard")
                 V3LocalizedText(V3WireGuardTip.restart).font(.caption).foregroundColor(.secondary)
                 if store.bools["enableEMPforWireguard"] == true { V3WireGuardTipView() }
@@ -18014,6 +18052,8 @@ private enum V3JITLessStatusReader {
 
 // V3_HEALTH_ANISETTE_ROUTE_V1: finite wording for the service's route token.
 enum V3SignInAnisettePresentation {
+    // Under both switches for On-Device Anisette. Refresh stays with the identity of the sign-in.
+    static let switchNote = "A normal sign-in uses Remote Mac, and so does every refresh after it, whether this is on or off. This switch only matters if you signed in another way."
     static func detail(_ route: String?) -> String {
         switch route {
         case "remoteSaved": return "Remote Mac, saved identity (checked only when used)"
@@ -20016,40 +20056,6 @@ struct V3HomeServiceHeader: View {
     }
 }
 
-// V3_SECONDARY_CONTAINER_NOTICE_V1: a clone has no LiveProcess extension and
-// no embedded service by design. Explain the route instead of reporting a
-// false startup fault, and never imply that the clone is a damaged primary.
-struct V3SecondaryContainerNotice: View {
-    @Environment(\.openURL) private var openURL
-
-    private var primaryURL: URL? { URL(string: "livecontainer://") }
-    private var primaryInstalled: Bool { primaryURL.map(UIApplication.shared.canOpenURL) ?? false }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("SideStore is managed by your primary LiveContainer", systemImage: "arrow.up.forward.app")
-                .font(.headline)
-            Text("This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-            Button {
-                if let primaryURL { openURL(primaryURL) }
-            } label: {
-                Label("Open LiveContainer", systemImage: "arrow.up.forward.app")
-            }
-            .buttonStyle(.bordered)
-            .disabled(!primaryInstalled)
-            if !primaryInstalled {
-                Text("The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
-    }
-}
-
 private struct V3HomeView: View {
     @Environment(\.locale) private var dateLocale
     @EnvironmentObject private var sharedModel: SharedModel
@@ -20104,13 +20110,9 @@ private struct V3HomeView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 14) {
-                        if V3ContainerPlacement.isSecondary {
-                            V3SecondaryContainerNotice()
-                        } else {
-                            V3HomeServiceHeader(isConnected: status.connected, isLoading: status.loading,
-                                                updatedAt: status.updatedAt) {
-                                status.reload()
-                            }
+                        V3HomeServiceHeader(isConnected: status.connected, isLoading: status.loading,
+                                            updatedAt: status.updatedAt) {
+                            status.reload()
                         }
 
                         if let diagnosis = status.startupDiagnosis {
@@ -20187,7 +20189,7 @@ private struct V3HomeView: View {
                     .padding(.vertical, 4)
                 }
 
-                if setupIncomplete && !V3ContainerPlacement.isSecondary {
+                if setupIncomplete {
                     Section {
                         Button {
                             NSLog("[V3_SETUP] OPEN source=home")

@@ -1,37 +1,37 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Apple rejected provider initialization": {
+    "Refused by Apple": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple rejected provider initialization"
+            "value": "Refused by Apple"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple דחתה את אתחול הספק"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple отклонила инициализацию провайдера"
+            "value": "נדחה על ידי Apple"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple 拒绝了提供方初始化"
+            "value": "被 Apple 拒绝"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple 拒絕了提供者初始化"
+            "value": "被 Apple 拒絕"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонено Apple"
           }
         }
       }
@@ -109895,37 +109895,37 @@
         }
       }
     },
-    "SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps.": {
+    "This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore operations run in your primary LiveContainer. Open it to install, refresh or manage apps."
+            "value": "This is done in LiveContainer, the one you installed first. Open it to install, refresh or manage apps."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הפעולות של SideStore מתבצעות ב-LiveContainer הראשי שלך. יש לפתוח אותו כדי להתקין, לרענן או לנהל אפליקציות."
+            "value": "פעולה זו מתבצעת ב-LiveContainer, זה שהותקן ראשון. יש לפתוח אותו כדי להתקין, לרענן או לנהל יישומים."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 的操作在你的主 LiveContainer 中运行。请打开它来安装、刷新或管理应用。"
+            "value": "此操作在最先安装的 LiveContainer 中进行。请打开它来安装、刷新或管理应用。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 的操作在你的主要 LiveContainer 中執行。請開啟它來安裝、重新整理或管理 App。"
+            "value": "此操作在最先安裝的 LiveContainer 中進行。請開啟它來安裝、重新整理或管理應用程式。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операции SideStore выполняются в вашем основном LiveContainer. Откройте его, чтобы устанавливать приложения, обновлять подписи и управлять приложениями."
+            "value": "Это делается в LiveContainer, который был установлен первым. Откройте его, чтобы устанавливать приложения, управлять ими и обновлять их подпись."
           }
         }
       }
@@ -110875,72 +110875,72 @@
         }
       }
     },
-    "SideStore is managed by your primary LiveContainer": {
+    "This LiveContainer opens shared apps": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore is managed by your primary LiveContainer"
+            "value": "This LiveContainer opens shared apps"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore מנוהל ב-LiveContainer הראשי שלך"
+            "value": "LiveContainer הזה פותח יישומים משותפים"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 由你的主 LiveContainer 管理"
+            "value": "此 LiveContainer 用于打开共享App"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore 由你的主要 LiveContainer 管理"
+            "value": "這個 LiveContainer 用來開啟共享應用程式"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "SideStore управляется из вашего основного LiveContainer"
+            "value": "Этот LiveContainer открывает общие приложения"
           }
         }
       }
     },
-    "This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally.": {
+    "It lets you keep two apps open at the same time: one in LiveContainer and one here.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a secondary LiveContainer. Sign-in, installation, refresh and the SideStore database run only in the primary container. Guest apps installed here still launch normally."
+            "value": "It lets you keep two apps open at the same time: one in LiveContainer and one here."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "זהו LiveContainer משני. הכניסה, ההתקנה, הרענון ומסד הנתונים של SideStore פועלים רק ב-LiveContainer הראשי. יישומים מתארחים שהותקנו כאן ממשיכים להיפתח כרגיל."
+            "value": "כך אפשר להשאיר שני יישומים פתוחים באותו זמן: אחד ב-LiveContainer ואחד כאן."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这是次要的 LiveContainer。登录、安装、刷新和 SideStore 数据库仅在主 LiveContainer 中运行。此处安装的客体应用仍可正常启动。"
+            "value": "这样可以同时打开两个应用：一个在 LiveContainer 中，一个在这里。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這是次要的 LiveContainer。登入、安裝、重新整理和 SideStore 資料庫僅在主要的 LiveContainer 中執行。此處安裝的客體應用程式仍可正常啟動。"
+            "value": "這樣可以同時開啟兩個應用程式：一個在 LiveContainer 中，一個在這裡。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это дополнительный LiveContainer. Вход, установка, обновление подписи и база данных SideStore работают только в основном. Установленные здесь гостевые приложения запускаются как обычно."
+            "value": "С ним можно держать открытыми два приложения одновременно: одно в LiveContainer, другое здесь."
           }
         }
       }
@@ -110980,37 +110980,37 @@
         }
       }
     },
-    "The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh.": {
+    "LiveContainer is not installed. Install it again to sign in, install or refresh apps.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The primary LiveContainer is not installed. Reinstall it to manage SideStore refresh."
+            "value": "LiveContainer is not installed. Install it again to sign in, install or refresh apps."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ה-LiveContainer הראשי אינו מותקן. יש להתקין אותו מחדש כדי לנהל את הרענון של SideStore."
+            "value": "LiveContainer אינו מותקן. יש להתקין אותו שוב כדי להיכנס, להתקין או לרענן יישומים."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "主 LiveContainer 未安装。请重新安装它以管理 SideStore 刷新。"
+            "value": "未安装 LiveContainer。请重新安装，以便登录、安装或刷新应用。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "主要的 LiveContainer 未安裝。請重新安裝它以管理 SideStore 重新整理。"
+            "value": "未安裝 LiveContainer。請重新安裝，以便登入、安裝或重新整理應用程式。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Основной LiveContainer не установлен. Установите его снова, чтобы управлять обновлением подписи в SideStore."
+            "value": "LiveContainer не установлен. Установите его снова, чтобы входить, устанавливать приложения и обновлять подпись."
           }
         }
       }
@@ -119096,6 +119096,601 @@
           "stringUnit": {
             "state": "translated",
             "value": "SideStore остановил действие. Нажмите «Готово». Запустить его снова можно в любое время."
+          }
+        }
+      }
+    },
+    "Signing in, installing and refreshing stay in LiveContainer, the one you installed first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing in, installing and refreshing stay in LiveContainer, the one you installed first."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה, ההתקנה והרענון נשארים ב-LiveContainer, זה שהותקן ראשון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录、安装和刷新仍在最先安装的 LiveContainer 中进行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入、安裝和重新整理仍在最先安裝的 LiveContainer 中進行。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход, установка и обновление подписи остаются в LiveContainer, который был установлен первым."
+          }
+        }
+      }
+    },
+    "No shared apps yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No shared apps yet"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עדיין יישומים משותפים"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有共享App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有共享應用程式"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общих приложений пока нет"
+          }
+        }
+      }
+    },
+    "Show an App Here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show an App Here"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת יישום כאן"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这里显示应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在這裡顯示應用程式"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать приложение здесь"
+          }
+        }
+      }
+    },
+    "Show an App in Another LiveContainer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show an App in Another LiveContainer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת יישום ב-LiveContainer אחר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在另一个 LiveContainer 中显示应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在另一個 LiveContainer 中顯示應用程式"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать приложение в другом LiveContainer"
+          }
+        }
+      }
+    },
+    "In LiveContainer, open Apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In LiveContainer, open Apps."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב-LiveContainer, יש לפתוח את 'יישומים'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer 中打开“应用”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer 中開啟「應用程式」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В LiveContainer откройте «Приложения»."
+          }
+        }
+      }
+    },
+    "Under LiveContainer Guests, hold the app and tap Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under LiveContainer Guests, hold the app and tap Settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תחת 'יישומים מתארחים ב-LiveContainer', יש ללחוץ לחיצה ארוכה על היישום ולהקיש על 'הגדרות'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“LiveContainer 客体应用”下长按该应用，然后轻点“设置”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「LiveContainer 客體應用程式」下長按該應用程式，然後點一下「設定」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В разделе «Гостевые приложения LiveContainer» удерживайте приложение и нажмите «Настройки»."
+          }
+        }
+      }
+    },
+    "Tap Convert to Shared App, then Move.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Convert to Shared App, then Move."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להקיש על 'הפיכה ליישום משותף' ואז על 'העברה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点“转换为共享App”，然后轻点“移动”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下「轉換為共享應用程式」，然後點一下「移動」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Преобразовать в общее приложение», затем «Переместить»."
+          }
+        }
+      }
+    },
+    "Come back here. The app is now under Apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come back here. The app is now under Apps."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לחזור לכאן. היישום נמצא עכשיו תחת 'יישומים'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回此处。该应用现在位于“应用”下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回此處。該應用程式現在位於「應用程式」下。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернитесь сюда. Теперь приложение есть в разделе «Приложения»."
+          }
+        }
+      }
+    },
+    "Open the other LiveContainer. The app is under Apps there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the other LiveContainer. The app is under Apps there."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את LiveContainer האחר. היישום נמצא שם תחת 'יישומים'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开另一个 LiveContainer。该应用位于其中的“应用”下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟另一個 LiveContainer。該應用程式位於其中的「應用程式」下。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте другой LiveContainer. Там приложение есть в разделе «Приложения»."
+          }
+        }
+      }
+    },
+    "The app stays in LiveContainer too and keeps its data. While it is open in one of them, tapping it in the other one takes you there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app stays in LiveContainer too and keeps its data. While it is open in one of them, tapping it in the other one takes you there."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היישום נשאר גם ב-LiveContainer ושומר על הנתונים שלו. כשהוא פתוח באחד מהם, הקשה עליו באחר תעביר אותך לשם."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该应用也会保留在 LiveContainer 中，数据不变。当它在其中一个中打开时，在另一个中轻点它会转到已打开的那一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該應用程式也會保留在 LiveContainer 中，資料不變。當它在其中一個中開啟時，在另一個中點一下它會前往已開啟的那一個。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение остаётся и в LiveContainer и сохраняет свои данные. Если оно открыто в одном из них, нажатие на него в другом переведёт вас туда."
+          }
+        }
+      }
+    },
+    "Apple did not accept the sign-in data the app used. Your password is not the problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple did not accept the sign-in data the app used. Your password is not the problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple לא קיבלה את נתוני הכניסה שבהם השתמשה האפליקציה. הסיסמה אינה הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 没有接受本应用使用的登录数据。问题不在于密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 沒有接受本 App 使用的登入資料。問題不在於密碼。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple не приняла данные для входа, которые использовало приложение. Дело не в пароле."
+          }
+        }
+      }
+    },
+    "Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start one new sign-in. If Apple does not accept it again, open Anisette Servers in Settings, tap Reset Remote Mac Identity, and sign in once more."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להתחיל כניסה חדשה אחת. אם Apple שוב לא תקבל אותה, יש לפתוח את 'שרתי Anisette' בהגדרות, להקיש על 'איפוס זהות Remote Mac' ולהיכנס שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请开始一次新的登录。如果 Apple 仍不接受，请在设置中打开“Anisette 服务器”，轻点“重置 Remote Mac 身份”，然后再次登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開始一次新的登入。如果 Apple 仍不接受，請在設定中開啟「Anisette 伺服器」，點一下「重設 Remote Mac 身分」，然後再次登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начните один новый вход. Если Apple снова его не примет, откройте «Серверы Anisette» в настройках, нажмите «Сбросить идентификатор Remote Mac» и войдите ещё раз."
+          }
+        }
+      }
+    },
+    "Sign In with Remote Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In with Remote Mac"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כניסה עם Remote Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Remote Mac 登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Remote Mac 登入"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти через Remote Mac"
+          }
+        }
+      }
+    },
+    "Use Remote Mac, the app's normal way to sign in. The app asks for your password again. You do not need to reset anything.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Remote Mac, the app's normal way to sign in. The app asks for your password again. You do not need to reset anything."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להשתמש ב-Remote Mac, דרך הכניסה הרגילה של האפליקציה. האפליקציה תבקש שוב את הסיסמה. אין צורך לאפס דבר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请使用 Remote Mac，这是本应用的常规登录方式。应用会再次要求输入密码。无需重置任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請使用 Remote Mac，這是本 App 的一般登入方式。App 會再次要求輸入密碼。無需重設任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используйте Remote Mac — обычный способ входа в этом приложении. Приложение снова запросит пароль. Ничего сбрасывать не нужно."
+          }
+        }
+      }
+    },
+    "A normal sign-in uses Remote Mac, and so does every refresh after it, whether this is on or off. This switch only matters if you signed in another way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A normal sign-in uses Remote Mac, and so does every refresh after it, whether this is on or off. This switch only matters if you signed in another way."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כניסה רגילה משתמשת ב-Remote Mac, וכך גם כל רענון אחריה, בין שהאפשרות הזו פועלת ובין שלא. המתג הזה משנה רק אם הכניסה נעשתה בדרך אחרת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常规登录使用 Remote Mac，之后的每次刷新也是如此，无论此开关是开还是关。只有以其他方式登录时，此开关才有作用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般登入使用 Remote Mac，之後的每次重新整理也是如此，無論此開關是開還是關。只有以其他方式登入時，此開關才有作用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный вход использует Remote Mac, и каждое обновление после него тоже, независимо от того, включён этот переключатель или нет. Он важен, только если вы вошли другим способом."
+          }
+        }
+      }
+    },
+    "The sign-in did not work. The app does not know why.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in did not work. The app does not know why."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה לא הצליחה. הסיבה אינה ידועה לאפליקציה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录未成功。应用不知道原因。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入未成功。App 不知道原因。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти не удалось. Приложению неизвестна причина."
+          }
+        }
+      }
+    },
+    "You can start one new sign-in. If it ends the same way, tap Copy Diagnostics and report it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can start one new sign-in. If it ends the same way, tap Copy Diagnostics and report it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר להתחיל כניסה חדשה אחת. אם היא מסתיימת באותה צורה, יש להקיש על 'העתקת פרטי אבחון' ולדווח."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以开始一次新的登录。如果结果相同，请轻点“复制诊断信息”并反馈此问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以開始一次新的登入。如果結果相同，請點一下「複製診斷資訊」並回報此問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно начать один новый вход. Если он закончится так же, нажмите «Копировать диагностику» и сообщите о проблеме."
           }
         }
       }
