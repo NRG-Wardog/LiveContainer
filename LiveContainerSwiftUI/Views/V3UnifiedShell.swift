@@ -17529,7 +17529,8 @@ struct V3AnisetteView: View {
             if !notice.isEmpty {
                 Section { V3LocalizedText(notice).font(.footnote).foregroundColor(.secondary) }
             }
-            if !store.message.isEmpty {
+            // The servers and the switches are read separately. Both can fail for the same reason, which is said once.
+            if !store.message.isEmpty, store.message != message {
                 Section { V3LocalizedText(store.message).font(.footnote).foregroundColor(.red) }
             }
             Section(V3Localization.text("Servers (\(servers.count))", language: .resolve(displayLocale.identifier))) {
