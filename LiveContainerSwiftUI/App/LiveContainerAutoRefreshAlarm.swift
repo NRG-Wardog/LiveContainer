@@ -71,7 +71,7 @@ enum LiveContainerAutoRefreshAlarmProvider {
         do {
             _ = try await AlarmManager.shared.schedule(id: alarmID, configuration: configuration)
             guard defaults.bool(forKey: LiveContainerAutoRefreshScheduler.enabledKey),
-                  (defaults.object(forKey: LiveContainerAutoRefreshScheduler.deadlineKey) as? Date) == deadline else {
+                  LiveContainerAutoRefreshScheduler.warningDate() == deadline else {
                 cancelIfAvailable()
                 return
             }

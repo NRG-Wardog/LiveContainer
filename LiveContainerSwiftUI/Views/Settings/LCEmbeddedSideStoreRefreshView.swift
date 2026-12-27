@@ -69,17 +69,17 @@ enum LiveContainerRefreshHistoryStore {
 // Stable display keys for app-owned history protocol tokens. Never rewrite stored history.
 enum LiveContainerRefreshHistoryPresentation {
     private static let sources: [String: String] = [
-        "manual": "Manual refresh",
-        "manual_selected_app": "Selected app refresh",
-        "alarm_action": "Deadline alarm action",
-        "bgapprefresh": "Background App Refresh",
-        "bgprocessing": "Background processing",
-        "watchdog": "Deadline watchdog",
-        "relaunch": "Relaunch",
-        "relaunch_recovery": "Relaunch recovery",
-        "scheduler": "Scheduler",
-        "vpn_return": "VPN return",
-        "launch_or_resume": "Launch or resume",
+        "manual": "Started by you",
+        "manual_selected_app": "One app, started by you",
+        "alarm_action": "Started from the alarm",
+        "bgapprefresh": "Started by iOS",
+        "bgprocessing": "Started by iOS",
+        "watchdog": "Reminder",
+        "relaunch": "Checked when LiveContainer opened",
+        "relaunch_recovery": "Checked when LiveContainer opened",
+        "scheduler": "Planning",
+        "vpn_return": "Continued after the VPN was turned on",
+        "launch_or_resume": "Started while LiveContainer was open",
     ]
     private static let results: [String: String] = [
         "verified": "Profile renewal verified",
@@ -94,22 +94,24 @@ enum LiveContainerRefreshHistoryPresentation {
         "failure": "Failed",
         "failed": "Failed",
         "completed": "Completed",
-        "missed_window": "Refresh Deadline Missed",
-        "host_baseline_unavailable": "Host baseline unavailable",
-        "host_unverified": "Host refresh unverified",
-        "host_refresh_failed": "Host Refresh Failed",
-        "host_verified_batch_unconfirmed": "Host verified; app batch unconfirmed",
+        "missed_window": "No refresh for more than a day",
+        "host_baseline_unavailable": "Not confirmed",
+        "host_unverified": "Not confirmed",
+        "host_refresh_failed": "LiveContainer itself was not refreshed",
+        "host_verified_batch_unconfirmed": "LiveContainer refreshed, the other apps not confirmed",
         "coalesced": "Refresh already running",
-        "explicit_retry": "Explicit retry",
-        "user_acknowledged_uncertainty": "User acknowledged uncertainty",
-        "host_handoff_awaiting_relaunch": "Awaiting host relaunch",
-        "guest_signature_invalid": "Guest Signature Invalid",
-        "expired": "Expired",
-        "interrupted": "Refresh Interrupted",
-        "configuration_failed": "Configuration failed",
-        "registration_limited": "Background registration limited",
-        "bgprocessing_submit_failed": "Background processing submission failed",
-        "bgapprefresh_submit_failed": "Background refresh submission failed",
+        "explicit_retry": "Tried again by you",
+        "user_acknowledged_uncertainty": "You checked your apps",
+        "host_handoff_awaiting_relaunch": "LiveContainer has to be opened again",
+        "guest_signature_invalid": "The signature of one app is not valid",
+        "expired": "Stopped by iOS",
+        "interrupted": "Cut off, because LiveContainer closed",
+        "postponed": "Stopped before it began",
+        "blocked_unconfirmed_run": "Not started, because an earlier refresh has to be checked first",
+        "configuration_failed": "Not possible with this installation",
+        "registration_limited": "iOS did not allow background work",
+        "bgprocessing_submit_failed": "iOS did not accept the plan",
+        "bgapprefresh_submit_failed": "iOS did not accept the plan",
     ]
     static func sourceKey(_ token: String?) -> String { sources[token ?? ""] ?? "Unknown" }
     static func resultKey(_ token: String?) -> String { results[token ?? ""] ?? "Unknown" }
@@ -137,6 +139,7 @@ struct LCEmbeddedSideStoreRefreshView: View {
     @State private var showUncertaintyAcknowledgment = false
     @State private var uncertaintyNotice = ""
     @State private var showDiagnosticsPreview = false
+    @State private var copied = false
     @State private var manualRefreshRequest: String?
     @AppStorage("liveContainerAutoRefreshUncertainMutationRunID", store: V3SharedRefreshStore.defaults) private var uncertainMutation = ""
     @AppStorage("liveContainerAutoRefreshLastError", store: V3SharedRefreshStore.defaults) private var lastError = ""
@@ -167,33 +170,32 @@ struct LCEmbeddedSideStoreRefreshView: View {
                 }
             }
             Section("Status") {
-                V3LocalizedText("Auto Refresh: \(enabled ? "Enabled" : "Disabled")")
-                let strategy = defaults.string(forKey: "liveContainerAutoRefreshStrategy") ?? "foreground_recovery_only"
-                let protection = strategy == "native_full" ? "Enhanced" :
-                    (strategy == "native_without_alarmkit" ? "Standard" : "Limited")
-                V3LocalizedText("Protection: \(protection)")
-                V3LocalizedText("Refresh: \(healthState.replacingOccurrences(of: "_", with: " ").capitalized)")
-                Text("Background execution remains best-effort. A scheduled request is not a completed refresh.")
-                    .font(.caption).foregroundColor(.secondary)
-                if !lastError.isEmpty {
-                    V3LocalizedText(V3DiagnosticPresentation.label(lastError, context: .refresh)).font(.caption).foregroundColor(.red)
-                    HStack {
-                        Button("Copy Refresh Diagnostics") { UIPasteboard.general.string = refreshDiagnostics() }
-                        Button("Preview Diagnostics") { showDiagnosticsPreview = true }
+                V3AutomaticRefreshReader { facts in
+                    V3AutomaticRefreshStatusView(facts: facts)
+                    // While a refresh runs, the same mark only says that it has sent something.
+                    if !uncertainMutation.isEmpty, !facts.isRunning {
+                        V3LocalizedText("The previous refresh result is uncertain. Automatic retries are paused. Review app status and expiration before explicitly retrying." + "\nError ID: SS-VERIFY-D098")
+                            .font(.caption).foregroundColor(.orange)
+                        Button("I Have Checked My Apps", action: reviewUncertainty)
                     }
                 }
                 if !uncertaintyNotice.isEmpty {
                     V3LocalizedText(uncertaintyNotice).font(.footnote).foregroundColor(.orange)
                 }
-                if !uncertainMutation.isEmpty {
-                    V3LocalizedText("The previous refresh result is uncertain. Automatic retries are paused. Review app status and expiration before explicitly retrying." + "\nError ID: SS-VERIFY-D098")
-                        .font(.caption).foregroundColor(.orange)
-                    Button("Acknowledge this uncertain attempt?", action: reviewUncertainty)
+                if !lastError.isEmpty {
+                    // An open question about a refresh is already explained above.
+                    if uncertainMutation.isEmpty {
+                        V3LocalizedText(V3DiagnosticPresentation.label(lastError, context: .refresh)).font(.caption).foregroundColor(.red)
+                    }
                 }
+                // Also without an error: when iOS never starts a refresh, there is none.
+                Button(LocalizedStringKey(copied ? "Copied" : "Copy Refresh Diagnostics")) {
+                    UIPasteboard.general.string = refreshDiagnostics()
+                    copied = true
+                }
+                Button("Preview Diagnostics") { showDiagnosticsPreview = true }
             }
             Section {
-                Toggle("Scheduled refresh", isOn: Binding(get: { enabled }, set: { enabled = $0; notifyScheduleChanged() }))
-                    .disabled(sharedStoreUnavailable)
                 // V3_REFRESH_PREREQUISITE_POLICY_V1: manual refresh uses the same
                 // authoritative prerequisite contract as Home Refresh All, Setup
                 // Assistant Test Refresh, and targeted refresh. A known-missing
@@ -204,14 +206,18 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     Text("Place or import a valid pairing file, then try again.")
                         .font(.caption).foregroundColor(.secondary)
                 }
-                Button("Refresh SideStore now", action: notifyManualRefresh)
+                Button(action: notifyManualRefresh) { Label("Refresh All", systemImage: "arrow.clockwise") }
                     .disabled(manualRefreshBlocked)
                     .disabled(manualRefreshRequest != nil)
-                if let manualRefreshRequest {
-                    Text("Refresh requested (\(manualRefreshRequest.prefix(8))). Waiting for the scheduler to report a result.")
+                if manualRefreshRequest != nil {
+                    Text("The refresh was requested. Its result appears in the history below.")
                         .font(.caption).foregroundColor(.secondary)
                 }
-                Picker("Frequency", selection: Binding(get: { frequency }, set: { frequency = $0; notifyScheduleChanged() })) {
+            }
+            Section("Automatic Refresh") {
+                Toggle("Refresh automatically", isOn: Binding(get: { enabled }, set: { enabled = $0; notifyScheduleChanged() }))
+                    .disabled(sharedStoreUnavailable)
+                Picker("How often", selection: Binding(get: { frequency }, set: { frequency = $0; notifyScheduleChanged() })) {
                     Text("Every six hours").tag("interval")
                     Text("Daily").tag("daily")
                     Text("Weekly").tag("weekly")
@@ -220,39 +226,41 @@ struct LCEmbeddedSideStoreRefreshView: View {
                     Picker("Weekday", selection: Binding(get: { weekday }, set: { weekday = $0; notifyScheduleChanged() })) {
                         ForEach(1...7, id: \.self) { day in Text(V3Localization.weekdayName(day, language: V3AppLanguage.resolve(dateLocale.identifier))).tag(day) }
                     }.disabled(!enabled)
-                    Text("A weekly schedule can be too late for free-account signing. Prefer daily refresh.")
+                    Text("With a free Apple account, once a week can be too late. Choose Daily.")
                         .font(.caption).foregroundColor(.secondary)
                 }
                 if frequency != "interval" {
-                    DatePicker("Target time (local)", selection: time, displayedComponents: .hourAndMinute).disabled(!enabled)
+                    DatePicker("Finished by", selection: time, displayedComponents: .hourAndMinute).disabled(!enabled)
+                    Text("iOS chooses the moment itself, so a refresh can come hours before this time.")
+                        .font(.caption).foregroundColor(.secondary)
                 }
-                Text("Refresh can start before the target time to allow for iOS scheduling delays.")
-                    .font(.caption).foregroundColor(.secondary)
             }
-            Section("Warnings") {
+            Section {
+                V3NumberedSteps(steps: V3AutomaticRefreshNeeds.steps(
+                    hasAnotherLiveContainer: V3AutomaticRefreshNeeds.anotherLiveContainerIsInstalled))
+            } header: {
+                V3LocalizedText(V3AutomaticRefreshNeeds.title)
+            }
+            Section("Notifications") {
                 Button("Allow refresh notifications") {
-                    Task { @MainActor in await LiveContainerAutoRefreshScheduler.requestNotificationPermission(); LiveContainerAutoRefreshScheduler.schedule() }
+                    // Once iOS has a no, only its Settings can change that, so the button opens them.
+                    Task { @MainActor in await LiveContainerAutoRefreshScheduler.requestNotificationPermissionFromUserAction(); LiveContainerAutoRefreshScheduler.schedule() }
                 }
                 if #available(iOS 26.1, *) {
-                    Button("Enable optional deadline alarm") {
+                    Button("Ring an alarm when a refresh is missing") {
                         Task { @MainActor in await LiveContainerAutoRefreshAlarmProvider.requestAuthorization() }
                     }
                 }
-                Text("Warnings require permission. A deadline warning asks you to check an unconfirmed refresh; it cannot diagnose a task that never ran.")
+                Text("If no refresh is confirmed for more than a day, LiveContainer tells you, between 9:00 and 21:00.")
                     .font(.caption).foregroundColor(.secondary)
-            }
-            if let result = defaults.string(forKey: "liveContainerAutoRefreshLastResult") {
-                Section("Last result") {
-                    V3LocalizedText(LiveContainerRefreshHistoryPresentation.resultKey(result))
-                    if let date = defaults.object(forKey: "liveContainerAutoRefreshLastDate") as? Date {
-                        Text(V3Localization.date(date, date: .abbreviated, time: .shortened, language: V3AppLanguage.resolve(dateLocale.identifier))).font(.caption)
-                    }
-                }
             }
             historySection
         }
         .navigationTitle("SideStore refresh")
-        .onAppear { reloadHistory() }
+        .onAppear {
+            reloadHistory()
+            copied = false
+        }
         .onReceive(NotificationCenter.default.publisher(for: LiveContainerRefreshHistoryStore.didChange).receive(on: RunLoop.main)) { _ in
             reloadHistory()
             manualRefreshRequest = nil
@@ -272,7 +280,6 @@ struct LCEmbeddedSideStoreRefreshView: View {
                 V3LocalizedText(ticket.updatedAt == nil
                     ? V3RefreshUncertaintyAcknowledgmentPolicy.orphanedRecordMessage
                     : V3RefreshUncertaintyAcknowledgmentPolicy.blockedMessage)
-                Text(verbatim: "run_id=" + ticket.runID)
             }
         }
         .confirmationDialog("Clear all refresh history?", isPresented: $showClearHistoryConfirmation, titleVisibility: .visible) {
@@ -310,10 +317,9 @@ struct LCEmbeddedSideStoreRefreshView: View {
                 "health=\(healthState)",
                 "last_error=\(lastError.isEmpty ? "none" : lastError)",
                 "uncertain_mutation=\(uncertainMutation.isEmpty ? "none" : uncertainMutation)",
-                "scheduled_enabled=\(enabled)",
-                "frequency=\(frequency)",
             ]
         }
+        technical += LiveContainerAutoRefreshScheduler.planDiagnostics()
         return V3DiagnosticCopy.details(visibleMessage: visible, technical: technical.joined(separator: "\n"))
     }
 

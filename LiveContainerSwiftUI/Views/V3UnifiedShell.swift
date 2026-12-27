@@ -20060,7 +20060,6 @@ private struct V3HomeView: View {
     @Environment(\.locale) private var dateLocale
     @EnvironmentObject private var sharedModel: SharedModel
     @EnvironmentObject private var status: V3SideStoreStatusStore
-    @AppStorage("liveContainerAutoRefreshHealthState", store: V3SharedRefreshStore.defaults) private var refreshState = "UNKNOWN"
     private let defaults = V3SharedRefreshStore.defaults
     // The banner is a nudge, not acceptance: it hides only when account,
     // pairing, schedule, Background App Refresh and at least one verified
@@ -20272,37 +20271,19 @@ private struct V3HomeView: View {
                     }
                 }
 
-                Section("Background Refresh") {
-                    HStack {
-                        Label("Daemon Health", systemImage: "bolt.badge.clock")
-                        Spacer()
-                        V3LocalizedText(refreshState.replacingOccurrences(of: "_", with: " ").capitalized)
-                            .foregroundColor(.secondary)
-                    }
-                    if let date = defaults.object(forKey: "liveContainerAutoRefreshLastSuccessfulRefresh") as? Date {
-                        HStack {
-                            Label("Last Verified Run", systemImage: "checkmark.circle")
-                            Spacer()
-                            Text(V3Localization.date(date, date: .abbreviated, time: .shortened, language: V3AppLanguage.resolve(dateLocale.identifier)))
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    if let date = defaults.object(forKey: "liveContainerAutoRefreshTargetDeadline") as? Date {
-                        HStack {
-                            Label("Refresh Deadline", systemImage: "hourglass")
-                            Spacer()
-                            Text(V3Localization.date(date, date: .abbreviated, time: .shortened, language: V3AppLanguage.resolve(dateLocale.identifier)))
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    if let error = defaults.string(forKey: "liveContainerAutoRefreshLastError"), !error.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Label("Last Refresh Warning", systemImage: "exclamationmark.triangle")
-                                .foregroundColor(.red)
-                                .font(.caption)
-                            V3LocalizedText(V3DiagnosticPresentation.label(error, context: .refresh))
-                                .font(.caption2)
-                                .foregroundColor(.red)
+                Section("Automatic Refresh") {
+                    V3AutomaticRefreshReader { facts in
+                        V3AutomaticRefreshStatusView(facts: facts, isSummary: true)
+                        if let error = defaults.string(forKey: "liveContainerAutoRefreshLastError"), !error.isEmpty,
+                           !facts.hasUnknownResult {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label("What went wrong last time", systemImage: "exclamationmark.triangle")
+                                    .foregroundColor(.red)
+                                    .font(.caption)
+                                V3LocalizedText(V3DiagnosticPresentation.label(error, context: .refresh))
+                                    .font(.caption2)
+                                    .foregroundColor(.red)
+                            }
                         }
                     }
                     NavigationLink(isActive: $status.refreshPresented) {

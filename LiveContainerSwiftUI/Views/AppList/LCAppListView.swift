@@ -67,6 +67,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     @StateObject private var jitAlert = YesNoHelper()
     
     @StateObject private var runWhenMultitaskAlert = YesNoHelper()
+    @StateObject private var refreshRunningAlert = YesNoHelper()
     
     @StateObject private var generatedIconStyleSelector = AlertHelper<GeneratedIconStyle>()
     
@@ -331,6 +332,12 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             }
         } message: {
             Text("lc.appBanner.confirmRunWhenMultitasking".loc)
+        }
+        .alert("A refresh is running", isPresented: $refreshRunningAlert.show) {
+            Button("Open Anyway", role: .destructive) { refreshRunningAlert.close(result: true) }
+            Button("Wait", role: .cancel) { refreshRunningAlert.close(result: false) }
+        } message: {
+            Text("If you open an app now, LiveContainer closes and the refresh stops in the middle. Please wait until the refresh has finished, then open the app.")
         }
         .alert("lc.appList.generatedIconStyleSelector.title".loc, isPresented:$generatedIconStyleSelector.show) {
             Button {
@@ -1162,6 +1169,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
 
     func showRunWhenMultitaskAlert() async -> Bool? {
         return await runWhenMultitaskAlert.open()
+    }
+
+    func showRefreshRunningAlert() async -> Bool? {
+        return await refreshRunningAlert.open()
     }
     
     func installMdm(data: Data) {

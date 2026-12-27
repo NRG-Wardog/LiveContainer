@@ -119694,6 +119694,3436 @@
           }
         }
       }
+    },
+    "A refresh is running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A refresh is running"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון מתבצע עכשיו"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идёт обновление подписи"
+          }
+        }
+      }
+    },
+    "Paused, because one refresh was cut off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused, because one refresh was cut off"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מושהה, כי רענון אחד נקטע"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停，因为有一次刷新中断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停，因為有一次重新整理中斷"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приостановлено: одно обновление подписи прервалось"
+          }
+        }
+      }
+    },
+    "LiveContainer has to be opened again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer has to be opened again"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את LiveContainer מחדש"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要重新打开 LiveContainer"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要重新開啟 LiveContainer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужно заново открыть LiveContainer"
+          }
+        }
+      }
+    },
+    "Automatic refresh is off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic refresh is off"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון האוטומטי כבוי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動重新整理已關閉"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автообновление подписи выключено"
+          }
+        }
+      }
+    },
+    "Paused until you refresh by hand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused until you refresh by hand"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מושהה עד לרענון ידני"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停，等待你手动刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停，等待你手動重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приостановлено до обновления подписи вручную"
+          }
+        }
+      }
+    },
+    "iOS does not allow automatic refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS does not allow automatic refresh"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא מאפשרת רענון אוטומטי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 不允许自动刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 不允許自動重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не разрешает автообновление подписи"
+          }
+        }
+      }
+    },
+    "Low Power Mode is on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Power Mode is on"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מצב צריכת חשמל נמוכה פעיל"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低电量模式已打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低耗電模式已開啟"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включён режим энергосбережения"
+          }
+        }
+      }
+    },
+    "No refresh for more than a day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No refresh for more than a day"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין רענון כבר יותר מיממה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超过一天没有刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超過一天沒有重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись не обновлялась больше суток"
+          }
+        }
+      }
+    },
+    "Automatic refresh is on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic refresh is on"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון האוטומטי פעיל"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新已打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動重新整理已開啟"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автообновление подписи включено"
+          }
+        }
+      }
+    },
+    "Please keep LiveContainer open until it has finished.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please keep LiveContainer open until it has finished."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להשאיר את LiveContainer פתוח עד שהרענון יסתיים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请保持 LiveContainer 打开，直到刷新完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請保持 LiveContainer 開啟，直到重新整理完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не закрывайте LiveContainer до завершения."
+          }
+        }
+      }
+    },
+    "Its result is not known. Check that your apps still open and look at their expiration dates. Then confirm on the refresh page that you checked them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its result is not known. Check that your apps still open and look at their expiration dates. Then confirm on the refresh page that you checked them."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התוצאה שלו לא ידועה. יש לבדוק שהאפליקציות עדיין נפתחות ולהסתכל על תאריכי התפוגה שלהן. אחר כך יש לאשר בעמוד הרענון שהבדיקה נעשתה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其结果未知。请检查你的应用是否仍能打开，并查看它们的到期日期。然后在刷新页面上确认你已检查。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其結果未知。請檢查你的 App 是否仍能開啟，並查看它們的到期日。然後在重新整理頁面上確認你已檢查。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Его результат неизвестен. Проверьте, открываются ли ваши приложения, и посмотрите их даты окончания. Затем подтвердите на странице обновления подписи, что вы их проверили."
+          }
+        }
+      }
+    },
+    "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer עצמו רוענן. יש לסגור אותו לגמרי ולפתוח אותו שוב, כדי שאפשר יהיה לבדוק את תאריך התפוגה החדש שלו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 自身已刷新。请彻底关闭它，然后重新打开，以便检查其新的到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 自身已重新整理。請完全關閉它，然後重新開啟，以便檢查其新的到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись самого LiveContainer обновлена. Полностью закройте его и откройте снова, чтобы можно было проверить новую дату окончания."
+          }
+        }
+      }
+    },
+    "With a free Apple account, apps stop opening 7 days after their last refresh. Turn this on, or refresh by hand in time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a free Apple account, apps stop opening 7 days after their last refresh. Turn this on, or refresh by hand in time."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עם חשבון Apple חינמי, אפליקציות מפסיקות להיפתח 7 ימים אחרי הרענון האחרון שלהן. אפשר להפעיל את זה, או לרענן ידנית בזמן."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用免费 Apple 账户时，应用在上次刷新 7 天后将无法打开。请打开此功能，或及时手动刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用免費 Apple 帳號時，App 在上次重新整理 7 天後將無法開啟。請開啟此功能，或及時手動重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С бесплатной учётной записью Apple приложения перестают открываться через 7 дней после последнего обновления подписи. Включите автообновление или вовремя обновляйте подпись вручную."
+          }
+        }
+      }
+    },
+    "Tap Refresh All once. After a confirmed refresh, automatic refresh goes on by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Refresh All once. After a confirmed refresh, automatic refresh goes on by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להקיש פעם אחת על 'רענון הכול'. אחרי רענון מאושר, הרענון האוטומטי ממשיך מעצמו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请轻点一次“全部刷新”。刷新得到确认后，自动刷新会自行继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請點一下「全部重新整理」。重新整理得到確認後，自動重新整理會自行繼續。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один раз нажмите «Обновить все подписи». После подтверждённого обновления автообновление продолжится само."
+          }
+        }
+      }
+    },
+    "Background App Refresh is off for LiveContainer. Turn it on in the iOS Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background App Refresh is off for LiveContainer. Turn it on in the iOS Settings."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'רענון יישומים ברקע' כבוי עבור LiveContainer. יש להפעיל אותו בהגדרות iOS."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 的“后台 App 刷新”已关闭。请在 iOS“设置”中打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 的「背景 App 重新整理」已關閉。請在 iOS「設定」中開啟。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для LiveContainer выключено «Обновление контента». Включите его в настройках iOS."
+          }
+        }
+      }
+    },
+    "Background App Refresh is restricted on this device, for example by Screen Time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background App Refresh is restricted on this device, for example by Screen Time."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'רענון יישומים ברקע' מוגבל במכשיר הזה, למשל על ידי 'זמן מסך'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备上的“后台 App 刷新”受到限制，例如被“屏幕使用时间”限制。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上的「背景 App 重新整理」受到限制，例如被「螢幕使用時間」限制。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Обновление контента» ограничено на этом устройстве, например через «Экранное время»."
+          }
+        }
+      }
+    },
+    "Until you turn it off, iOS does not start a refresh by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until you turn it off, iOS does not start a refresh by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עד שהוא יכובה, iOS לא תתחיל רענון מעצמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭之前，iOS 不会自行启动刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉之前，iOS 不會自行啟動重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока он включён, iOS не начнёт обновление подписи сама."
+          }
+        }
+      }
+    },
+    "iOS did not start it, or it did not work. Refresh by hand now. The history shows what happened.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS did not start it, or it did not work. Refresh by hand now. The history shows what happened."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא הפעילה אותו, או שהוא לא הצליח. כדאי לרענן ידנית עכשיו. ההיסטוריה מראה מה קרה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未启动刷新，或刷新未成功。请现在手动刷新。历史记录会显示发生了什么。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未啟動重新整理，或重新整理未成功。請現在手動重新整理。歷史記錄會顯示發生了什麼。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не запустила обновление, или оно не удалось. Обновите подпись вручную сейчас. В истории видно, что произошло."
+          }
+        }
+      }
+    },
+    "iOS chooses the moment itself, usually at night while the phone is charging and nobody uses it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS chooses the moment itself, usually at night while the phone is charging and nobody uses it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS בוחרת את הרגע בעצמה, בדרך כלל בלילה, כשהטלפון נטען ואף אחד לא משתמש בו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 会自行选择时间，通常是在夜间手机充电且无人使用时。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 會自行選擇時間，通常是在夜間手機充電且無人使用時。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS сама выбирает момент, обычно ночью, когда телефон заряжается и им никто не пользуется."
+          }
+        }
+      }
+    },
+    "Last confirmed refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last confirmed refresh"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון המאושר האחרון"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次得到确认的刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次得到確認的重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последнее подтверждённое обновление"
+          }
+        }
+      }
+    },
+    "None yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚无"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока нет"
+          }
+        }
+      }
+    },
+    "Last started by iOS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last started by iOS"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלה אחרונה על ידי iOS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 上次启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 上次啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний запуск со стороны iOS"
+          }
+        }
+      }
+    },
+    "Not yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין לא"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё не было"
+          }
+        }
+      }
+    },
+    "Next refresh possible from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next refresh possible from"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון הבא, לא לפני"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次刷新最早时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次重新整理最早時間"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующее обновление, не раньше"
+          }
+        }
+      }
+    },
+    "At any time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At any time"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בכל רגע"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨時"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В любой момент"
+          }
+        }
+      }
+    },
+    "What automatic refresh needs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What automatic refresh needs"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה צריך הרענון האוטומטי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新需要什么"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動重新整理需要什麼"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что нужно для автообновления подписи"
+          }
+        }
+      }
+    },
+    "Allow Background App Refresh for LiveContainer in the iOS Settings, and turn Low Power Mode off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Background App Refresh for LiveContainer in the iOS Settings, and turn Low Power Mode off."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בהגדרות iOS יש לאפשר ל-LiveContainer 'רענון יישומים ברקע', ולכבות את 'מצב צריכת חשמל נמוכה'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS“设置”中允许 LiveContainer 使用“后台 App 刷新”，并关闭低电量模式。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS「設定」中允許 LiveContainer 使用「背景 App 重新整理」，並關閉低耗電模式。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В настройках iOS разрешите для LiveContainer «Обновление контента» и выключите режим энергосбережения."
+          }
+        }
+      }
+    },
+    "Leave Wi-Fi on at night, and leave your VPN app (LocalDevVPN or WireGuard) connected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave Wi-Fi on at night, and leave your VPN app (LocalDevVPN or WireGuard) connected."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בלילה יש להשאיר את ה-Wi-Fi פועל ואת אפליקציית ה-VPN ‏(LocalDevVPN או WireGuard) מחוברת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜间请保持 Wi-Fi 打开，并让 VPN 应用（LocalDevVPN 或 WireGuard）保持连接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間請保持 Wi-Fi 開啟，並讓 VPN App（LocalDevVPN 或 WireGuard）保持連線。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставляйте на ночь Wi-Fi включённым, а приложение VPN (LocalDevVPN или WireGuard) — подключённым."
+          }
+        }
+      }
+    },
+    "Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בלילה כדאי שהטלפון ייטען. ברגע שמישהו משתמש בו, iOS עוצרת את הרענון."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜间请给手机充电。一旦有人使用手机，iOS 就会停止刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間請為手機充電。一旦有人使用手機，iOS 就會停止重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заряжайте телефон ночью. Как только им начинают пользоваться, iOS останавливает обновление подписи."
+          }
+        }
+      }
+    },
+    "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפני שמניחים את הטלפון, יש לפתוח את המסך של LiveContainer עצמו, ולא לסגור אותו במחליף היישומים. כשאפליקציה אחרת פתוחה ב-LiveContainer, שום רענון לא יכול להתחיל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放下手机前，请打开 LiveContainer 自己的界面，并且不要在 App 切换器中关闭它。当 LiveContainer 中打开了其他应用时，无法开始刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放下手機前，請開啟 LiveContainer 自己的畫面，並且不要在 App 切換器中關閉它。當 LiveContainer 中開啟了其他 App 時，無法開始重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прежде чем отложить телефон, откройте экран самого LiveContainer и не закрывайте его в переключателе приложений. Пока в LiveContainer открыто другое приложение, обновление подписи не может начаться."
+          }
+        }
+      }
+    },
+    "Apps that are open in LiveContainer2 are not in the way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps that are open in LiveContainer2 are not in the way."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציות שפתוחות ב-LiveContainer2 לא מפריעות."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer2 中打开的应用不会造成影响。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer2 中開啟的 App 不會造成影響。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения, открытые в LiveContainer2, не мешают."
+          }
+        }
+      }
+    },
+    "Refresh automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh automatically"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לרענן אוטומטית"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动进行刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動進行重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновлять подпись автоматически"
+          }
+        }
+      }
+    },
+    "How often": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How often"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "באיזו תדירות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "频率"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頻率"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как часто"
+          }
+        }
+      }
+    },
+    "Finished by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished by"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לסיים עד"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成時間"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить к"
+          }
+        }
+      }
+    },
+    "iOS chooses the moment itself, so a refresh can come hours before this time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS chooses the moment itself, so a refresh can come hours before this time."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS בוחרת את הרגע בעצמה, ולכן רענון יכול להתבצע שעות לפני השעה הזו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 会自行选择时间，因此刷新可能比此时间提前数小时进行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 會自行選擇時間，因此重新整理可能比此時間提前數小時進行。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS сама выбирает момент, поэтому обновление подписи может пройти за несколько часов до этого времени."
+          }
+        }
+      }
+    },
+    "The refresh was requested. Its result appears in the history below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The refresh was requested. Its result appears in the history below."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון התבקש. התוצאה תופיע בהיסטוריה למטה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求刷新。结果会显示在下方的历史记录中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已要求重新整理。結果會顯示在下方的歷史記錄中。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи запрошено. Результат появится в истории ниже."
+          }
+        }
+      }
+    },
+    "I Have Checked My Apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I Have Checked My Apps"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדקתי את האפליקציות שלי"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已检查我的应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已檢查我的 App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я проверил свои приложения"
+          }
+        }
+      }
+    },
+    "Ring an alarm when a refresh is missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring an alarm when a refresh is missing"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלת תזכורת קולית כשחסר רענון"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少刷新时响铃提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少重新整理時響鈴提醒"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включать будильник, если обновления подписи не было"
+          }
+        }
+      }
+    },
+    "If no refresh is confirmed for more than a day, LiveContainer tells you, between 9:00 and 21:00.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If no refresh is confirmed for more than a day, LiveContainer tells you, between 9:00 and 21:00."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם יותר מיממה לא אושר שום רענון, LiveContainer יודיע על כך, בין 9:00 ל-21:00."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果超过一天没有得到确认的刷新，LiveContainer 会在 9:00 到 21:00 之间通知你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果超過一天沒有得到確認的重新整理，LiveContainer 會在 9:00 到 21:00 之間通知你。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если больше суток нет подтверждённого обновления подписи, LiveContainer сообщит об этом между 9:00 и 21:00."
+          }
+        }
+      }
+    },
+    "What went wrong last time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What went wrong last time"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה השתבש בפעם הקודמת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次的问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次的問題"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что пошло не так в прошлый раз"
+          }
+        }
+      }
+    },
+    "Open Anyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Anyway"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפתוח בכל זאת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然開啟"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё равно открыть"
+          }
+        }
+      }
+    },
+    "Wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להמתין"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождать"
+          }
+        }
+      }
+    },
+    "If you open an app now, LiveContainer closes and the refresh stops in the middle. Please wait until the refresh has finished, then open the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you open an app now, LiveContainer closes and the refresh stops in the middle. Please wait until the refresh has finished, then open the app."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם תיפתח אפליקציה עכשיו, LiveContainer ייסגר והרענון ייעצר באמצע. כדאי להמתין עד שהרענון יסתיים, ואז לפתוח את האפליקציה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果现在打开应用，LiveContainer 会关闭，刷新会中途停止。请等待刷新完成后再打开应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果現在開啟 App，LiveContainer 會關閉，重新整理會中途停止。請等待重新整理完成後再開啟 App。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если открыть приложение сейчас, LiveContainer закроется, а обновление подписи прервётся на середине. Дождитесь завершения обновления и затем откройте приложение."
+          }
+        }
+      }
+    },
+    "Automatic refresh started": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic refresh started"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון האוטומטי התחיל"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新已开始"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動重新整理已開始"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматическое обновление подписи началось"
+          }
+        }
+      }
+    },
+    "This refresh was stopped before it began, because you opened an app or left LiveContainer. Nothing was changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This refresh was stopped before it began, because you opened an app or left LiveContainer. Nothing was changed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון הזה נעצר לפני שהתחיל, כי פתחת אפליקציה או יצאת מ-LiveContainer. דבר לא השתנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次刷新在开始前已停止，因为你打开了某个应用或离开了 LiveContainer。未更改任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次重新整理在開始前已停止，因為你開啟了某個 App 或離開了 LiveContainer。未變更任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это обновление подписи остановлено до начала, потому что вы открыли приложение или вышли из LiveContainer. Ничего не изменилось."
+          }
+        }
+      }
+    },
+    "No refresh was confirmed for more than a day. iOS may not have started it, or it did not work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No refresh was confirmed for more than a day. iOS may not have started it, or it did not work."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבר יותר מיממה לא אושר שום רענון. ייתכן ש-iOS לא הפעילה אותו, או שהוא לא הצליח."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超过一天没有得到确认的刷新。可能是 iOS 未启动刷新，或刷新未成功。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超過一天沒有得到確認的重新整理。可能是 iOS 未啟動，或重新整理未成功。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже больше суток нет подтверждённого обновления подписи. Возможно, iOS его не запустила или оно не удалось."
+          }
+        }
+      }
+    },
+    "No refresh was confirmed for more than a day. Open LiveContainer and refresh by hand, or look at the refresh history.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No refresh was confirmed for more than a day. Open LiveContainer and refresh by hand, or look at the refresh history."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבר יותר מיממה לא אושר שום רענון. יש לפתוח את LiveContainer ולרענן ידנית, או לבדוק את היסטוריית הרענונים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超过一天没有得到确认的刷新。请打开 LiveContainer 手动刷新，或查看刷新历史记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超過一天沒有得到確認的重新整理。請開啟 LiveContainer 手動重新整理，或查看重新整理歷史記錄。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже больше суток нет подтверждённого обновления подписи. Откройте LiveContainer и обновите подпись вручную или посмотрите историю обновлений подписи."
+          }
+        }
+      }
+    },
+    "iOS stopped this refresh before it began, for example because the phone was used. Nothing was changed. It is tried again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS stopped this refresh before it began, for example because the phone was used. Nothing was changed. It is tried again later."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS עצרה את הרענון הזה לפני שהתחיל, למשל כי השתמשו בטלפון. דבר לא השתנה. יהיה ניסיון נוסף מאוחר יותר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次刷新开始前将其停止，例如因为有人使用了手机。未更改任何内容。稍后会再次尝试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次重新整理開始前將其停止，例如因為有人使用了手機。未變更任何內容。稍後會再次嘗試。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS остановила это обновление подписи до начала, например потому, что телефоном начали пользоваться. Ничего не изменилось. Попытка повторится позже."
+          }
+        }
+      }
+    },
+    "iOS stopped this refresh in the middle, for example because the phone was used. Its result is not known, so automatic refresh is paused until you check your apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS stopped this refresh in the middle, for example because the phone was used. Its result is not known, so automatic refresh is paused until you check your apps."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS עצרה את הרענון הזה באמצע, למשל כי השתמשו בטלפון. התוצאה שלו לא ידועה, ולכן הרענון האוטומטי מושהה עד שהאפליקציות ייבדקו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次刷新进行中将其停止，例如因为有人使用了手机。其结果未知，因此在你检查应用之前，自动刷新会保持暂停。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次重新整理進行中將其停止，例如因為有人使用了手機。其結果未知，因此在你檢查 App 之前，自動重新整理會保持暫停。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS остановила это обновление подписи на середине, например потому, что телефоном начали пользоваться. Его результат неизвестен, поэтому автообновление приостановлено, пока вы не проверите приложения."
+          }
+        }
+      }
+    },
+    "LiveContainer closed before this refresh began. Nothing was changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer closed before this refresh began. Nothing was changed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer נסגר לפני שהרענון הזה התחיל. דבר לא השתנה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 在本次刷新开始前已关闭。未更改任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 在本次重新整理開始前已關閉。未變更任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer закрылся до начала этого обновления подписи. Ничего не изменилось."
+          }
+        }
+      }
+    },
+    "LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer נסגר בזמן שהרענון הזה פעל, ולכן התוצאה שלו לא ידועה. יש לבדוק את האפליקציות ואת תאריכי התפוגה שלהן."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 在本次刷新进行时关闭，因此结果未知。请检查你的应用及其到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 在本次重新整理進行時關閉，因此結果未知。請檢查你的 App 及其到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer закрылся во время этого обновления подписи, поэтому его результат неизвестен. Проверьте приложения и их даты окончания."
+          }
+        }
+      }
+    },
+    "Started by you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started by you"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הופעל ידנית"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由你启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由你啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запущено вами"
+          }
+        }
+      }
+    },
+    "One app, started by you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One app, started by you"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציה אחת, הופעל ידנית"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单个应用，由你启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單一 App，由你啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одно приложение, запущено вами"
+          }
+        }
+      }
+    },
+    "Started from the alarm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started from the alarm"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הופעל מהתזכורת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从闹钟启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從鬧鐘啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запущено из будильника"
+          }
+        }
+      }
+    },
+    "Started by iOS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started by iOS"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הופעל על ידי iOS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 iOS 启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 iOS 啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запущено iOS"
+          }
+        }
+      }
+    },
+    "Reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תזכורת"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напоминание"
+          }
+        }
+      }
+    },
+    "Checked when LiveContainer opened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked when LiveContainer opened"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נבדק בפתיחת LiveContainer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 LiveContainer 时检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 LiveContainer 時檢查"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверено при открытии LiveContainer"
+          }
+        }
+      }
+    },
+    "Planning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planning"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תכנון"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排程"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Планирование"
+          }
+        }
+      }
+    },
+    "Continued after the VPN was turned on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continued after the VPN was turned on"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשיך אחרי הפעלת ה-VPN"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 VPN 后继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 VPN 後繼續"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжено после включения VPN"
+          }
+        }
+      }
+    },
+    "Started while LiveContainer was open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started while LiveContainer was open"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התחיל כש-LiveContainer היה פתוח"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer 打开时启动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 LiveContainer 開啟時啟動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начато, пока LiveContainer был открыт"
+          }
+        }
+      }
+    },
+    "Refreshed and confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshed and confirmed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רוענן ואושר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刷新并确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重新整理並確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись обновлена и подтверждена"
+          }
+        }
+      }
+    },
+    "Installed, but the expiration date is the same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed, but the expiration date is the same"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הותקן, אבל תאריך התפוגה לא השתנה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装，但到期日期未变"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝，但到期日未變"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установлено, но дата окончания прежняя"
+          }
+        }
+      }
+    },
+    "Not confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not confirmed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא אושר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не подтверждено"
+          }
+        }
+      }
+    },
+    "LiveContainer itself was not refreshed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer itself was not refreshed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer עצמו לא רוענן"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 自身未刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 自身未重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись самого LiveContainer не обновлена"
+          }
+        }
+      }
+    },
+    "LiveContainer refreshed, the other apps not confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer refreshed, the other apps not confirmed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer רוענן, שאר האפליקציות לא אושרו"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 已刷新，其他应用未确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 已重新整理，其他 App 未確認"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись LiveContainer обновлена, остальные приложения не подтверждены"
+          }
+        }
+      }
+    },
+    "Tried again by you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tried again by you"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניסיון נוסף ידני"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由你重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由你重試"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторено вами"
+          }
+        }
+      }
+    },
+    "You checked your apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You checked your apps"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדקת את האפליקציות"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已检查应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已檢查 App"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы проверили приложения"
+          }
+        }
+      }
+    },
+    "The signature of one app is not valid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The signature of one app is not valid"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החתימה של אחת האפליקציות אינה תקפה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一个应用的签名无效"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有一個 App 的簽章無效"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подпись одного из приложений недействительна"
+          }
+        }
+      }
+    },
+    "Stopped by iOS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped by iOS"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעצר על ידי iOS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被 iOS 停止"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遭 iOS 停止"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановлено iOS"
+          }
+        }
+      }
+    },
+    "Cut off, because LiveContainer closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut off, because LiveContainer closed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נקטע, כי LiveContainer נסגר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已中断，因为 LiveContainer 已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已中斷，因為 LiveContainer 已關閉"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прервано: LiveContainer закрылся"
+          }
+        }
+      }
+    },
+    "Stopped before it began": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped before it began"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעצר לפני שהתחיל"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在开始前已停止"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在開始前已停止"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановлено до начала"
+          }
+        }
+      }
+    },
+    "Not started, because an earlier refresh has to be checked first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not started, because an earlier refresh has to be checked first"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא התחיל, כי יש לבדוק קודם רענון מוקדם יותר"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未启动，因为需要先检查之前的刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未啟動，因為需要先檢查之前的重新整理"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не начато: сначала нужно проверить предыдущее обновление"
+          }
+        }
+      }
+    },
+    "Not possible with this installation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not possible with this installation"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא אפשרי בהתקנה הזו"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此安装不支持"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此安裝不支援"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невозможно в этой установке"
+          }
+        }
+      }
+    },
+    "iOS did not allow background work": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS did not allow background work"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא אפשרה פעילות ברקע"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未允许后台运行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未允許背景執行"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не разрешила работу в фоне"
+          }
+        }
+      }
+    },
+    "iOS did not accept the plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS did not accept the plan"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא קיבלה את התזמון"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未接受计划"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未接受排程"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не приняла расписание"
+          }
+        }
+      }
+    },
+    "No refresh can start until you have checked your apps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No refresh can start until you have checked your apps."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שום רענון לא יכול להתחיל עד שהאפליקציות ייבדקו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你检查应用之前，无法开始刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你檢查 App 之前，無法開始重新整理。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока вы не проверите приложения, обновление подписи не начнётся."
+          }
+        }
+      }
+    },
+    "You get another message as soon as the result is known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You get another message as soon as the result is known."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תישלח הודעה נוספת ברגע שהתוצאה תהיה ידועה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得知结果后，你会收到另一条消息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得知結果後，你會收到另一則訊息。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы получите ещё одно сообщение, как только результат станет известен."
+          }
+        }
+      }
+    },
+    "Open your apps in LiveContainer to see which one has the problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open your apps in LiveContainer to see which one has the problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את האפליקציות ב-LiveContainer כדי לראות באיזו מהן הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 LiveContainer 中打开你的应用，看看哪一个有问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在 LiveContainer 中開啟你的 App，看看哪一個有問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте приложения в LiveContainer, чтобы увидеть, в каком из них проблема."
+          }
+        }
+      }
+    },
+    "LiveContainer could not compare its old and new expiration date, so its own refresh is not confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer could not compare its old and new expiration date, so its own refresh is not confirmed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא הצליח להשוות בין תאריך התפוגה הישן לחדש, ולכן הרענון שלו עצמו לא אושר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 无法比较其新旧到期日期，因此其自身的刷新未得到确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 無法比較其新舊到期日，因此其自身的重新整理未得到確認。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer не смог сравнить старую и новую даты окончания, поэтому обновление его собственной подписи не подтверждено."
+          }
+        }
+      }
+    },
+    "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ל-LiveContainer עדיין יש תאריך התפוגה הישן. יש לסגור אותו לגמרי, לפתוח אותו שוב ולבדוק את התאריך."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 仍是旧的到期日期。请彻底关闭它，重新打开并查看日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 仍是舊的到期日。請完全關閉它，重新開啟並查看日期。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У LiveContainer всё ещё старая дата окончания. Полностью закройте его, откройте снова и посмотрите дату."
+          }
+        }
+      }
+    },
+    "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ל-LiveContainer עדיין יש תאריך התפוגה הישן, כלומר הוא לא רוענן. יש להקיש על 'רענון הכול' כדי לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 仍是旧的到期日期，因此它未刷新。请轻点“全部刷新”重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 仍是舊的到期日，因此它未重新整理。請點一下「全部重新整理」再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У LiveContainer всё ещё старая дата окончания, то есть его подпись не обновлена. Нажмите «Обновить все подписи», чтобы повторить попытку."
+          }
+        }
+      }
+    },
+    "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא אפשרה פעילות ברקע להתקנה הזו, ולכן שום דבר לא מתרענן מעצמו. 'רענון הכול' עדיין פועל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未允许此安装在后台运行，因此不会自动刷新。“全部刷新”仍可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未允許此安裝在背景執行，因此不會自動重新整理。「全部重新整理」仍可使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не разрешила этой установке работать в фоне, поэтому подпись не обновляется сама. Кнопка «Обновить все подписи» по-прежнему работает."
+          }
+        }
+      }
+    },
+    "iOS did not accept the plan for the next refresh. Check in the iOS Settings that Background App Refresh is on for LiveContainer. Refresh All still works.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS did not accept the plan for the next refresh. Check in the iOS Settings that Background App Refresh is on for LiveContainer. Refresh All still works."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS לא קיבלה את התזמון לרענון הבא. יש לבדוק בהגדרות iOS ש'רענון יישומים ברקע' פועל עבור LiveContainer. 'רענון הכול' עדיין פועל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未接受下次刷新的计划。请在 iOS“设置”中检查 LiveContainer 的“后台 App 刷新”是否已打开。“全部刷新”仍可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 未接受下次重新整理的排程。請在 iOS「設定」中檢查 LiveContainer 的「背景 App 重新整理」是否已開啟。「全部重新整理」仍可使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не приняла расписание следующего обновления подписи. Проверьте в настройках iOS, что для LiveContainer включено «Обновление контента». Кнопка «Обновить все подписи» по-прежнему работает."
+          }
+        }
+      }
+    },
+    "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקנה הזו לא יכולה לרענן מעצמה. יש להתקין את LiveContainer שוב עם הקובץ מעמוד הפרויקט. 'רענון הכול' עדיין פועל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此安装无法自动刷新。请使用项目页面上的文件重新安装 LiveContainer。“全部刷新”仍可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此安裝無法自動重新整理。請使用專案頁面上的檔案重新安裝 LiveContainer。「全部重新整理」仍可使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта установка не может обновлять подпись сама. Установите LiveContainer ещё раз из файла со страницы проекта. Кнопка «Обновить все подписи» по-прежнему работает."
+          }
+        }
+      }
+    },
+    "LiveContainer cannot read its refresh plan right now, so nothing is refreshed by itself. Refresh All still works.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer cannot read its refresh plan right now, so nothing is refreshed by itself. Refresh All still works."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא מצליח לקרוא כרגע את תזמון הרענון שלו, ולכן שום דבר לא מתרענן מעצמו. 'רענון הכול' עדיין פועל."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 目前无法读取其刷新计划，因此不会自动刷新。“全部刷新”仍可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 目前無法讀取其重新整理排程，因此不會自動重新整理。「全部重新整理」仍可使用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer сейчас не может прочитать расписание обновлений, поэтому подпись не обновляется сама. Кнопка «Обновить все подписи» по-прежнему работает."
+          }
+        }
+      }
+    },
+    "This device confirmed the new expiration dates.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device confirmed the new expiration dates."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המכשיר הזה אישר את תאריכי התפוגה החדשים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已确认新的到期日期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已確認新的到期日。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство подтвердило новые даты окончания."
+          }
+        }
+      }
+    },
+    "This device confirmed the new expiration dates. Apps that were open were left out: %lld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device confirmed the new expiration dates. Apps that were open were left out: %lld."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המכשיר הזה אישר את תאריכי התפוגה החדשים. אפליקציות פתוחות שדולגו: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已确认新的到期日期。已跳过打开的应用：%lld 个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已確認新的到期日。已略過開啟的 App：%lld 個。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство подтвердило новые даты окончания. Пропущено открытых приложений: %lld."
+          }
+        }
+      }
+    },
+    "The apps were installed, but not every expiration date is later than before.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps were installed, but not every expiration date is later than before."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציות הותקנו, אבל לא כל תאריכי התפוגה מאוחרים יותר מקודם."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已安装，但并非所有到期日期都比之前晚。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 已安裝，但並非所有到期日都比之前晚。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения установлены, но не у всех дата окончания стала позже."
+          }
+        }
+      }
+    },
+    "The apps were installed, but their new expiration dates could not be confirmed. Nothing is repeated by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps were installed, but their new expiration dates could not be confirmed. Nothing is repeated by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציות הותקנו, אבל לא ניתן היה לאשר את תאריכי התפוגה החדשים שלהן. שום פעולה לא תחזור מעצמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已安装，但无法确认其新的到期日期。不会自动重复任何操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 已安裝，但無法確認其新的到期日。不會自動重複任何操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения установлены, но их новые даты окончания подтвердить не удалось. Автоматически ничего не повторяется."
+          }
+        }
+      }
+    },
+    "The apps were installed, but the dates on this device are not the expected ones. Nothing is repeated by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps were installed, but the dates on this device are not the expected ones. Nothing is repeated by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציות הותקנו, אבל התאריכים במכשיר הזה אינם התאריכים הצפויים. שום פעולה לא תחזור מעצמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用已安装，但此设备上的日期与预期不符。不会自动重复任何操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 已安裝，但此裝置上的日期與預期不符。不會自動重複任何操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения установлены, но даты на этом устройстве не те, что ожидались. Автоматически ничего не повторяется."
+          }
+        }
+      }
+    },
+    "The installation was requested, but its result is not known. Check your apps and their expiration dates first. Nothing is repeated by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The installation was requested, but its result is not known. Check your apps and their expiration dates first. Nothing is repeated by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקנה התבקשה, אבל התוצאה שלה לא ידועה. קודם יש לבדוק את האפליקציות ואת תאריכי התפוגה שלהן. שום פעולה לא תחזור מעצמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求安装，但结果未知。请先检查你的应用及其到期日期。不会自动重复任何操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已要求安裝，但結果未知。請先檢查你的 App 及其到期日。不會自動重複任何操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установка запрошена, но её результат неизвестен. Сначала проверьте приложения и их даты окончания. Автоматически ничего не повторяется."
+          }
+        }
+      }
+    },
+    "The result of this refresh could not be confirmed. Nothing is repeated by itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result of this refresh could not be confirmed. Nothing is repeated by itself."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לאשר את התוצאה של הרענון הזה. שום פעולה לא תחזור מעצמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认本次刷新的结果。不会自动重复任何操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認本次重新整理的結果。不會自動重複任何操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат этого обновления подписи подтвердить не удалось. Автоматически ничего не повторяется."
+          }
+        }
+      }
+    },
+    "An earlier refresh was cut off, so its result is not known. Check that your apps still open and look at their expiration dates, then confirm that you checked them. Nothing new was started.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An earlier refresh was cut off, so its result is not known. Check that your apps still open and look at their expiration dates, then confirm that you checked them. Nothing new was started."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון קודם נקטע, ולכן התוצאה שלו לא ידועה. יש לבדוק שהאפליקציות עדיין נפתחות ולהסתכל על תאריכי התפוגה שלהן, ואז לאשר שהבדיקה נעשתה. שום פעולה חדשה לא התחילה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的一次刷新中断，因此结果未知。请检查你的应用是否仍能打开，并查看其到期日期，然后确认你已检查。未启动任何新操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的一次重新整理中斷，因此結果未知。請檢查你的 App 是否仍能開啟，並查看其到期日，然後確認你已檢查。未啟動任何新操作。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущее обновление подписи прервалось, поэтому его результат неизвестен. Проверьте, открываются ли приложения, посмотрите их даты окончания и затем подтвердите, что вы их проверили. Ничего нового не запущено."
+          }
+        }
+      }
+    },
+    "The record of an earlier refresh is missing. If you checked your apps and their expiration dates, you can confirm that here. Nothing is installed again. Automatic refresh stays paused until a refresh that you start is confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record of an earlier refresh is missing. If you checked your apps and their expiration dates, you can confirm that here. Nothing is installed again. Automatic refresh stays paused until a refresh that you start is confirmed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרישום של רענון קודם חסר. אם בדקת את האפליקציות ואת תאריכי התפוגה שלהן, אפשר לאשר את זה כאן. דבר לא יותקן שוב. הרענון האוטומטי נשאר מושהה עד שיאושר רענון שהופעל ידנית."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前一次刷新的记录缺失。如果你已检查应用及其到期日期，可以在此确认。不会重新安装任何内容。在你启动的刷新得到确认之前，自动刷新会保持暂停。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前一次重新整理的記錄遺失。如果你已檢查 App 及其到期日，可以在此確認。不會重新安裝任何內容。在你啟動的重新整理得到確認之前，自動重新整理會保持暫停。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись о предыдущем обновлении подписи отсутствует. Если вы проверили приложения и их даты окончания, подтвердите это здесь. Ничего не устанавливается повторно. Автообновление приостановлено, пока не будет подтверждено обновление, запущенное вами."
+          }
+        }
+      }
+    },
+    "iOS stopped this refresh before it was finished.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS stopped this refresh before it was finished."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS עצרה את הרענון הזה לפני שהסתיים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次刷新完成前将其停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在本次重新整理完成前將其停止。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS остановила это обновление подписи до завершения."
+          }
+        }
+      }
+    },
+    "No refresh was confirmed by the chosen time. iOS may not have started it, or it did not work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No refresh was confirmed by the chosen time. iOS may not have started it, or it did not work."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עד השעה שנבחרה לא אושר שום רענון. ייתכן ש-iOS לא הפעילה אותו, או שהוא לא הצליח."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到所选时间为止没有得到确认的刷新。可能是 iOS 未启动刷新，或刷新未成功。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到所選時間為止沒有得到確認的重新整理。可能是 iOS 未啟動，或重新整理未成功。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К выбранному времени не было подтверждённого обновления подписи. Возможно, iOS его не запустила или оно не удалось."
+          }
+        }
+      }
+    },
+    "Refresh Postponed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Postponed"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרענון נדחה"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新已推迟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理已延後"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление подписи отложено"
+          }
+        }
+      }
+    },
+    "With a free Apple account, once a week can be too late. Choose Daily.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a free Apple account, once a week can be too late. Choose Daily."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עם חשבון Apple חינמי, פעם בשבוע עלול להיות מאוחר מדי. כדאי לבחור 'מדי יום'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用免费 Apple 账户时，每周一次可能太迟。请选择“每天”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用免費 Apple 帳號時，每週一次可能太遲。請選擇「每天」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С бесплатной учётной записью Apple раз в неделю может быть слишком поздно. Выберите «Ежедневно»."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

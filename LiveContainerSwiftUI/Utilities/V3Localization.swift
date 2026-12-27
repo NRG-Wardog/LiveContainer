@@ -222,6 +222,13 @@ enum V3Localization {
         "Separate Extension Profiles Required": "Extensions Need Their Own App IDs",
         "Keep All With Separate Profiles": "Keep All With Their Own App IDs",
         "Extensions that could not qualify for ReuseMain:": "These extensions cannot share the App ID of the app:",
+        // The refresh history can still hold what earlier versions wrote.
+        "iOS ended the background execution window; refresh was not verified.":
+            "iOS stopped this refresh before it was finished.",
+        "No verified refresh for the expected deadline. The task may have been delayed, failed, or never launched.":
+            "No refresh was confirmed by the chosen time. iOS may not have started it, or it did not work.",
+        "Refresh was interrupted when LiveContainer closed before its result was recorded.":
+            "LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates.",
         // Failures without a known cause, and what to do then, in the words people use.
         "Apple sign-in failed for an unknown typed reason.":
             "The sign-in did not work. The app does not know why.",
@@ -468,6 +475,75 @@ enum V3Localization {
             "Load Again (may not help)",
         "Try Source Add Again (retryability unknown)":
             "Add the Source Again (may not help)",
+        // Automatic refresh, the result of a refresh, and what to do then.
+        "The previous refresh result is uncertain. Automatic retries are paused. Review app status and expiration before explicitly retrying.":
+            "No refresh can start until you have checked your apps.",
+        "Checking SideStore refresh requirements. Success is not yet confirmed.":
+            "You get another message as soon as the result is known.",
+        "Refresh awaiting verification":
+            "LiveContainer has to be opened again",
+        "A host replacement is still pending. Reopen LiveContainer and check the installed profile before retrying.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "Host refresh awaiting verification":
+            "LiveContainer has to be opened again",
+        "Reopen LiveContainer to check that its installed profile renewed.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "host_handoff_awaiting_relaunch":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "LiveContainer refreshed its installed profile, but the new one could not be confirmed until you relaunch. Relaunch to finish verifying it.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "LiveContainer could not read its previous installed profile, so a background refresh cannot be confirmed as having renewed it. Open Refresh History for details.":
+            "LiveContainer could not compare its old and new expiration date, so its own refresh is not confirmed.",
+        "LiveContainer refreshed, but its installed profile has not advanced yet. Relaunch LiveContainer, then check Refresh History.":
+            "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date.",
+        "The installed host profile did not advance after replacement. Retry manually; no success was recorded.":
+            "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again.",
+        "Guest signature needs attention":
+            "The signature of one app is not valid",
+        "Open the affected guest in LiveContainer to check its signing status.":
+            "Open your apps in LiveContainer to see which one has the problem.",
+        "iOS did not register every background refresh task, so refreshes will not run on their own. Manual Refresh All still works.":
+            "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
+        "iOS did not register every background task. Manual refresh remains available.":
+            "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
+        "iOS would not accept the next scheduled background refresh. Refresh All still works now; check Settings for Background App Refresh.":
+            "iOS did not accept the plan for the next refresh. Check in the iOS Settings that Background App Refresh is on for LiveContainer. Refresh All still works.",
+        "This installation has missing or ambiguous background task identifiers. Reinstall a corrected build; manual refresh remains available.":
+            "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works.",
+        "This installation is missing the processing or fetch background mode. Manual refresh remains available.":
+            "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works.",
+        "LiveContainer could not open its shared refresh store, so scheduled refresh state is unavailable in this launch. Refresh All still works.":
+            "LiveContainer cannot read its refresh plan right now, so nothing is refreshed by itself. Refresh All still works.",
+        "A previous installation may already have completed, but its result is unconfirmed. Check the app and its expiration before acknowledging that exact attempt. No new installation has started.":
+            "An earlier refresh was cut off, so its result is not known. Check that your apps still open and look at their expiration dates, then confirm that you checked them. Nothing new was started.",
+        "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.":
+            "The record of an earlier refresh is missing. If you checked your apps and their expiration dates, you can confirm that here. Nothing is installed again. Automatic refresh stays paused until a refresh that you start is confirmed.",
+        "Profile renewal verified":
+            "Refreshed and confirmed",
+        "Installed host profile expiration advanced":
+            "Refreshed and confirmed",
+        "Profile-only renewal verified":
+            "Refreshed and confirmed",
+        "Installed; expiration unchanged":
+            "Installed, but the expiration date is the same",
+        "Renewal not confirmed":
+            "Not confirmed",
+        "The expected profiles were found on the device, and the effective validity of every attempted target increased. This does not guarantee future app launch or certificate trust.":
+            "This device confirmed the new expiration dates.",
+        "The installed host profile expiration advanced. Other attempted targets, if any, passed profile-store verification. This does not establish the host certificate lifetime or guarantee future app launch or certificate trust.":
+            "This device confirmed the new expiration dates.",
+        "Profile-store expiration advanced while observed profile constraints were kept unchanged. Preservation-mode targets were not re-signed or replaced. This does not verify which profiles the app or its extensions use, future launch, or Keychain access.":
+            "This device confirmed the new expiration dates.",
+        "Installation was acknowledged and the expected profiles were found, but expiration did not advance for every target. An imported profile may need renewal by its issuer.":
+            "The apps were installed, but not every expiration date is later than before.",
+        "Installation was acknowledged, but renewed validity could not be confirmed. The operation will not be repeated automatically.":
+            "The apps were installed, but their new expiration dates could not be confirmed. Nothing is repeated by itself.",
+        "Installation was acknowledged, but the observed profiles or validity did not match the expected result. The operation will not be repeated automatically.":
+            "The apps were installed, but the dates on this device are not the expected ones. Nothing is repeated by itself.",
+        "Installation was requested, but its result could not be confirmed. The operation will not be repeated automatically. Review device status before another action.":
+            "The installation was requested, but its result is not known. Check your apps and their expiration dates first. Nothing is repeated by itself.",
+        "The refresh result lacks the evidence needed to confirm renewed validity. Installation is not assumed and the operation will not be repeated automatically.":
+            "The result of this refresh could not be confirmed. Nothing is repeated by itself.",
     ]
     private static func translatedProse(_ value: String, language: V3AppLanguage, bundle: Bundle, depth: Int) -> String? {
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return value }
@@ -570,7 +646,7 @@ extension V3Localization {
         DisplayFormat(key: "Recover %@", regex: try? NSRegularExpression(pattern: "^Recover\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "Refresh completed for the verified app targets; %lld running app(s) were skipped.", regex: try? NSRegularExpression(pattern: "^Refresh\\ completed\\ for\\ the\\ verified\\ app\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "Refresh completed. Results for this run were verified; %lld running app(s) were skipped.", regex: try? NSRegularExpression(pattern: "^Refresh\\ completed\\.\\ Results\\ for\\ this\\ run\\ were\\ verified;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
-        DisplayFormat(key: "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+        DisplayFormat(key: "This device confirmed the new expiration dates. Apps that were open were left out: %lld.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
         DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
         DisplayFormat(key: "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again.", regex: try? NSRegularExpression(pattern: "^The\\ user\\ (?:checked\\ device\\ status\\ for\\ marked\\ run\\ [^\\ ]+,\\ but\\ its\\ terminal\\ record\\ was\\ unavailable|acknowledged\\ marked\\ run\\ [^\\ ]+\\ after\\ checking\\ device\\ status)\\.\\ This\\ is\\ not\\ verified\\ renewal;\\ no\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [], integerArguments: []),
         DisplayFormat(key: "The refresh stopped at this step: %@. The exact cause is not known.", regex: try? NSRegularExpression(pattern: "^Refresh\\ failed\\ during\\ (.+?),\\ but\\ no\\ safe\\ underlying\\ cause\\ was\\ available\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),

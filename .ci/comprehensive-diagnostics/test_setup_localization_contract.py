@@ -647,6 +647,84 @@ def check(root, baseline, output):
         "Try Source Add Again (retryability unknown)":
             "Add the Source Again (may not help)",
 ''',
+            r'''        // The refresh history can still hold what earlier versions wrote.
+        "iOS ended the background execution window; refresh was not verified.":
+            "iOS stopped this refresh before it was finished.",
+        "No verified refresh for the expected deadline. The task may have been delayed, failed, or never launched.":
+            "No refresh was confirmed by the chosen time. iOS may not have started it, or it did not work.",
+        "Refresh was interrupted when LiveContainer closed before its result was recorded.":
+            "LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates.",
+''',
+            r'''        // Automatic refresh, the result of a refresh, and what to do then.
+        "The previous refresh result is uncertain. Automatic retries are paused. Review app status and expiration before explicitly retrying.":
+            "No refresh can start until you have checked your apps.",
+        "Checking SideStore refresh requirements. Success is not yet confirmed.":
+            "You get another message as soon as the result is known.",
+        "Refresh awaiting verification":
+            "LiveContainer has to be opened again",
+        "A host replacement is still pending. Reopen LiveContainer and check the installed profile before retrying.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "Host refresh awaiting verification":
+            "LiveContainer has to be opened again",
+        "Reopen LiveContainer to check that its installed profile renewed.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "host_handoff_awaiting_relaunch":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "LiveContainer refreshed its installed profile, but the new one could not be confirmed until you relaunch. Relaunch to finish verifying it.":
+            "LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.",
+        "LiveContainer could not read its previous installed profile, so a background refresh cannot be confirmed as having renewed it. Open Refresh History for details.":
+            "LiveContainer could not compare its old and new expiration date, so its own refresh is not confirmed.",
+        "LiveContainer refreshed, but its installed profile has not advanced yet. Relaunch LiveContainer, then check Refresh History.":
+            "LiveContainer still has its old expiration date. Close it completely, open it again and look at the date.",
+        "The installed host profile did not advance after replacement. Retry manually; no success was recorded.":
+            "LiveContainer still has its old expiration date, so it was not refreshed. Tap Refresh All to try again.",
+        "Guest signature needs attention":
+            "The signature of one app is not valid",
+        "Open the affected guest in LiveContainer to check its signing status.":
+            "Open your apps in LiveContainer to see which one has the problem.",
+        "iOS did not register every background refresh task, so refreshes will not run on their own. Manual Refresh All still works.":
+            "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
+        "iOS did not register every background task. Manual refresh remains available.":
+            "iOS did not allow background work for this installation, so nothing is refreshed by itself. Refresh All still works.",
+        "iOS would not accept the next scheduled background refresh. Refresh All still works now; check Settings for Background App Refresh.":
+            "iOS did not accept the plan for the next refresh. Check in the iOS Settings that Background App Refresh is on for LiveContainer. Refresh All still works.",
+        "This installation has missing or ambiguous background task identifiers. Reinstall a corrected build; manual refresh remains available.":
+            "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works.",
+        "This installation is missing the processing or fetch background mode. Manual refresh remains available.":
+            "This installation cannot refresh by itself. Install LiveContainer again with the file from the project page. Refresh All still works.",
+        "LiveContainer could not open its shared refresh store, so scheduled refresh state is unavailable in this launch. Refresh All still works.":
+            "LiveContainer cannot read its refresh plan right now, so nothing is refreshed by itself. Refresh All still works.",
+        "A previous installation may already have completed, but its result is unconfirmed. Check the app and its expiration before acknowledging that exact attempt. No new installation has started.":
+            "An earlier refresh was cut off, so its result is not known. Check that your apps still open and look at their expiration dates, then confirm that you checked them. Nothing new was started.",
+        "The previous refresh record is unavailable. If you have checked the installed app and its expiration, acknowledging this attempt clears the safety lock only. It does not confirm renewal or start another installation. Automatic refresh stays paused until a separate manual refresh is verified.":
+            "The record of an earlier refresh is missing. If you checked your apps and their expiration dates, you can confirm that here. Nothing is installed again. Automatic refresh stays paused until a refresh that you start is confirmed.",
+        "Profile renewal verified":
+            "Refreshed and confirmed",
+        "Installed host profile expiration advanced":
+            "Refreshed and confirmed",
+        "Profile-only renewal verified":
+            "Refreshed and confirmed",
+        "Installed; expiration unchanged":
+            "Installed, but the expiration date is the same",
+        "Renewal not confirmed":
+            "Not confirmed",
+        "The expected profiles were found on the device, and the effective validity of every attempted target increased. This does not guarantee future app launch or certificate trust.":
+            "This device confirmed the new expiration dates.",
+        "The installed host profile expiration advanced. Other attempted targets, if any, passed profile-store verification. This does not establish the host certificate lifetime or guarantee future app launch or certificate trust.":
+            "This device confirmed the new expiration dates.",
+        "Profile-store expiration advanced while observed profile constraints were kept unchanged. Preservation-mode targets were not re-signed or replaced. This does not verify which profiles the app or its extensions use, future launch, or Keychain access.":
+            "This device confirmed the new expiration dates.",
+        "Installation was acknowledged and the expected profiles were found, but expiration did not advance for every target. An imported profile may need renewal by its issuer.":
+            "The apps were installed, but not every expiration date is later than before.",
+        "Installation was acknowledged, but renewed validity could not be confirmed. The operation will not be repeated automatically.":
+            "The apps were installed, but their new expiration dates could not be confirmed. Nothing is repeated by itself.",
+        "Installation was acknowledged, but the observed profiles or validity did not match the expected result. The operation will not be repeated automatically.":
+            "The apps were installed, but the dates on this device are not the expected ones. Nothing is repeated by itself.",
+        "Installation was requested, but its result could not be confirmed. The operation will not be repeated automatically. Review device status before another action.":
+            "The installation was requested, but its result is not known. Check your apps and their expiration dates first. Nothing is repeated by itself.",
+        "The refresh result lacks the evidence needed to confirm renewed validity. Installation is not assumed and the operation will not be repeated automatically.":
+            "The result of this refresh could not be confirmed. Nothing is repeated by itself.",
+''',
             r'''        DisplayFormat(key: "%@ comes with %lld extension(s), for example a widget or a share button.\n\nIf you do not need them, tap Remove All. The app itself is still installed.\n\nTo keep them, tap one of the Keep All buttons. Keep All (Register Each Extension) needs one App ID for each of them, and a free Apple account gets only 10 App IDs in 7 days. The other button lets them share the App ID of the app. This is experimental and does not work with every extension.", regex: try? NSRegularExpression(pattern: "^(.+?)\\ contains\\ ([0-9]+)\\ extension\\(s\\)\\.\\ Experimental\\ ReuseMain\\ is\\ for\\ ordinary\\ apps\\ only,\\ not\\ host\\ self\\-install\\ or\\ self\\-refresh\\.\\ If\\ all\\ [0-9]+\\ extensions\\ pass\\ compatibility\\ checks,\\ ReuseMain\\ may\\ avoid\\ up\\ to\\ [0-9]+\\ additional\\ App\\ IDs\\.\\ If\\ any\\ extension\\ fails,\\ this\\ version\\ uses\\ separate\\ profiles\\ for\\ all\\ [0-9]+\\ extensions,\\ avoiding\\ 0\\ additional\\ App\\ IDs\\.\\ Existing\\ App\\ IDs\\ may\\ already\\ be\\ registered;\\ these\\ are\\ estimates,\\ not\\ measured\\ savings\\.\\ Separate\\ profiles\\ require\\ confirmation\\.\\ Extension\\ behavior\\ still\\ needs\\ device\\ validation\\.\\ You\\ can\\ also\\ register\\ each\\ extension\\ or\\ choose\\ which\\ to\\ remove\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, false], integerArguments: [false, true]),
         DisplayFormat(key: "• %@: %@", regex: try? NSRegularExpression(pattern: "^•\\ ([A-Za-z0-9._-]+|\\[unrecognized\\ extension\\ identifier\\]):\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [false, true], integerArguments: [false, false]),
         DisplayFormat(key: "%@; %@", regex: try? NSRegularExpression(pattern: "^(extension\\ identifier\\ is\\ outside\\ its\\ container|main\\ signing\\ identity\\ is\\ unavailable|extension\\ application\\ identifier\\ does\\ not\\ match|debug\\ capability\\ differs|keychain\\ groups\\ differ|app\\ groups\\ differ|required\\ capabilities\\ differ|main\\ profile\\ has\\ expired|custom\\ entitlement\\ overrides\\ require\\ separate\\ profiles|compatibility\\ could\\ not\\ be\\ established);\\ (.+?)$", options: [.dotMatchesLineSeparators]), localizeArguments: [true, true], integerArguments: [false, false]),
@@ -658,7 +736,7 @@ def check(root, baseline, output):
 ''',
             r'''        DisplayFormat(key: "You checked this device yourself after a refresh with an unclear result. This does not prove a renewal, and nothing was installed again.", regex: try? NSRegularExpression(pattern: "^The\\ user\\ (?:checked\\ device\\ status\\ for\\ marked\\ run\\ [^\\ ]+,\\ but\\ its\\ terminal\\ record\\ was\\ unavailable|acknowledged\\ marked\\ run\\ [^\\ ]+\\ after\\ checking\\ device\\ status)\\.\\ This\\ is\\ not\\ verified\\ renewal;\\ no\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [], integerArguments: []),
 ''',
-            r'''        DisplayFormat(key: "Profile renewal was verified for the attempted targets; %lld running app(s) were skipped. Future launch and certificate trust are not guaranteed.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
+            r'''        DisplayFormat(key: "This device confirmed the new expiration dates. Apps that were open were left out: %lld.", regex: try? NSRegularExpression(pattern: "^Profile\\ renewal\\ was\\ verified\\ for\\ the\\ attempted\\ targets;\\ (\\d+)\\ running\\ app\\(s\\)\\ were\\ skipped\\.\\ Future\\ launch\\ and\\ certificate\\ trust\\ are\\ not\\ guaranteed\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [true]),
 ''',
             r'''        DisplayFormat(key: "The refresh hold was cleared after your device check. Recovered run state: %@. No installation was repeated.", regex: try? NSRegularExpression(pattern: "^The\\ refresh\\ hold\\ was\\ cleared\\ after\\ your\\ device\\ check\\.\\ Recovered\\ run\\ state:\\ (.+?)\\.\\ No\\ installation\\ was\\ repeated\\.$", options: [.dotMatchesLineSeparators]), localizeArguments: [true], integerArguments: [false]),
 ''',
@@ -1272,6 +1350,130 @@ def check(root, baseline, output):
     assert 'V3LocalizedText(V3SharedAppGuide.elsewhere.title)' in (root / 'LiveContainerSwiftUI/Views/Settings/LCMultiLCManagementView.swift').read_text(encoding='utf-8')
     assert 'V3SecondaryContainerGuide.empty.loc' in (root / 'LiveContainerSwiftUI/Views/AppList/LCAppListView.swift').read_text(encoding='utf-8')
     assert not g.catalog_missing(other_container_keys, catalog['strings'])
+    # V3_AUTOMATIC_REFRESH_V1: what automatic refresh is doing, what it needs and what it has done, and the
+    # question that comes before an app cuts a refresh off.
+    automatic_refresh_keys = {
+        'With a free Apple account, once a week can be too late. Choose Daily.',
+        'Refresh Postponed',
+        'This device confirmed the new expiration dates. Apps that were open were left out: %lld.',
+        'A refresh is running',
+        'Paused, because one refresh was cut off',
+        'LiveContainer has to be opened again',
+        'Automatic refresh is off',
+        'Paused until you refresh by hand',
+        'iOS does not allow automatic refresh',
+        'Low Power Mode is on',
+        'No refresh for more than a day',
+        'Automatic refresh is on',
+        'Please keep LiveContainer open until it has finished.',
+        'Its result is not known. Check that your apps still open and look at their expiration dates. Then confirm on the refresh page that you checked them.',
+        'LiveContainer itself was refreshed. Close it completely and open it again, so that its new expiration date can be checked.',
+        'With a free Apple account, apps stop opening 7 days after their last refresh. Turn this on, or refresh by hand in time.',
+        'Tap Refresh All once. After a confirmed refresh, automatic refresh goes on by itself.',
+        'Background App Refresh is off for LiveContainer. Turn it on in the iOS Settings.',
+        'Background App Refresh is restricted on this device, for example by Screen Time.',
+        'Until you turn it off, iOS does not start a refresh by itself.',
+        'iOS did not start it, or it did not work. Refresh by hand now. The history shows what happened.',
+        'iOS chooses the moment itself, usually at night while the phone is charging and nobody uses it.',
+        'Last confirmed refresh',
+        'None yet',
+        'Last started by iOS',
+        'Not yet',
+        'Next refresh possible from',
+        'At any time',
+        'What automatic refresh needs',
+        'Allow Background App Refresh for LiveContainer in the iOS Settings, and turn Low Power Mode off.',
+        'Leave Wi-Fi on at night, and leave your VPN app (LocalDevVPN or WireGuard) connected.',
+        'Let the phone charge at night. As soon as somebody uses it, iOS stops the refresh.',
+        "Before you put the phone away, open LiveContainer's own screen, and do not close it in the app switcher. While another app is open in LiveContainer, no refresh can start.",
+        'Apps that are open in LiveContainer2 are not in the way.',
+        'Refresh automatically',
+        'How often',
+        'Finished by',
+        'iOS chooses the moment itself, so a refresh can come hours before this time.',
+        'The refresh was requested. Its result appears in the history below.',
+        'I Have Checked My Apps',
+        'Ring an alarm when a refresh is missing',
+        'If no refresh is confirmed for more than a day, LiveContainer tells you, between 9:00 and 21:00.',
+        'What went wrong last time',
+        'Open Anyway',
+        'Wait',
+        'If you open an app now, LiveContainer closes and the refresh stops in the middle. Please wait until the refresh has finished, then open the app.',
+        'Automatic refresh started',
+        'This refresh was stopped before it began, because you opened an app or left LiveContainer. Nothing was changed.',
+        'No refresh was confirmed for more than a day. iOS may not have started it, or it did not work.',
+        'No refresh was confirmed for more than a day. Open LiveContainer and refresh by hand, or look at the refresh history.',
+        'iOS stopped this refresh before it began, for example because the phone was used. Nothing was changed. It is tried again later.',
+        'iOS stopped this refresh in the middle, for example because the phone was used. Its result is not known, so automatic refresh is paused until you check your apps.',
+        'LiveContainer closed before this refresh began. Nothing was changed.',
+        'LiveContainer closed while this refresh was running, so its result is not known. Check your apps and their expiration dates.',
+        'Started by you',
+        'One app, started by you',
+        'Started from the alarm',
+        'Started by iOS',
+        'Reminder',
+        'Checked when LiveContainer opened',
+        'Planning',
+        'Continued after the VPN was turned on',
+        'Started while LiveContainer was open',
+        'Not confirmed',
+        'LiveContainer itself was not refreshed',
+        'LiveContainer refreshed, the other apps not confirmed',
+        'Tried again by you',
+        'You checked your apps',
+        'The signature of one app is not valid',
+        'Stopped by iOS',
+        'Cut off, because LiveContainer closed',
+        'Stopped before it began',
+        'Not started, because an earlier refresh has to be checked first',
+        'Not possible with this installation',
+        'iOS did not allow background work',
+        'iOS did not accept the plan',
+        'iOS stopped this refresh before it was finished.',
+        'No refresh was confirmed by the chosen time. iOS may not have started it, or it did not work.',
+    }
+    refresh_page = (root / 'LiveContainerSwiftUI/Views/Settings/LCEmbeddedSideStoreRefreshView.swift').read_text(encoding='utf-8')
+    automatic = (root / 'LiveContainerSwiftUI/Models/V3AutomaticRefresh.swift').read_text(encoding='utf-8')
+    automatic_views = (root / 'LiveContainerSwiftUI/Views/V3AutomaticRefreshView.swift').read_text(encoding='utf-8')
+    app_list = (root / 'LiveContainerSwiftUI/Views/AppList/LCAppListView.swift').read_text(encoding='utf-8')
+    host = (root / 'LiveContainerSwiftUI/App/AppDelegate.swift').read_text(encoding='utf-8')
+    # Every text of the model is a sentence or a title of several words; the names of symbols have no space.
+    actual_automatic_keys = {text for text in re.findall(r'"([^"\n]+)"', automatic) if ' ' in text}
+    rows = re.findall(r'row\("([^"]+)", [^\n]+, none: "([^"]+)"\)', automatic_views)
+    assert len(rows) == 3, rows
+    actual_automatic_keys.update(text for row in rows for text in row)
+    # Every way to start and every result that the scheduler writes down has its own words in the history.
+    history = {name: dict(re.findall(r'"(\w+)": "([^"]+)"', words)) for name, words in re.findall(
+        r'private static let (\w+): \[String: String\] = \[\n(.*?)\n    \]', g.block(refresh_page, 'enum LiveContainerRefreshHistoryPresentation {'), re.S)}
+    assert set(history) == {'sources', 'results'}
+    assert set(re.findall(r'(?:record\(|Work\(|markFailed\(runID: \w+, )source: "(\w+)"', host)) <= set(history['sources'])
+    assert set(re.findall(r'\bresult: "(\w+)"', host)) <= set(history['results'])
+    actual_automatic_keys.update([*history['sources'].values(), *history['results'].values()])
+    actual_automatic_keys.update(re.findall(r'(?:Text|Toggle|Picker|DatePicker|Button)\("([^"\\]+)"', refresh_page))
+    question = app_list[app_list.index('.alert("A refresh is running", isPresented: $refreshRunningAlert.show) {'):]
+    question = question[:question.index('.alert(', 1)]
+    actual_automatic_keys.update(re.findall(r'(?:alert|Button|Text)\("([^"]+)"', question))
+    actual_automatic_keys.update(re.findall(r'Label\("(What went wrong [^"]+)"', s['ui']))
+    # What the scheduler itself says when nobody is looking.
+    actual_automatic_keys.update(re.findall(r'"((?:This refresh was stopped|iOS stopped this refresh|LiveContainer closed|No refresh was confirmed'
+                                            r'|Automatic refresh started|Please keep LiveContainer open)[^"]*)"', host))
+    # The state that VoiceOver reads on the refresh button.
+    actual_automatic_keys.update(state.replace('_', ' ').title() for state in re.findall(r'defaults\.set\("([A-Z_]+)", forKey: healthStateKey\)', host))
+    # Words for what earlier versions wrote into the history. The app no longer writes these messages.
+    earlier = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', s['localization'].split(
+        '// The refresh history can still hold what earlier versions wrote.\n')[1].split('\n        // ')[0], re.M))
+    assert len(earlier) == 3 and not any('"' + known + '"' in host + refresh_page for known in earlier), earlier
+    actual_automatic_keys.update(earlier.values())
+    # A sentence with a number in it is found by its format.
+    actual_automatic_keys.update(re.findall(r'DisplayFormat\(key: "(This device confirmed [^"]+)"', s['localization']))
+    actual_automatic_keys -= set(baseline_catalog['strings']) | refresh_presentation_keys | BASELINE_REFRESH_TRUTH_KEYS | set(g.PRESERVATION_LOCALIZATION_KEYS)
+    assert actual_automatic_keys == automatic_refresh_keys, actual_automatic_keys ^ automatic_refresh_keys
+    for shown in ('V3LocalizedLabel(state.title, systemImage: state.symbol)', 'V3LocalizedText(state.advice)',
+                  'V3LocalizedText(title)', 'V3LocalizedText(none)'):
+        assert automatic_views.count(shown) == 1, shown
+    assert 'V3LocalizedText(V3AutomaticRefreshNeeds.title)' in refresh_page
+    assert refresh_page.count('V3LocalizedText(LiveContainerRefreshHistoryPresentation.') == 2
+    assert not g.catalog_missing(automatic_refresh_keys, catalog['strings'])
     # A failure names the action or the step at which it stopped. In the catalog the name of the code has
     # readable words, in English too; without them "Some details are unavailable" replaced the sentence.
     failures = s['identity_diagnostics']
@@ -1304,13 +1506,13 @@ def check(root, baseline, output):
             assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
     # V3_PLAIN_FAILURES_V1: failures, stopped actions and refreshes, and what to do then, in the words people use.
     plain_words = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', aliases[aliases.index('// Failures without a known cause'):], re.M))
-    assert len(plain_words) == 122, len(plain_words)
+    assert len(plain_words) == 156, len(plain_words)
     failure_rows = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
     # SideStore says this one itself. Its source is not part of this repository.
     service_words = {'Apple sign-in failed for an unknown typed reason.'}
     assert service_words <= set(plain_words)
     for known in set(plain_words) - service_words:
-        assert any('"' + known + '"' in code for code in (s['ui'], failures, failure_rows, scheduler)), known
+        assert any('"' + known + '"' in code for code in (s['ui'], failures, failure_rows, scheduler, refresh_page)), known
     plain_failure_keys = set(plain_words.values()) | set(PLAIN_SENTENCES)
     assert not g.catalog_missing(plain_failure_keys, catalog['strings'])
     for key in plain_failure_keys:
@@ -1318,7 +1520,7 @@ def check(root, baseline, output):
                              '|LiveProcess|[Pp]rovisioning|staged|pipeline|container (?:is|package)|retryab|dispatch|backend|readback|terminal|scheduler', key), key
     # A button or a page that these texts name has the same words there in every language.
     for name, shown in {'Copy Diagnostics': 'Copy Diagnostics', 'Account and Signing': 'Account & Signing',
-                        'Test Refresh': 'Test Refresh', 'Retry': 'Tap Retry',
+                        'Test Refresh': 'Test Refresh', 'Retry': 'Tap Retry', 'Refresh All': 'Refresh All',
                         'A previous refresh may still be running': 'A previous refresh may still be running'}.items():
         naming = [key for key in plain_failure_keys if shown in key]
         assert naming, name
@@ -1351,7 +1553,7 @@ def check(root, baseline, output):
             words = [catalog['strings'][key]['localizations'][language]['stringUnit']['value'] for key in (button, question)]
             assert words[0] in words[1], (button, language)
     assert not g.catalog_missing(device_check_keys | unconfirmed_install_keys | late_keys | question_keys, catalog['strings'])
-    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | sign_in_way_out_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | other_container_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
+    allowed = BRAND_KEYS | set(g.PAIRING_KEYS) | identity_keys | overlay_keys | owned_oda_keys | startup_keys | startup_card_keys | truth_keys | RECOVERY_ACTION_KEYS | historical_connection_keys | replacement_keys | set(g.LOCAL_REFRESH_REPLACEMENTS) | set(g.OBSERVED_CONSTRAINT_COPY_REPLACEMENTS) | provider_prompt_keys | provider_result_keys | sign_in_way_out_keys | refresh_presentation_keys | install_evidence_keys | LOCAL_VPN_SETUP_KEYS | session_data_keys | identity_reset_keys | route_keys | vpn_install_keys | early_refusal_keys | sign_in_report_keys | connection_guide_keys | device_check_keys | unconfirmed_install_keys | refresh_result_keys | late_keys | other_container_keys | automatic_refresh_keys | question_keys | plain_failure_keys | failure_name_keys | set(step_sentences.values())
     assert added == allowed - set(baseline_catalog['strings']), added
     negative = g.catalog_missing(current['keys'], baseline_catalog['strings'])
     historical_negative = [row for row in negative if row['language'] in g.BASELINE_LANGUAGES]

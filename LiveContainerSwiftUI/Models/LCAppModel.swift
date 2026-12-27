@@ -7,6 +7,7 @@ protocol LCAppModelDelegate {
     func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async
     func jitLaunch(withPID pid: Int, withScript script: String?, appName: String) async
     func showRunWhenMultitaskAlert() async -> Bool?
+    func showRefreshRunningAlert() async -> Bool?
 }
 
 class LCAppModel: ObservableObject, Hashable {
@@ -319,6 +320,12 @@ class LCAppModel: ObservableObject, Hashable {
             }
         }
         
+        // Without a window of its own, the app takes the place of LiveContainer. A running refresh ends with it.
+        if !multitask, await !LiveContainerAutoRefreshScheduler.mayCloseForAnApp() {
+            if let delegate, await delegate.showRefreshRunningAlert() != true { return }
+            await LiveContainerAutoRefreshScheduler.closeForAnApp()
+        }
+
         await MainActor.run {
             isAppRunning = true
         }
