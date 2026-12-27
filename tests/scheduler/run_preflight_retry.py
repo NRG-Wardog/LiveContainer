@@ -40,7 +40,7 @@ stubs = stubs.replace('    static var fails = false', '    static var bridgeErro
 stubs = stubs.replace('        calls += 1', '        calls += 1\n        if let bridgeError { throw bridgeError }')
 source += '\n' + stubs
 source += '\n' + '\n'.join(read(role) for role in [
-    'v3_shared_app_group.swift', 'livecontainer_refresh_policy.swift',
+    'v3_container_placement.swift', 'v3_shared_app_group.swift', 'livecontainer_refresh_policy.swift',
     'livecontainer_vpn_recovery.swift', 'livecontainer_refresh_scheduler.swift'])
 source += '\n' + candidate_source('LiveContainerSwiftUI/Utilities/V3Localization.swift')
 support = candidate_source('SideStoreSupport/SideStore.swift')

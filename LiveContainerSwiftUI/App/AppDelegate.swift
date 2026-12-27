@@ -964,6 +964,32 @@ enum LiveContainerAutoRefreshScheduler {
         return false
     }
 
+    /// V3_SECONDARY_REFRESH_OWNERSHIP_V1: every LiveContainer in this App Group
+    /// opens the same refresh store, but only the primary one has the built-in
+    /// SideStore that can run a refresh. Opening a second LiveContainer must not
+    /// report the primary's running refresh as interrupted, judge its pending
+    /// host handoff, or start, schedule or record a run of its own. Each entry
+    /// point below checks the placement before it opens the shared store.
+    ///
+    /// An earlier version let a second LiveContainer submit background work.
+    /// iOS keeps those requests across an app update and ends an app it starts
+    /// for a task without a handler, so both handlers are still registered and
+    /// finish at once; that is not a refresh result. Only this app's own
+    /// requests, reminder and alarm are withdrawn here.
+    private static func withdrawSecondaryBackgroundWork(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) {
+        if let own = try? LiveContainerRefreshTaskIdentifiers.resolve(info: info) {
+            for identifier in [own.processing, own.watchdog] {
+                _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
+                    task.setTaskCompleted(success: true)
+                }
+                BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
+            }
+        }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [warningIdentifier])
+        if #available(iOS 26.1, *) { LiveContainerAutoRefreshAlarmProvider.withdrawInSecondaryContainer() }
+        print("[LIVE_CONTAINER_REFRESH] SECONDARY_CONTAINER own_background_work_withdrawn=1 shared_store_untouched=1")
+    }
+
     static func requestNotificationPermission() async {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
@@ -1018,6 +1044,8 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func record(source: String, result: String, detail: String = "") {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1: the history belongs to the primary.
+        guard !V3ContainerPlacement.isSecondary else { return }
         let now = Date()
         // Keep a trailing stable Error ID when bounding the detail: it is the
         // correlation the history row and support report need. Truncating the
@@ -1721,6 +1749,12 @@ enum LiveContainerAutoRefreshScheduler {
     private static func execute(source: String, task: BGTask? = nil, manualRequestID: String? = nil,
                                 manualOrigin: String? = nil,
                                 gate: LiveContainerRefreshCompletionGate = LiveContainerRefreshCompletionGate()) async {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1: a refresh runs in the primary only.
+        guard !V3ContainerPlacement.isSecondary else {
+            if gate.claim() { task?.setTaskCompleted(success: true) }
+            print("[LIVE_CONTAINER_REFRESH] NO_OP source=\(source) reason=secondary_container")
+            return
+        }
         if !requireSharedStore() {
             task?.setTaskCompleted(success: false)
             return
@@ -1997,6 +2031,12 @@ enum LiveContainerAutoRefreshScheduler {
 
     static func register() {
         guard !registered else { return }
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1
+        guard !V3ContainerPlacement.isSecondary else {
+            registered = true
+            withdrawSecondaryBackgroundWork()
+            return
+        }
         guard requireSharedStore() else { return }
         registered = true
         V3RefreshNotificationLocalization.translate = { V3Localization.string($0) }
@@ -2043,6 +2083,8 @@ enum LiveContainerAutoRefreshScheduler {
         await execute(source: "alarm_action", manualRequestID: UUID().uuidString, manualOrigin: "deadlineAlarm")
     }
     static func runNow(requestID: String? = nil, origin: String? = nil) {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1
+        guard !V3ContainerPlacement.isSecondary else { return }
         let work = Task { @MainActor in
             // Manual refresh must reach scheduler admission promptly. The
             // system permission dialog is requested only by the explicit
@@ -2054,6 +2096,8 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func recoverAfterLaunchOrResume() {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard activeRun == nil else { return }
         guard requireSharedStore() else { return }
         verifyPendingHostHandoff()
@@ -2068,6 +2112,8 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func scheduleChanged() {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard requireSharedStore() else { return }
         cancelDeadlineProtection()
         defaults.removeObject(forKey: deadlineKey)
@@ -2100,6 +2146,8 @@ enum LiveContainerAutoRefreshScheduler {
     }
 
     static func schedule() {
+        // V3_SECONDARY_REFRESH_OWNERSHIP_V1
+        guard !V3ContainerPlacement.isSecondary else { return }
         guard requireSharedStore() else { return }
         guard defaults.bool(forKey: enabledKey) else {
             if let ids = identifiers {

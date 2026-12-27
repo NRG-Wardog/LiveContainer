@@ -102,6 +102,14 @@ enum LiveContainerAutoRefreshAlarmProvider {
         LiveContainerAutoRefreshScheduler.defaults.removeObject(forKey: "liveContainerAutoRefreshAlarmDeadline")
         LiveContainerAutoRefreshScheduler.defaults.set(false, forKey: "liveContainerAutoRefreshAlarmScheduled")
     }
+
+    /// V3_SECONDARY_REFRESH_OWNERSHIP_V1: a second LiveContainer withdraws only
+    /// the alarm an earlier version scheduled for it. The shared alarm state
+    /// describes the primary's alarm, so nothing is written here. No alarm to
+    /// cancel is the normal case and is not an error.
+    static func withdrawInSecondaryContainer() {
+        try? AlarmManager.shared.cancel(id: alarmID)
+    }
 }
 #else
 @MainActor
@@ -109,5 +117,6 @@ enum LiveContainerAutoRefreshAlarmProvider {
     static func requestAuthorization() async {}
     static func scheduleIfAvailable(deadline: Date) async {}
     static func cancelIfAvailable() {}
+    static func withdrawInSecondaryContainer() {}
 }
 #endif
