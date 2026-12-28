@@ -748,6 +748,176 @@ def check(root, baseline, output):
         DisplayFormat(key: "Move %@ earlier", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ earlier$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
         DisplayFormat(key: "Move %@ later", regex: try? NSRegularExpression(pattern: "^Move\\ (.+?)\\ later$", options: [.dotMatchesLineSeparators]), localizeArguments: [false], integerArguments: [false]),
 ''',
+            r'''        // V3_PLAIN_SIGN_IN_V1: a sign-in, the storage that LiveContainer and SideStore share, and sources.
+        "Apple authentication succeeded, but the local credential save could not be confirmed.":
+            "Apple accepted the sign-in, but it is not known whether it was saved on this device.",
+        "Apple authentication succeeded, but the sign-in credentials could not be saved on this device.":
+            "Apple accepted the sign-in, but it could not be saved on this device.",
+        "Authentication succeeded, but SideStore could not confirm that account and team activation was saved.":
+            "Apple accepted the sign-in, but SideStore could not confirm that your account was saved.",
+        "Authentication succeeded, but provisioning could not save the account or certificate on this device.":
+            "Apple accepted the sign-in, but the account or the certificate could not be saved on this device.",
+        "Reload Account & Signing before continuing. Keep the authenticated account and certificate; do not repeat Apple resource creation to repair local storage.":
+            "Reload Account & Signing before you go on. Stay signed in, and do not create a new certificate.",
+        "SideStore cannot safely accept another state-changing request yet.":
+            "SideStore is still busy with earlier requests.",
+        "SideStore could not start sign-in because it cannot safely reserve a response slot yet.":
+            "The sign-in could not start, because SideStore is still busy with earlier requests.",
+        "SideStore could not start the provisioning retry because it could not reserve a safe response slot.":
+            "This could not start, because SideStore is still busy with earlier requests.",
+        "Wait for SideStore to release earlier request results, reload status, then try again.":
+            "Wait a moment, reload the status, then try again.",
+        "Wait for SideStore to release earlier request results, check the current state, then retry this action.":
+            "Wait a moment and check what has already changed, then try again.",
+        "Wait for SideStore to release earlier request results, reload account status, then try again. No Apple credentials were submitted.":
+            "Nothing was sent to Apple. Wait a moment, reload the status, then try again.",
+        "SideStore did not start this sign-in attempt, so Apple authentication was not submitted.":
+            "SideStore did not start this sign-in, so nothing was sent to Apple.",
+        "Resolve the displayed prerequisite, then start sign-in again.":
+            "Wait a moment, then start the sign-in again. If this continues, close LiveContainer completely and open it again.",
+        "SideStore did not start the provisioning retry; the saved authentication session was not changed by this request.":
+            "SideStore did not start this step. Your sign-in was not changed by it.",
+        "Retry provisioning when the displayed prerequisite is ready.":
+            "Wait a moment, then try this step again.",
+        "SideStore could not encode its service response.":
+            "SideStore could not send its answer to LiveContainer.",
+        "SideStore could not encode the response for this request.":
+            "SideStore could not send its answer to LiveContainer.",
+        "Copy Diagnostics and report that the service could not encode its response. Repeating the same request will not help.":
+            "Trying again will not help. Tap Copy Diagnostics and report this problem.",
+        "Copy Diagnostics and report that the service reply exceeded the transfer limit. Repeating the same request will fail again.":
+            "Trying again will not help. Tap Copy Diagnostics and report this problem.",
+        "Copy Diagnostics and report the service reply-encoding failure. Repeating the same request will not fix it.":
+            "Trying again will not help. Tap Copy Diagnostics and report this problem.",
+        "The same request cannot fix this reply-encoding failure. Copy Diagnostics and report that the service could not encode its response.":
+            "Trying again will not help. Tap Copy Diagnostics and report this problem.",
+        "The service reply exceeded the transfer limit. Copy Diagnostics and report this response-size issue; repeating the same request will fail again.":
+            "Trying again will not help. Tap Copy Diagnostics and report this problem.",
+        "SideStore produced a response that is too large to transfer.":
+            "The answer of SideStore is too large for LiveContainer.",
+        "The connection to the embedded SideStore service was interrupted or unavailable.":
+            "LiveContainer lost the connection to SideStore, or could not make one.",
+        "The SideStore process has not finished preparing its service.":
+            "SideStore has not finished starting yet.",
+        "Check available storage and access to LiveContainer's shared App Group container. Keep existing data intact and copy diagnostics if preparation still fails.":
+            "Check that this device has free storage, then open LiveContainer again. Do not delete any data. If this continues, tap Copy Diagnostics.",
+        "LiveContainer could not create access to its internal shared SideStore folder. Check that the App Group container is available; copy diagnostics if the folder still cannot be accessed.":
+            "LiveContainer could not open the folder that it shares with SideStore. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics.",
+        "LiveContainer could not open the shared store that its refresh state and the embedded SideStore service both use.":
+            "LiveContainer could not open the storage that it shares with SideStore.",
+        "SideStore could not start because its data bookmark could not be created.":
+            "SideStore could not start, because LiveContainer could not open its data folder for it.",
+        "Keep changes paused. Check that the combined app can access its shared App Group; copy Diagnostics for support. Clearing a record cannot repair unavailable storage.":
+            "Do not install or refresh anything now. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics and report this problem.",
+        "Your response could not be delivered to the embedded service through the secure channel, so it was never sent to Apple. This is not an authentication failure.":
+            "Your answer could not be passed on to SideStore, so it was never sent to Apple. Your password or code is not the problem.",
+        "Your response never left this device, so no Apple password was sent. Re-sign or reinstall LiveContainer so its embedded service shares the app's secure storage group, then submit the response again.":
+            "Nothing left this device. Install LiveContainer again over the present one, with the tool you used before. Do not delete it first. Then sign in again.",
+        "Reload the source catalog. If it continues, copy the safe diagnostics.":
+            "Reload the source. If this continues, tap Copy Diagnostics.",
+        "Reload the catalog. If it continues, copy the safe diagnostics.":
+            "Reload the list of apps. If this continues, tap Copy Diagnostics.",
+        "SideStore returned an unreadable response while loading the source catalog.":
+            "LiveContainer could not read SideStore's answer about this source.",
+        "The SideStore service did not answer while loading this source catalog.":
+            "SideStore did not answer while it was loading this source.",
+        "The SideStore service is not ready to load this source yet.":
+            "SideStore is not ready to load this source yet.",
+        "The connection to the SideStore service was interrupted while loading the source.":
+            "The connection to SideStore broke off while this source was loading.",
+        "Wait for the SideStore service to become available, then reload the source.":
+            "Wait a moment until SideStore is ready, then reload the source.",
+        "SideStore could not update its own known-source safety list.":
+            "SideStore could not load its own list of known sources.",
+        "SideStore could not read its own known-source safety list.":
+            "SideStore could not read its own list of known sources.",
+        "Check the network, then retry from Sources. This error came from SideStore's known-source safety list, not the URL you entered.":
+            "The address you entered is not the problem. Check your internet connection, then try again under Sources.",
+        "Try again later. If SideStore keeps receiving unreadable safety-list data, copy Diagnostics and report it.":
+            "Try again later. If this continues, tap Copy Diagnostics and report this problem.",
+        "The configured Anisette server returned an unsuccessful response.":
+            "The Anisette server answered with an error.",
+        "Choose another configured Anisette server or report that its response could not be read.":
+            "Choose another Anisette server. SideStore cannot read the answer of this one.",
+        "The exact Anisette synchronization cause could not be safely identified. Check the configured server and copy Diagnostics.":
+            "The exact cause is not known. Check your Anisette server. If this continues, tap Copy Diagnostics.",
+        "Open Certificates and review the active certificate and provisioning profile.":
+            "Open Certificates and check which certificate is in use.",
+        "A required provisioning profile is not available for this app.":
+            "Apple's permission file for this app is missing.",
+        "The requested provisioning profile was unavailable. Keep the diagnostics before trying the install again.":
+            "Try the installation again. If this continues, tap Copy Diagnostics.",
+        "Apps with extensions may need multiple App IDs. Check App IDs for the selected team and retry when capacity is available. Repeating the install immediately or changing certificates will not free an App ID slot.":
+            "An app with extensions can need several App IDs. With a free Apple account, each one is free again after 7 days. Trying again at once or changing certificates does not help.",
+        "Check the network used by this request, then retry when the connection is stable. If a device operation still fails, run Connection Check.":
+            "Check your internet connection, then try again. If this continues, run Connection Check.",
+        "SideStore could not complete account authentication.":
+            "SideStore could not finish the sign-in.",
+        "Apple sign-in succeeded, but device provisioning did not complete.":
+            "You are signed in, but this device is not completely set up yet.",
+        "The sign-in attempt did not complete. SideStore reports authentication, but device provisioning is incomplete.":
+            "This sign-in did not finish. You are signed in, but this device is not completely set up yet.",
+        "The sign-in attempt timed out. SideStore reports authentication, but device provisioning is incomplete.":
+            "This sign-in took too long. You are signed in, but this device is not completely set up yet.",
+        "The sign-in attempt was cancelled. SideStore reports authentication, but device provisioning is incomplete.":
+            "This sign-in was cancelled. You are signed in, but this device is not completely set up yet.",
+        "The sign-in result remains unconfirmed. SideStore reports authentication, but device provisioning is incomplete.":
+            "The result of this sign-in is not confirmed. You are signed in, but this device is not completely set up yet.",
+        "The verification session expired. SideStore reports authentication, but device provisioning is incomplete.":
+            "The time for the verification code is over. You are signed in, but this device is not completely set up yet.",
+        "Apple ID sign-in succeeded, but provisioning did not finish before the session timed out.":
+            "You are signed in, but setting up this device took too long.",
+        "Apple ID signed in successfully. SideStore is still finishing provisioning.":
+            "You are signed in. SideStore is still setting up this device.",
+        "SideStore could not confirm the provisioning result.":
+            "SideStore could not confirm that this device is completely set up.",
+        "Apple ID is signed in, but SideStore could not confirm the provisioning result.":
+            "You are signed in, but SideStore could not confirm that this device is completely set up.",
+        "Another sign-in or provisioning attempt is already active.":
+            "Another sign-in is already running.",
+        "Another sign-in or provisioning attempt is still active. Wait for it to finish, then reload status before retrying provisioning.":
+            "Another sign-in is already running. Wait until it has finished, then reload the status.",
+        "Another sign-in or provisioning attempt is already active. Reload status after it finishes before retrying.":
+            "Another sign-in is already running. Wait until it has finished, then reload the status.",
+        "Another sign-in or provisioning attempt is still active. Wait for it to finish, then reload status.":
+            "Another sign-in is already running. Wait until it has finished, then reload the status.",
+        "Another Apple sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.":
+            "Another sign-in is already running. Wait until it has finished, then reload the status.",
+        "another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.":
+            "Another sign-in is already running. Wait until it has finished, then reload the status.",
+        "Apple ID is signed in, but another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.":
+            "You are signed in, but another sign-in is running. Wait until it has finished, then reload the status.",
+        "Apple ID is signed in. Another sign-in or provisioning session is active; wait for it to finish before starting another account action.":
+            "You are signed in, but another sign-in is running. Wait until it has finished, then reload the status.",
+        "SideStore could not confirm the sign-in result. Cancel the unconfirmed session before starting another attempt.":
+            "It is not known whether this sign-in worked. Cancel it before you start another one.",
+        "SideStore confirmed account status but could not confirm whether this sign-in attempt finished. Cancel the unconfirmed session before starting another attempt.":
+            "It is not known whether this sign-in worked. Cancel it before you start another one.",
+        "Apple ID is signed in, but SideStore could not confirm the current verification or provisioning response. Cancel the unconfirmed session before starting another attempt.":
+            "You are signed in, but the last step is not confirmed. Cancel this sign-in before you start another one.",
+        "Cancel the unconfirmed sign-in before retrying provisioning.":
+            "First cancel the sign-in whose result is not confirmed.",
+        "SideStore no longer has the active sign-in session.":
+            "This sign-in is no longer open.",
+        "SideStore no longer has the active sign-in session. The current account and provisioning state could not be confirmed. Reload status before continuing.":
+            "This sign-in is no longer open, and it is not known whether you are signed in. Reload the status before you go on.",
+        "SideStore no longer has the active sign-in session and could not confirm the account state. Reload status before starting a new sign-in.":
+            "This sign-in is no longer open, and it is not known whether you are signed in. Reload the status before you go on.",
+        "The saved provisioning session is no longer available. Open Account & Signing to sign in again before retrying setup.":
+            "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.",
+        "The saved provisioning session is no longer available. Open Account & Signing to reauthenticate before retrying setup.":
+            "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.",
+        "Apple ID is signed in, but the saved provisioning session is unavailable. Open Account & Signing to sign in again before retrying setup.":
+            "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.",
+        "Apple ID is signed in, but the saved provisioning session is unavailable. Sign in again with the same Apple ID to finish setup.":
+            "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.",
+        "Signed in successfully, but SideStore could not reuse the saved Apple session to retry provisioning. Sign in again with this Apple ID before retrying setup.":
+            "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.",
+        "Retry Provisioning could not be confirmed. Your last confirmed state is still signed in. Reload status, then try again.":
+            "The last known state is that you are signed in. Reload the status, then try again.",
+        "The provisioning retry could not be started, and SideStore could not confirm the account state. Check Account & Signing, then reload status.":
+            "This could not start, and it is not known whether you are signed in. Check Account & Signing, then reload the status.",
+''',
             # A message of several sentences, each on its own line: a format could take the end of one and the
             # next line together for a name.
             r'''        // Lines that all have their own words are sentences of their own. A format could take the end of one and
@@ -1580,13 +1750,17 @@ def check(root, baseline, output):
             assert set(entry) & {'stringUnit', 'variations', 'substitutions'}, (key, language)
     # V3_PLAIN_FAILURES_V1: failures, stopped actions and refreshes, and what to do then, in the words people use.
     plain_words = dict(re.findall(r'^        "([^"]+)":\n            "([^"]+)",$', aliases[aliases.index('// Failures without a known cause'):], re.M))
-    assert len(plain_words) == 154, len(plain_words)
+    assert len(plain_words) == 154 + 84, len(plain_words)
     failure_rows = g.block(s['ui'], 'struct V3RefreshAllAttemptState {')
     # SideStore says this one itself. Its source is not part of this repository.
     service_words = {'Apple sign-in failed for an unknown typed reason.'}
     assert service_words <= set(plain_words)
-    for known in set(plain_words) - service_words:
-        assert any('"' + known + '"' in code for code in (s['ui'], failures, failure_rows, scheduler, refresh_page)), known
+    # The sign-in page puts this one together from the two halves that sign_in_page_keys names above.
+    joined_words = {'Apple ID is signed in, but another sign-in session is active. This request could not be matched to it. Wait for it to finish, then reload status.'}
+    assert joined_words <= set(plain_words)
+    for known in set(plain_words) - service_words - joined_words:
+        # Two of them stand on a line of their own before a failure.
+        assert any('"' + known + end in code for code in (s['ui'], failures, failure_rows, scheduler, refresh_page) for end in ('"', '\\n"')), known
     plain_failure_keys = set(plain_words.values()) | set(PLAIN_SENTENCES)
     assert not g.catalog_missing(plain_failure_keys, catalog['strings'])
     for key in plain_failure_keys:

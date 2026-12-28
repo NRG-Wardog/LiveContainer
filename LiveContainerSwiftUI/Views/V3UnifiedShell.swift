@@ -16203,7 +16203,7 @@ struct V3SignInView: View {
         if auth.hasProvisioningProblem {
             let recovery = auth.provisioningRecoveryActions
             if recovery.showCancellationInstruction {
-                Text("Cancel the unconfirmed sign-in before retrying provisioning.")
+                V3LocalizedText("Cancel the unconfirmed sign-in before retrying provisioning.")
                     .font(.caption).foregroundColor(.secondary)
             }
             if recovery.showRetryProvisioning || auth.state != "resultUnknown" {
@@ -16226,7 +16226,7 @@ struct V3SignInView: View {
                     .font(.caption).foregroundColor(.secondary)
             }
             if recovery.blockedByActiveSession {
-                Text("Another sign-in or provisioning attempt is still active. Wait for it to finish, then reload status.")
+                V3LocalizedText("Another sign-in or provisioning attempt is still active. Wait for it to finish, then reload status.")
                     .font(.caption).foregroundColor(.secondary)
             }
             if recovery.showFinishLater {

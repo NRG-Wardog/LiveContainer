@@ -123894,6 +123894,2386 @@
           }
         }
       }
+    },
+    "Apple accepted the sign-in, but it is not known whether it was saved on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple accepted the sign-in, but it is not known whether it was saved on this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה התקבלה ב-Apple, אך לא ידוע אם היא נשמרה במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登录，但不知道它是否已保存在此设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登入，但不知道它是否已儲存在此裝置上。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple приняла вход, но неизвестно, сохранён ли он на этом устройстве."
+          }
+        }
+      }
+    },
+    "Apple accepted the sign-in, but it could not be saved on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple accepted the sign-in, but it could not be saved on this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה התקבלה ב-Apple, אך לא היה אפשר לשמור אותה במכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登录，但无法将其保存在此设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登入，但無法將其儲存在此裝置上。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple приняла вход, но сохранить его на этом устройстве не удалось."
+          }
+        }
+      }
+    },
+    "Apple accepted the sign-in, but SideStore could not confirm that your account was saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple accepted the sign-in, but SideStore could not confirm that your account was saved."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה התקבלה ב-Apple, אך SideStore לא הצליח לאשר שהחשבון נשמר."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登录，但 SideStore 无法确认你的账户已保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登入，但 SideStore 無法確認你的帳號已儲存。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple приняла вход, но SideStore не удалось подтвердить, что аккаунт сохранён."
+          }
+        }
+      }
+    },
+    "Apple accepted the sign-in, but the account or the certificate could not be saved on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple accepted the sign-in, but the account or the certificate could not be saved on this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה התקבלה ב-Apple, אך לא היה אפשר לשמור במכשיר הזה את החשבון או את תעודת החתימה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登录，但无法在此设备上保存账户或证书。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 已接受登入，但無法在此裝置上儲存帳號或憑證。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple приняла вход, но сохранить аккаунт или сертификат на этом устройстве не удалось."
+          }
+        }
+      }
+    },
+    "Reload Account & Signing before you go on. Stay signed in, and do not create a new certificate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload Account & Signing before you go on. Stay signed in, and do not create a new certificate."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפני שממשיכים יש לטעון מחדש את 'חשבון וחתימה'. יש להישאר מחוברים, ולא ליצור תעודת חתימה חדשה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续之前，请重新加载“账户与签名”。请保持登录，不要创建新证书。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續之前，請重新載入「帳號與簽署」。請保持登入，不要建立新憑證。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прежде чем продолжить, обновите раздел «Аккаунт и подпись». Не выходите из аккаунта и не создавайте новый сертификат."
+          }
+        }
+      }
+    },
+    "SideStore is still busy with earlier requests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore is still busy with earlier requests."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עדיין עסוק בבקשות קודמות."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 仍在处理之前的请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 仍在處理先前的請求。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore ещё занят предыдущими запросами."
+          }
+        }
+      }
+    },
+    "The sign-in could not start, because SideStore is still busy with earlier requests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in could not start, because SideStore is still busy with earlier requests."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה לא יכלה להתחיל, כי SideStore עדיין עסוק בבקשות קודמות."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始登录，因为 SideStore 仍在处理之前的请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開始登入，因為 SideStore 仍在處理先前的請求。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход не начался: SideStore ещё занят предыдущими запросами."
+          }
+        }
+      }
+    },
+    "This could not start, because SideStore is still busy with earlier requests.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not start, because SideStore is still busy with earlier requests."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעולה לא יכלה להתחיל, כי SideStore עדיין עסוק בבקשות קודמות."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始，因为 SideStore 仍在处理之前的请求。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開始，因為 SideStore 仍在處理先前的請求。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действие не началось: SideStore ещё занят предыдущими запросами."
+          }
+        }
+      }
+    },
+    "Wait a moment, reload the status, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment, reload the status, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להמתין רגע, לטעון מחדש את המצב ואז לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻，重新加载状态，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍等片刻，重新載入狀態，然後再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите немного, обновите статус и повторите попытку."
+          }
+        }
+      }
+    },
+    "Wait a moment and check what has already changed, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment and check what has already changed, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להמתין רגע ולבדוק מה כבר השתנה, ואז לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻，检查哪些内容已经改变，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍等片刻，檢查哪些內容已經改變，然後再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите немного и проверьте, что уже изменилось, затем повторите попытку."
+          }
+        }
+      }
+    },
+    "Nothing was sent to Apple. Wait a moment, reload the status, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was sent to Apple. Wait a moment, reload the status, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שום דבר לא נשלח ל-Apple. יש להמתין רגע, לטעון מחדש את המצב ואז לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有向 Apple 发送任何内容。请稍等片刻，重新加载状态，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有向 Apple 傳送任何內容。請稍等片刻，重新載入狀態，然後再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Apple ничего не отправлено. Подождите немного, обновите статус и повторите попытку."
+          }
+        }
+      }
+    },
+    "SideStore did not start this sign-in, so nothing was sent to Apple.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not start this sign-in, so nothing was sent to Apple."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא התחיל את הכניסה הזו, ולכן שום דבר לא נשלח ל-Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 没有开始此次登录，因此没有向 Apple 发送任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 沒有開始此次登入，因此沒有向 Apple 傳送任何內容。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не начал этот вход, поэтому в Apple ничего не отправлено."
+          }
+        }
+      }
+    },
+    "Wait a moment, then start the sign-in again. If this continues, close LiveContainer completely and open it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment, then start the sign-in again. If this continues, close LiveContainer completely and open it again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להמתין רגע ואז להתחיל שוב את הכניסה. אם הבעיה נמשכת, יש לסגור לגמרי את LiveContainer ולפתוח אותו שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻，然后重新开始登录。如果问题仍然存在，请完全关闭 LiveContainer 后重新打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍等片刻，然後重新開始登入。如果問題仍然存在，請完全關閉 LiveContainer 後重新開啟。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите немного и начните вход снова. Если проблема останется, полностью закройте LiveContainer и откройте его снова."
+          }
+        }
+      }
+    },
+    "SideStore did not start this step. Your sign-in was not changed by it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not start this step. Your sign-in was not changed by it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא התחיל את השלב הזה. הכניסה שלך לא השתנתה בגללו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 没有开始此步骤。你的登录未因此改变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 沒有開始此步驟。你的登入未因此改變。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не начал этот шаг. На вход в аккаунт это не повлияло."
+          }
+        }
+      }
+    },
+    "Wait a moment, then try this step again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment, then try this step again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להמתין רגע ואז לנסות שוב את השלב הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻，然后重试此步骤。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍等片刻，然後再試一次此步驟。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите немного и повторите этот шаг."
+          }
+        }
+      }
+    },
+    "SideStore could not send its answer to LiveContainer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not send its answer to LiveContainer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לשלוח את התשובה שלו ל-LiveContainer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法将结果发送给 LiveContainer。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法將結果傳送給 LiveContainer。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось передать ответ в LiveContainer."
+          }
+        }
+      }
+    },
+    "Trying again will not help. Tap Copy Diagnostics and report this problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trying again will not help. Tap Copy Diagnostics and report this problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניסיון נוסף לא יעזור. יש להקיש על 'העתקת פרטי אבחון' ולדווח על הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次也没有用。请轻点“复制诊断信息”并报告此问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試一次也沒有用。請點一下「複製診斷資訊」並回報此問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторная попытка не поможет. Нажмите «Копировать диагностику» и сообщите о проблеме."
+          }
+        }
+      }
+    },
+    "The answer of SideStore is too large for LiveContainer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answer of SideStore is too large for LiveContainer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התשובה של SideStore גדולה מדי עבור LiveContainer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 返回的内容过大，LiveContainer 无法接收。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 傳回的內容過大，LiveContainer 無法接收。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ответ SideStore слишком велик для LiveContainer."
+          }
+        }
+      }
+    },
+    "LiveContainer lost the connection to SideStore, or could not make one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer lost the connection to SideStore, or could not make one."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור בין LiveContainer ל-SideStore נותק, או שלא היה אפשר ליצור אותו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 与 SideStore 的连接已断开，或无法建立。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 與 SideStore 的連線已中斷，或無法建立。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer потерял связь с SideStore или не смог её установить."
+          }
+        }
+      }
+    },
+    "SideStore has not finished starting yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore has not finished starting yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עדיין לא סיים את ההפעלה שלו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未启动完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未啟動完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore ещё не закончил запуск."
+          }
+        }
+      }
+    },
+    "Check that this device has free storage, then open LiveContainer again. Do not delete any data. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that this device has free storage, then open LiveContainer again. Do not delete any data. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק שיש מקום פנוי במכשיר ואז לפתוח שוב את LiveContainer. אין למחוק נתונים. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查设备是否有可用存储空间，然后重新打开 LiveContainer。请勿删除数据。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查裝置是否有可用儲存空間，然後重新開啟 LiveContainer。請勿刪除資料。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте, есть ли на устройстве свободное место, и снова откройте LiveContainer. Не удаляйте данные. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "LiveContainer could not open the folder that it shares with SideStore. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer could not open the folder that it shares with SideStore. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא הצליח לפתוח את התיקייה שמשותפת לו ול-SideStore. יש לסגור לגמרי את LiveContainer ולפתוח אותו שוב. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 无法打开与 SideStore 共用的文件夹。请完全关闭 LiveContainer 后重新打开。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 無法開啟與 SideStore 共用的檔案夾。請完全關閉 LiveContainer 後重新開啟。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer не удалось открыть папку, общую с SideStore. Полностью закройте LiveContainer и откройте его снова. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "LiveContainer could not open the storage that it shares with SideStore.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer could not open the storage that it shares with SideStore."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא הצליח לפתוח את האחסון שמשותף לו ול-SideStore."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 无法打开与 SideStore 共用的存储。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 無法開啟與 SideStore 共用的儲存空間。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer не удалось открыть хранилище, общее с SideStore."
+          }
+        }
+      }
+    },
+    "SideStore could not start, because LiveContainer could not open its data folder for it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not start, because LiveContainer could not open its data folder for it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להתחיל לפעול, כי LiveContainer לא הצליח לפתוח עבורו את תיקיית הנתונים שלו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法启动，因为 LiveContainer 无法为它打开数据文件夹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法啟動，因為 LiveContainer 無法為它開啟資料檔案夾。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не запустился: LiveContainer не удалось открыть для него папку с данными."
+          }
+        }
+      }
+    },
+    "Do not install or refresh anything now. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics and report this problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not install or refresh anything now. Close LiveContainer completely and open it again. If this continues, tap Copy Diagnostics and report this problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין להתקין או לרענן דבר כעת. יש לסגור לגמרי את LiveContainer ולפתוח אותו שוב. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון' ולדווח על הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在请不要安装或刷新任何内容。请完全关闭 LiveContainer 后重新打开。如果问题仍然存在，请轻点“复制诊断信息”并报告此问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在請不要安裝或重新整理任何內容。請完全關閉 LiveContainer 後重新開啟。如果問題仍然存在，請點一下「複製診斷資訊」並回報此問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас ничего не устанавливайте и не обновляйте. Полностью закройте LiveContainer и откройте его снова. Если проблема останется, нажмите «Копировать диагностику» и сообщите о ней."
+          }
+        }
+      }
+    },
+    "Your answer could not be passed on to SideStore, so it was never sent to Apple. Your password or code is not the problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your answer could not be passed on to SideStore, so it was never sent to Apple. Your password or code is not the problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא היה אפשר להעביר את התשובה שלך ל-SideStore, ולכן היא לא נשלחה ל-Apple. הסיסמה או הקוד אינם הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法将你的回答传给 SideStore，因此它从未发送给 Apple。问题不在于你的密码或验证码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將你的回答傳給 SideStore，因此它從未傳送給 Apple。問題不在於你的密碼或驗證碼。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш ответ не удалось передать в SideStore, поэтому в Apple он не отправлен. Дело не в пароле и не в коде."
+          }
+        }
+      }
+    },
+    "Nothing left this device. Install LiveContainer again over the present one, with the tool you used before. Do not delete it first. Then sign in again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing left this device. Install LiveContainer again over the present one, with the tool you used before. Do not delete it first. Then sign in again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שום דבר לא יצא מהמכשיר הזה. יש להתקין שוב את LiveContainer מעל העותק הקיים, עם הכלי ששימש קודם. אין למחוק אותו לפני כן. לאחר מכן יש להיכנס שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有任何内容离开此设备。请使用之前的工具，在现有的 LiveContainer 上重新安装它。安装前请勿将其删除。然后重新登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有任何內容離開此裝置。請使用之前的工具，在現有的 LiveContainer 上重新安裝它。安裝前請勿將其刪除。然後重新登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С устройства ничего не отправлено. Установите LiveContainer ещё раз поверх имеющегося тем же инструментом, что и раньше. Не удаляйте его перед этим. Затем войдите снова."
+          }
+        }
+      }
+    },
+    "Reload the source. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the source. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לטעון מחדש את המקור. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载该源。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入該來源。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите источник. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "Reload the list of apps. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload the list of apps. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לטעון מחדש את רשימת היישומים. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新加载应用列表。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新載入 App 列表。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите список приложений. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "LiveContainer could not read SideStore's answer about this source.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer could not read SideStore's answer about this source."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer לא הצליח לקרוא את התשובה של SideStore על המקור הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 无法读取 SideStore 关于此源的回答。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer 無法讀取 SideStore 關於此來源的回答。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiveContainer не удалось прочитать ответ SideStore об этом источнике."
+          }
+        }
+      }
+    },
+    "SideStore did not answer while it was loading this source.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore did not answer while it was loading this source."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא השיב בזמן טעינת המקור הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 在加载此源时没有响应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 在載入此來源時沒有回應。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не ответил во время загрузки этого источника."
+          }
+        }
+      }
+    },
+    "SideStore is not ready to load this source yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore is not ready to load this source yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore עדיין לא מוכן לטעון את המקור הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未准备好加载此源。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 尚未準備好載入此來源。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore ещё не готов загрузить этот источник."
+          }
+        }
+      }
+    },
+    "The connection to SideStore broke off while this source was loading.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection to SideStore broke off while this source was loading."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור ל-SideStore נותק בזמן טעינת המקור הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加载此源时与 SideStore 的连接中断。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "載入此來源時與 SideStore 的連線中斷。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь с SideStore прервалась во время загрузки этого источника."
+          }
+        }
+      }
+    },
+    "Wait a moment until SideStore is ready, then reload the source.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait a moment until SideStore is ready, then reload the source."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להמתין רגע עד ש-SideStore יהיה מוכן, ואז לטעון מחדש את המקור."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍等片刻，待 SideStore 准备好后重新加载该源。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍等片刻，待 SideStore 準備好後重新載入該來源。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите, пока SideStore будет готов, затем обновите источник."
+          }
+        }
+      }
+    },
+    "SideStore could not load its own list of known sources.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not load its own list of known sources."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לטעון את הרשימה שלו של מקורות מוכרים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法加载自己的已知源列表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法載入自己的已知來源列表。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось загрузить собственный список известных источников."
+          }
+        }
+      }
+    },
+    "SideStore could not read its own list of known sources.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not read its own list of known sources."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לקרוא את הרשימה שלו של מקורות מוכרים."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法读取自己的已知源列表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法讀取自己的已知來源列表。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось прочитать собственный список известных источников."
+          }
+        }
+      }
+    },
+    "The address you entered is not the problem. Check your internet connection, then try again under Sources.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address you entered is not the problem. Check your internet connection, then try again under Sources."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכתובת שהוזנה אינה הבעיה. יש לבדוק את החיבור לאינטרנט ואז לנסות שוב תחת 'מקורות'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "问题不在于你输入的网址。请检查网络连接，然后在“源”中重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題不在於你輸入的網址。請檢查網路連線，然後在「來源」中再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дело не во введённом адресе. Проверьте подключение к интернету и повторите попытку в разделе «Источники»."
+          }
+        }
+      }
+    },
+    "Try again later. If this continues, tap Copy Diagnostics and report this problem.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again later. If this continues, tap Copy Diagnostics and report this problem."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לנסות שוב מאוחר יותר. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון' ולדווח על הבעיה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请稍后重试。如果问题仍然存在，请轻点“复制诊断信息”并报告此问题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請稍後再試。如果問題仍然存在，請點一下「複製診斷資訊」並回報此問題。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторите попытку позже. Если проблема останется, нажмите «Копировать диагностику» и сообщите о ней."
+          }
+        }
+      }
+    },
+    "The Anisette server answered with an error.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Anisette server answered with an error."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שרת Anisette השיב בשגיאה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anisette 服务器返回了错误。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anisette 伺服器傳回了錯誤。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер Anisette ответил ошибкой."
+          }
+        }
+      }
+    },
+    "Choose another Anisette server. SideStore cannot read the answer of this one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another Anisette server. SideStore cannot read the answer of this one."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבחור שרת Anisette אחר. SideStore לא מצליח לקרוא את התשובה של השרת הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择另一个 Anisette 服务器。SideStore 无法读取此服务器的回答。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選擇另一個 Anisette 伺服器。SideStore 無法讀取此伺服器的回答。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите другой сервер Anisette. SideStore не может прочитать ответ этого сервера."
+          }
+        }
+      }
+    },
+    "The exact cause is not known. Check your Anisette server. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The exact cause is not known. Check your Anisette server. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסיבה המדויקת לא ידועה. יש לבדוק את שרת Anisette. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "具体原因未知。请检查你的 Anisette 服务器。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "具體原因未知。請檢查你的 Anisette 伺服器。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точная причина неизвестна. Проверьте свой сервер Anisette. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "Open Certificates and check which certificate is in use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Certificates and check which certificate is in use."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את 'תעודות חתימה' ולבדוק באיזו תעודה נעשה שימוש."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开“证书”，查看正在使用的是哪个证书。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請開啟「憑證」，查看正在使用的是哪個憑證。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте раздел «Сертификаты» и проверьте, какой сертификат используется."
+          }
+        }
+      }
+    },
+    "Apple's permission file for this app is missing.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple's permission file for this app is missing."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חסר קובץ ההרשאה של Apple ליישום הזה (פרופיל ההקצאה)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少 Apple 为此应用提供的许可文件（描述文件）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少 Apple 為此 App 提供的許可檔案（描述檔）。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет файла разрешения Apple для этого приложения (профиля подготовки)."
+          }
+        }
+      }
+    },
+    "Try the installation again. If this continues, tap Copy Diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try the installation again. If this continues, tap Copy Diagnostics."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לנסות שוב להתקין. אם הבעיה נמשכת, יש להקיש על 'העתקת פרטי אבחון'."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新尝试安装。如果问题仍然存在，请轻点“复制诊断信息”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新嘗試安裝。如果問題仍然存在，請點一下「複製診斷資訊」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторите установку. Если проблема останется, нажмите «Копировать диагностику»."
+          }
+        }
+      }
+    },
+    "An app with extensions can need several App IDs. With a free Apple account, each one is free again after 7 days. Trying again at once or changing certificates does not help.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An app with extensions can need several App IDs. With a free Apple account, each one is free again after 7 days. Trying again at once or changing certificates does not help."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יישום עם הרחבות עשוי להזדקק לכמה מזהי App ID. בחשבון Apple חינמי, כל אחד מהם מתפנה שוב אחרי 7 ימים. ניסיון מיידי נוסף או החלפת תעודות חתימה לא יעזרו."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带扩展的应用可能需要多个 App ID。使用免费 Apple 账户时，每个 App ID 在 7 天后会重新可用。立即重试或更换证书都没有用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帶有延伸功能的 App 可能需要多個 App ID。使用免費 Apple 帳號時，每個 App ID 在 7 天後會重新可用。立即再試或更換憑證都沒有用。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложению с расширениями может понадобиться несколько App ID. В бесплатной учётной записи Apple каждый освобождается через 7 дней. Немедленный повтор или смена сертификата не помогут."
+          }
+        }
+      }
+    },
+    "Check your internet connection, then try again. If this continues, run Connection Check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection, then try again. If this continues, run Connection Check."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבדוק את החיבור לאינטרנט ואז לנסות שוב. אם הבעיה נמשכת, יש להריץ בדיקת חיבור."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查网络连接，然后重试。如果问题仍然存在，请运行“连接检查”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查網路連線，然後再試一次。如果問題仍然存在，請執行「連線檢查」。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение к интернету и повторите попытку. Если проблема останется, выполните проверку подключения."
+          }
+        }
+      }
+    },
+    "SideStore could not finish the sign-in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not finish the sign-in."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח להשלים את הכניסה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法完成登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法完成登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось завершить вход."
+          }
+        }
+      }
+    },
+    "You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "This sign-in did not finish. You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in did not finish. You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו לא הסתיימה. החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录未完成。你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入未完成。你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вход не завершён. Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "This sign-in took too long. You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in took too long. You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו ארכה זמן רב מדי. החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录用时过长。你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入耗時過長。你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вход занял слишком много времени. Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "This sign-in was cancelled. You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in was cancelled. You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו בוטלה. החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录已取消。你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入已取消。你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вход отменён. Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "The result of this sign-in is not confirmed. You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The result of this sign-in is not confirmed. You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תוצאת הכניסה הזו לא אושרה. החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录的结果未确认。你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入的結果未確認。你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Результат этого входа не подтверждён. Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "The time for the verification code is over. You are signed in, but this device is not completely set up yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The time for the verification code is over. You are signed in, but this device is not completely set up yet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הזמן להזנת קוד האימות נגמר. החשבון מחובר, אך הכנת המכשיר הזה עדיין לא הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入验证码的时间已过。你已登录，但此设备尚未配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入驗證碼的時間已過。你已登入，但此裝置尚未佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Время для ввода кода подтверждения истекло. Вход выполнен, но подготовка этого устройства ещё не завершена."
+          }
+        }
+      }
+    },
+    "You are signed in, but setting up this device took too long.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in, but setting up this device took too long."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר, אך הכנת המכשיר הזה ארכה זמן רב מדי."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录，但配置此设备用时过长。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入，但佈建此裝置耗時過長。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, но подготовка этого устройства заняла слишком много времени."
+          }
+        }
+      }
+    },
+    "You are signed in. SideStore is still setting up this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in. SideStore is still setting up this device."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר. SideStore עדיין מכין את המכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录。SideStore 仍在配置此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入。SideStore 仍在佈建此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен. SideStore ещё подготавливает это устройство."
+          }
+        }
+      }
+    },
+    "SideStore could not confirm that this device is completely set up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore could not confirm that this device is completely set up."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore לא הצליח לאשר שהכנת המכשיר הזה הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 无法确认此设备已配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore 無法確認此裝置已佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SideStore не удалось подтвердить, что подготовка этого устройства завершена."
+          }
+        }
+      }
+    },
+    "You are signed in, but SideStore could not confirm that this device is completely set up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in, but SideStore could not confirm that this device is completely set up."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר, אך SideStore לא הצליח לאשר שהכנת המכשיר הזה הושלמה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录，但 SideStore 无法确认此设备已配置完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入，但 SideStore 無法確認此裝置已佈建完成。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, но SideStore не удалось подтвердить, что подготовка этого устройства завершена."
+          }
+        }
+      }
+    },
+    "Another sign-in is already running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another sign-in is already running."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כניסה אחרת כבר מתבצעת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次登录正在进行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次登入正在進行。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже выполняется другой вход."
+          }
+        }
+      }
+    },
+    "Another sign-in is already running. Wait until it has finished, then reload the status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another sign-in is already running. Wait until it has finished, then reload the status."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כניסה אחרת כבר מתבצעת. יש להמתין עד שתסתיים ואז לטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次登录正在进行。请等待其结束，然后重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一次登入正在進行。請等待其結束，然後重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже выполняется другой вход. Дождитесь его окончания и обновите статус."
+          }
+        }
+      }
+    },
+    "You are signed in, but another sign-in is running. Wait until it has finished, then reload the status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in, but another sign-in is running. Wait until it has finished, then reload the status."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר, אך כניסה אחרת מתבצעת. יש להמתין עד שתסתיים ואז לטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录，但另一次登录正在进行。请等待其结束，然后重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入，但另一次登入正在進行。請等待其結束，然後重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, но выполняется ещё один. Дождитесь его окончания и обновите статус."
+          }
+        }
+      }
+    },
+    "It is not known whether this sign-in worked. Cancel it before you start another one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not known whether this sign-in worked. Cancel it before you start another one."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ידוע אם הכניסה הזו הצליחה. יש לבטל אותה לפני שמתחילים כניסה אחרת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不知道此次登录是否成功。请先取消它，再开始新的登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不知道此次登入是否成功。請先取消它，再開始新的登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неизвестно, удался ли этот вход. Отмените его, прежде чем начинать новый."
+          }
+        }
+      }
+    },
+    "You are signed in, but the last step is not confirmed. Cancel this sign-in before you start another one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are signed in, but the last step is not confirmed. Cancel this sign-in before you start another one."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון מחובר, אך השלב האחרון לא אושר. יש לבטל את הכניסה הזו לפני שמתחילים כניסה אחרת."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登录，但最后一步未得到确认。请先取消此次登录，再开始新的登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入，但最後一步未得到確認。請先取消此次登入，再開始新的登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен, но последний шаг не подтверждён. Отмените этот вход, прежде чем начинать новый."
+          }
+        }
+      }
+    },
+    "First cancel the sign-in whose result is not confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First cancel the sign-in whose result is not confirmed."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קודם יש לבטל את הכניסה שתוצאתה לא אושרה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先取消结果未确认的登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先取消結果未確認的登入。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала отмените вход, результат которого не подтверждён."
+          }
+        }
+      }
+    },
+    "This sign-in is no longer open.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in is no longer open."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו כבר לא פתוחה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录已不再有效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入已不再有效。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вход уже закрыт."
+          }
+        }
+      }
+    },
+    "This sign-in is no longer open, and it is not known whether you are signed in. Reload the status before you go on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in is no longer open, and it is not known whether you are signed in. Reload the status before you go on."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה הזו כבר לא פתוחה, ולא ידוע אם החשבון מחובר. לפני שממשיכים יש לטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登录已不再有效，也不知道你是否已登录。继续之前，请重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次登入已不再有效，也不知道你是否已登入。繼續之前，請重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вход уже закрыт, и неизвестно, вошли ли вы. Прежде чем продолжить, обновите статус."
+          }
+        }
+      }
+    },
+    "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your sign-in is no longer saved. Sign in again with the same Apple ID, so that this device can be set up."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה שלך כבר לא שמורה. יש להיכנס שוב עם אותו Apple ID, כדי שאפשר יהיה להכין את המכשיר הזה."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的登录信息已不再保存。请使用同一 Apple ID 重新登录，以便配置此设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的登入資訊已不再儲存。請使用同一個 Apple ID 重新登入，以便佈建此裝置。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш вход больше не сохранён. Войдите снова с тем же Apple ID, чтобы подготовить это устройство."
+          }
+        }
+      }
+    },
+    "The last known state is that you are signed in. Reload the status, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last known state is that you are signed in. Reload the status, then try again."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המצב האחרון שידוע הוא שהחשבון מחובר. יש לטעון מחדש את המצב ואז לנסות שוב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最后已知的状态是你已登录。请重新加载状态，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後已知的狀態是你已登入。請重新載入狀態，然後再試一次。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По последним данным, вход выполнен. Обновите статус и повторите попытку."
+          }
+        }
+      }
+    },
+    "This could not start, and it is not known whether you are signed in. Check Account & Signing, then reload the status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not start, and it is not known whether you are signed in. Check Account & Signing, then reload the status."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעולה לא יכלה להתחיל, ולא ידוע אם החשבון מחובר. יש לבדוק ב'חשבון וחתימה' ואז לטעון מחדש את המצב."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始，也不知道你是否已登录。请查看“账户与签名”，然后重新加载状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開始，也不知道你是否已登入。請查看「帳號與簽署」，然後重新載入狀態。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действие не началось, и неизвестно, вошли ли вы. Проверьте раздел «Аккаунт и подпись» и обновите статус."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
